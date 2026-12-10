@@ -67,7 +67,18 @@ installs, and a check that nothing already generated changed.
    removed from every usable count; no record was rewritten.
 9. **No LLM-assisted review.** No approved backend exists and paid APIs are
    excluded, so none was built (open item O23).
-10. **Two coverage measurements.** CI runs a `core` job (no extras; coverage of
+10. **Governed loader (pre-merge review condition).** Roles and quarantine were
+    first applied only by reports and audit sampling. Before merging, analysis
+    reads go through `cqdp.phase2.usable` (`load_usable`, `usable_features`,
+    `usable_embedding_rows`; CLI `cqdp interventions usable`). It returns only
+    automated-pass or human-validated variants whose operator role belongs to the
+    requested analysis (`primary`: control and primary candidates; `exploratory`:
+    control, MP03, MP04; `robustness`: control, MA01, MA02), never a quarantined
+    variant, and counts every exclusion by reason. A quarantine entry that names
+    the wrong operator, or an operator without a role, is an error. The raw
+    loaders stay unfiltered because the reports and the audit need every record.
+    No artifact or ID changes.
+11. **Two coverage measurements.** CI runs a `core` job (no extras; coverage of
     the core modules, `coverage-core.toml`, floor 80%) and a `full` job (all
     extras, both pinned resources fetched; whole-package coverage, floor 80%),
     each on Ubuntu and Windows.
@@ -81,6 +92,7 @@ installs, and a check that nothing already generated changed.
 | Full audit export `aus_ffbc56bb2f4174be` | Re-export `unchanged` |
 | Embedding query keys | Equal to the feature-set query keys (60 and 827) |
 | Embedding cross-check | Plain sentence-transformers differs by at most 3.0e-8 |
+| Governed loader, training set | Primary: ORIGINAL 491, MP01 151, MP02 81 (excluded: 1 quarantined, 3 automated fail, 17 exploratory, 84 robustness). Exploratory: ORIGINAL 491, MP03 7, MP04 10. Robustness: ORIGINAL 491, MA01 64, MA02 20. Features and embedding rows resolve for every usable variant; the quarantined variant is in none |
 
 ## Consequences
 
@@ -90,5 +102,9 @@ installs, and a check that nothing already generated changed.
   package is needed for any confirmatory claim.
 - Phase 3 can use the embedding, explicit, combined and none representations
   for the mandatory baselines (R10a.5).
+- Later phases must read variants through `cqdp.phase2.usable`, not the raw
+  loaders. Two MA01 variants from different training items have identical text
+  and therefore share one embedding row; robustness analyses must treat them as
+  one query or cluster by item.
 - The `embeddings` extra makes the full install about 1.6 GB; the core install
   is unchanged.

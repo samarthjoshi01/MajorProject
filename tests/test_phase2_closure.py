@@ -24,6 +24,15 @@ from cqdp.audit.core import (
 from cqdp.cli import main
 from cqdp.config import ConfigError
 from cqdp.interventions.governance import Governance, governance_hash, load_governance
+from cqdp.interventions.schema import VariantRecord
+from cqdp.phase2.context import Phase2Context
+from cqdp.phase2.usable import (
+    ANALYSIS_ROLES,
+    UsabilityError,
+    load_usable,
+    select_usable,
+    usable_features,
+)
 from phase2_support import make_phase2_project, phase2_args
 
 CONFIGS = PROJECT_ROOT / "configs" / "interventions"
@@ -227,3 +236,138 @@ def test_preliminary_export_is_marked_non_confirmatory(project: SyntheticProject
     )
     assert report["confirmatory"] is False
     assert report["plan_kind"] == "preliminary_reduced"
+
+
+# --- governed loaders: quarantine and roles are enforced, not only recorded -----------
+
+
+def _status(variant: str | None, op: str, state: str = "automated_checks_passed") -> VariantRecord:
+    fields: dict[str, object] = {
+        "variant_id": variant,
+        "operator_id": op,
+        "validation_state": state,
+        "transformed_question": None if variant is None else f"synthetic query {variant}?",
+    }
+    return VariantRecord.model_construct(**fields)  # type: ignore[arg-type]
+
+
+_GOV = load_governance(CONFIGS / "governance_v1.yaml")
+_STATUSES = [
+    _status("var_0000000000000000", "ORIGINAL"),
+    _status("var_0000000000000001", "MP01"),
+    _status("var_0000000000000002", "MP01", "automated_checks_failed"),
+    _status("var_0000000000000003", "MP01", "human_rejected"),
+    _status("var_0000000000000004", "MP01", "human_validated"),
+    _status("var_6778c3becb4c70cd", "MP02"),  # quarantined in governance_v1
+    _status("var_0000000000000005", "MP02"),
+    _status("var_0000000000000006", "MP03"),
+    _status("var_0000000000000007", "MP04"),
+    _status("var_0000000000000008", "MA01"),
+    _status("var_0000000000000009", "MA02", "automated_checks_failed"),
+    _status(None, "MP03", "inapplicable"),
+]
+
+
+def test_primary_analysis_drops_quarantine_other_tracks_and_unusable_states() -> None:
+    usable = select_usable(_STATUSES, _GOV, "primary")
+    ids = {r.variant_id for r in usable.records}
+    assert "var_6778c3becb4c70cd" not in ids
+    assert usable.counts() == {"MP01": 2, "MP02": 1, "ORIGINAL": 1}
+    assert usable.excluded == {
+        "inapplicable": 1,
+        "quarantined": 1,
+        "role_exploratory": 2,
+        "role_exploratory_robustness": 2,
+        "state_automated_checks_failed": 1,
+        "state_human_rejected": 1,
+    }
+    assert sum(usable.excluded.values()) + len(usable.records) == len(_STATUSES)
+
+
+def test_tracks_are_never_mixed() -> None:
+    by_analysis = {a: select_usable(_STATUSES, _GOV, a) for a in ANALYSIS_ROLES}  # type: ignore[arg-type]
+    assert set(by_analysis["exploratory"].counts()) == {"ORIGINAL", "MP03", "MP04"}
+    assert set(by_analysis["robustness"].counts()) == {"ORIGINAL", "MA01"}
+    operators = [set(u.counts()) - {"ORIGINAL"} for u in by_analysis.values()]
+    for i, j in ((0, 1), (0, 2), (1, 2)):
+        assert not operators[i] & operators[j]
+
+
+def test_quarantine_entry_naming_the_wrong_operator_is_an_error() -> None:
+    statuses = [_status("var_6778c3becb4c70cd", "MP01")]
+    with pytest.raises(UsabilityError, match="belongs to MP01"):
+        select_usable(statuses, _GOV, "primary")
+
+
+def test_operator_without_role_and_unknown_analysis_are_errors() -> None:
+    partial = Governance.model_validate({"schema_version": 1, "roles": {"ORIGINAL": "control"}})
+    with pytest.raises(UsabilityError):
+        select_usable([_status("var_0000000000000001", "MP01")], partial, "primary")
+    with pytest.raises(UsabilityError, match="unknown analysis"):
+        select_usable(_STATUSES, _GOV, "pooled")  # type: ignore[arg-type]
+
+
+def _governance_path(project: SyntheticProject) -> Path:
+    return project.root / "configs" / "interventions" / "governance_v1.yaml"
+
+
+def _usable_cli(capsys: pytest.CaptureFixture[str]) -> dict[str, dict[str, object]]:
+    capsys.readouterr()
+    assert main(phase2_args("interventions", "usable", "--sample", "train")) == 0
+    return json.loads(capsys.readouterr().out)  # type: ignore[no-any-return]
+
+
+def _ctx() -> Phase2Context:
+    from cqdp.cli import build_parser
+    from cqdp.phase2.commands import _context
+
+    args = build_parser().parse_args(phase2_args("interventions", "usable", "--sample", "train"))
+    context: Phase2Context = _context(args)
+    return context
+
+
+def test_governed_loader_enforces_a_new_quarantine_on_real_artifacts(
+    project: SyntheticProject, capsys: pytest.CaptureFixture[str]
+) -> None:
+    before = _usable_cli(capsys)["primary"]
+    usable_before = before["usable_by_operator"]
+    assert isinstance(usable_before, dict)
+    assert not {"MP03", "MP04", "MA01", "MA02"} & set(usable_before)
+    target = next(r for r in load_usable(_ctx(), "train").records if r.operator_id == "MP01")
+    path = _governance_path(project)
+    path.write_text(
+        path.read_text(encoding="utf-8") + f"  - variant_id: {target.variant_id}\n"
+        "    operator_id: MP01\n"
+        "    reason: suspected_answer_injection\n"
+        "    basis: synthetic test entry\n"
+        '    since: "2026-12-10"\n',
+        encoding="utf-8",
+    )
+    after = _usable_cli(capsys)["primary"]
+    usable_after = after["usable_by_operator"]
+    assert isinstance(usable_after, dict)
+    assert usable_after["MP01"] == usable_before["MP01"] - 1
+    assert after["excluded"]["quarantined"] == 1  # type: ignore[index]
+    ctx = _ctx()
+    governed = load_usable(ctx, "train")
+    assert target.variant_id not in {r.variant_id for r in governed.records}
+    rows = usable_features(ctx, "train")
+    assert [r.variant_id for r, _ in rows] == [r.variant_id for r in governed.records]
+    assert target.variant_id not in {r.variant_id for r, _ in rows}
+
+
+def test_wrong_operator_in_quarantine_fails_the_governed_loader(
+    project: SyntheticProject,
+) -> None:
+    target = next(r for r in load_usable(_ctx(), "train").records if r.operator_id == "MP01")
+    path = _governance_path(project)
+    path.write_text(
+        path.read_text(encoding="utf-8") + f"  - variant_id: {target.variant_id}\n"
+        "    operator_id: MP02\n"
+        "    reason: suspected_answer_injection\n"
+        "    basis: synthetic test entry\n"
+        '    since: "2026-12-10"\n',
+        encoding="utf-8",
+    )
+    with pytest.raises(UsabilityError, match="belongs to MP01"):
+        load_usable(_ctx(), "train")

@@ -501,3 +501,36 @@ The full jobs fetched both pinned resources (`resources validate` 5/5) and ran t
 ### Next step
 
 Final review of the closure and the pull request. Merging needs explicit approval. Phase 3 is not started.
+
+## 2026-12-10 · Pre-merge condition: governance enforced by loaders
+
+The merge approval required that quarantine and operator roles be enforced by downstream artifact loaders, not only recorded. Inspection of the reviewed head (`dc158ff`) found they were not: only the report and the preliminary audit sampler read `governance_v1.yaml`; `load_variants`, `load_validation`, `load_features` and `load_embeddings` return every record.
+
+### Change
+
+- `src/cqdp/phase2/usable.py` (new): `select_usable`, `load_usable`, `usable_features`, `usable_embedding_rows`, `describe`. Only automated-pass or human-validated variants whose role belongs to the analysis (`primary`, `exploratory`, `robustness`) are returned; quarantined variants never are; every exclusion is counted by reason; a quarantine entry naming the wrong operator, or an operator without a role, raises `UsabilityError`. The raw loaders stay unfiltered (reports and audits need them).
+- `cqdp interventions usable --sample <s>`: prints the governed counts per analysis; writes nothing.
+- Tests in `tests/test_phase2_closure.py`: selection rules and exclusion accounting, track separation, error cases, and on a synthetic project a newly added quarantine entry removing the variant from the governed loader, CLI counts and feature rows.
+- ADR 0005 (decision 10), decision log D14, README.
+- No artifact, ID or report changed.
+
+### Real-data result (`cqdp interventions usable`)
+
+| Sample | Primary | Exploratory | Robustness |
+| --- | --- | --- | --- |
+| pilot | ORIGINAL 40, MP01 6, MP02 5 (1 quarantined excluded) | ORIGINAL 40, MP04 2 | ORIGINAL 40, MA01 5, MA02 1 |
+| train | ORIGINAL 491, MP01 151, MP02 81 (1 quarantined, 3 automated fail excluded) | ORIGINAL 491, MP03 7, MP04 10 | ORIGINAL 491, MA01 64, MA02 20 |
+
+`usable_features` and `usable_embedding_rows` resolved a row for every usable variant in all six cases, and `var_6778c3becb4c70cd` was in none. Finding: two MA01 variants from different training items have identical text and share one embedding row (575 variants, 574 rows); robustness analyses must account for it.
+
+### Checks
+
+| Command | Outcome |
+| --- | --- |
+| `ruff check .`; `ruff format --check .` | Passed (124 files) |
+| `mypy src tests` | No issues in 94 source files |
+| `pytest`, full install, resources fetched | 530 passed, 0 skipped; coverage 93.44% |
+
+### Next step
+
+CI on the new head, then the owner's confirmation to merge it, since it differs from the reviewed head `dc158ff`.

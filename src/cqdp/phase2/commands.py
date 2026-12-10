@@ -264,6 +264,17 @@ def _interventions_report(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def _interventions_usable(args: argparse.Namespace) -> int:
+    import json
+
+    from cqdp.phase2.usable import ANALYSIS_ROLES, describe, load_usable
+
+    ctx = _context(args)
+    summary = {name: describe(load_usable(ctx, args.sample, name)) for name in ANALYSIS_ROLES}  # type: ignore[arg-type]
+    print(json.dumps(summary, indent=2, sort_keys=True))
+    return EXIT_OK
+
+
 # --- embeddings ---------------------------------------------------------------------
 
 
@@ -418,6 +429,12 @@ def add_phase2_commands(commands: Any) -> None:
                 True,
             ),
             ("report", "write the text-free Phase 2 report bundle", _interventions_report, True),
+            (
+                "usable",
+                "print the governed, usable variant counts per analysis (writes nothing)",
+                _interventions_usable,
+                True,
+            ),
         ],
     )
     _register(
