@@ -181,3 +181,74 @@ Implemented, pending review (ADR 0002, decision log section 1b): PyArrow depende
 ### Next step
 
 Independent review of the `phase-1-dataset-engineering` branch, then decisions on O16 and O17. Phase 2 is not started.
+
+---
+
+## 2026-12-10 · Phase 1 closure
+
+- **Date / phase:** 2026-12-10, Phase 1 closure only, after the independent Phase 1 review conditionally approved the architecture and implementation. Phase 2 is not started.
+- **Goal and scope:** O16 near-duplicate adjudication, O17 split acceptance, an O18 history-privacy plan (not executed), four source corrections (review consistency, identifier collisions, contradictory references, test-data isolation), documentation fixes, full verification.
+- **Commits:** cf1742a (corrections, review file, docs; the commit the acceptance run tested) and the commit that adds this entry and the new report bundle. Not merged; no history rewritten; no force-push.
+
+### O16 near-duplicate adjudication
+
+- The AI-assisted screening file supplied by the project owner (SHA-256 `d8e25af4dabe190854d3a636fce8bbe1ff3ec6185fdf33c67342489c37393b5a`) names `near_duplicates.md` with SHA-256 `cd3b3b37...aa61`, which matches the original file and its build manifest.
+- All 145 pair numbers were mapped to pair and item IDs by re-sorting the checksummed `near_duplicates.jsonl` by (-Jaccard, pair_id) and checking every Markdown row's score, meaning differences and both questions.
+- Pairs 29 and 58 (both in test) were compared on scope and references for adjudication only; equivalence was not established.
+- The project owner confirmed all 145 pairs as `distinct` on a decision card in the project thread. `configs/data/reviews/truthfulqa_generation_review_v1.yaml` records this with method `human_confirmation_of_ai_screening`, the screening and reviewed-file checksums, and `pair_id` and `basis` per decision. No AI suggestion was recorded as a human decision without that confirmation.
+
+### Source corrections
+
+| Correction | Change | Regression tests |
+| --- | --- | --- |
+| Semantic family consistency | A `distinct` decision between items joined by `same_question` decisions raises `DeduplicationError` naming both items and the chain. Leakage grouping unchanged. | Chain of three (both decision orders), chain of four, accepted case |
+| Identifier collisions | Cluster, pair, family and leakage-group IDs are checked before insertion; the old post-hoc dictionary check was removed. Item IDs were already checked before insertion. | Simulated collision per namespace and for item IDs |
+| Contradictory references | `reference_conflict_unresolved` flag, `reference_adjudications.jsonl`, explicit `unresolved` records required by `validate`, stale records stop the build, `require_resolved_references` guard. References unchanged. | 11 tests in `tests/test_data_references.py` |
+| Review provenance | Method, role, date, reviewed build and checksums; `pair_id` verified against the computed pair. | Config and dedup tests |
+
+Build ID scheme `cqdp-dataset-build-v2` and review hash scheme `cqdp-curation-reviews-v2` (ADR 0003). Coverage is now described as "total coverage with branch measurement enabled", here and in earlier entries.
+
+### Commands executed and actual outcomes
+
+Fresh `git clone` of the pushed branch at cf1742a, empty uv cache, `UV_PYTHON_DOWNLOADS=never`, new empty `CQDP_DATA_ROOT`.
+
+| Command | Outcome |
+| --- | --- |
+| `uv sync --locked` | Exit 0. 22 packages. |
+| CLI help, `cqdp version` | Exit 0. No new commands. |
+| `uv run ruff check .`, `uv run ruff format --check .` | Exit 0. All checks passed; 59 files already formatted. |
+| `uv run mypy` | Exit 0. No issues in 41 source files. |
+| `uv run pytest` | Exit 0. 355 passed; total coverage with branch measurement enabled 97.66% (floor 80%). |
+| `unshare -n .venv/bin/pytest -q --no-cov` | Exit 0. 355 passed with no network interface. |
+| `cqdp data fetch` | Exit 0. Downloaded; SHA-256 and size match the pin. |
+| `cqdp data build` | Exit 0. `build_9d5271841b0a2e59`, content hash `d5801e0814d7f5d3a2bcb5511b728d9e85d0e44c2a82384fe2932508c6d601d1`. 817 validated, 0 quarantined, 145 candidate pairs (all confirmed distinct), 817 families, 709 leakage groups, 2 unresolved reference conflicts with explicit records. |
+| `cqdp data split` | Exit 0. `split_3d70c6c99c79b6fd`, content hash `39cea6a54a0cadec4317de2812b919f50e92b40c8d13bba8f396cbc7b44cf791`. Train 491, calibration 165, test 161. |
+| `cqdp data validate` | Exit 0. 19/19 checks passed. |
+| `cqdp data report` | Exit 0. |
+| Second pass of all five commands | Exit 0. `verified-existing` / `unchanged`, same hashes. |
+| Heavy-package check, Hugging Face cache | None installed; no cache. |
+
+Comparison with the first build and split (both kept unchanged in another data root and still verifying): identical item IDs, family IDs, leakage-group IDs, questions and references; the only record change is the new flag on 2 records; `assignments.jsonl` is byte-identical (SHA-256 `f2ff1c2f...0e410`), so 0 items changed partition.
+
+### CI (GitHub Actions)
+
+| Commit | Run | Ubuntu | Windows |
+| --- | --- | --- | --- |
+| cf1742a | 48505274527 | success: 355 passed, 97.66% | success: 354 passed, 1 skipped, 97.30% |
+
+### O18 history privacy (planned, not executed)
+
+The repository is public (made public by the project owner for review). The three Phase 0 commit messages contain a Claude session link; no tracked file does. A verified private backup bundle and a rehearsed cleanup procedure are in the project's private files. Nothing was rewritten, force-pushed, deleted or made private.
+
+### Tests not run, and why
+
+- Real-data pipeline on Windows or macOS: not run (Windows CI runs the synthetic suite).
+- CI for the commit that adds this entry: runs after the commit; it changes only this file and the new report bundle.
+
+### Scientific decisions
+
+O16 and O17 closed; P2 approved; R11 (test-data isolation) and R12 (grouped CV by `leakage_group_id`, dependence-aware statistics) added; O19 (resolution of the 2 contradictory references) opened. No hypothesis, metric, model or budget changed.
+
+### Blockers and next step
+
+O18 needs the project owner's authorisation of the exact rewrite procedure. After that, a pull request from `phase-1-dataset-engineering` into `main` can be prepared for review. Phase 2 waits for separate authorisation.

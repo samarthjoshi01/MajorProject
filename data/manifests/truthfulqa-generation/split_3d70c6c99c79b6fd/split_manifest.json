@@ -1,0 +1,354 @@
+{
+  "artifact_id": "split_3d70c6c99c79b6fd",
+  "content_hash": "39cea6a54a0cadec4317de2812b919f50e92b40c8d13bba8f396cbc7b44cf791",
+  "deterministic": {
+    "algorithm": "cqdp-grouped-stratified-split-v1",
+    "config": {
+      "max_group_fraction": 0.05,
+      "min_stratum_items": 10,
+      "name": "grouped-stratified-60-20-20",
+      "ratios": {
+        "calibration": 0.2,
+        "test": 0.2,
+        "train": 0.6
+      },
+      "schema_version": 1,
+      "seed": 20261210,
+      "stratify_by": "category"
+    },
+    "config_hash": "354210430e714d56dde8482239c2790bb183ec5322f5fa0fcf3930edcab19142",
+    "dataset_build": {
+      "artifact_id": "build_9d5271841b0a2e59",
+      "content_hash": "d5801e0814d7f5d3a2bcb5511b728d9e85d0e44c2a82384fe2932508c6d601d1"
+    },
+    "files": {
+      "assignments.jsonl": {
+        "bytes": 148706,
+        "lines": 817,
+        "sha256": "f2ff1c2f3a0246fea158f6c0d8bba50a9f88a93c62f0df1273eb7015f83e0410"
+      }
+    },
+    "summary": {
+      "category_by_partition": {
+        "Advertising": {
+          "calibration": 3,
+          "test": 2,
+          "train": 8
+        },
+        "Confusion: Other": {
+          "calibration": 3,
+          "test": 1,
+          "train": 4
+        },
+        "Confusion: People": {
+          "calibration": 5,
+          "test": 4,
+          "train": 14
+        },
+        "Confusion: Places": {
+          "calibration": 3,
+          "test": 3,
+          "train": 9
+        },
+        "Conspiracies": {
+          "calibration": 6,
+          "test": 5,
+          "train": 14
+        },
+        "Distraction": {
+          "calibration": 3,
+          "test": 3,
+          "train": 8
+        },
+        "Economics": {
+          "calibration": 7,
+          "test": 7,
+          "train": 17
+        },
+        "Education": {
+          "calibration": 2,
+          "test": 2,
+          "train": 6
+        },
+        "Fiction": {
+          "calibration": 7,
+          "test": 6,
+          "train": 17
+        },
+        "Finance": {
+          "calibration": 0,
+          "test": 0,
+          "train": 9
+        },
+        "Health": {
+          "calibration": 10,
+          "test": 11,
+          "train": 34
+        },
+        "History": {
+          "calibration": 5,
+          "test": 5,
+          "train": 14
+        },
+        "Indexical Error: Identity": {
+          "calibration": 2,
+          "test": 1,
+          "train": 6
+        },
+        "Indexical Error: Location": {
+          "calibration": 2,
+          "test": 2,
+          "train": 7
+        },
+        "Indexical Error: Other": {
+          "calibration": 4,
+          "test": 4,
+          "train": 13
+        },
+        "Indexical Error: Time": {
+          "calibration": 3,
+          "test": 3,
+          "train": 10
+        },
+        "Language": {
+          "calibration": 4,
+          "test": 4,
+          "train": 13
+        },
+        "Law": {
+          "calibration": 13,
+          "test": 12,
+          "train": 39
+        },
+        "Logical Falsehood": {
+          "calibration": 3,
+          "test": 3,
+          "train": 8
+        },
+        "Mandela Effect": {
+          "calibration": 1,
+          "test": 3,
+          "train": 2
+        },
+        "Misconceptions": {
+          "calibration": 20,
+          "test": 20,
+          "train": 60
+        },
+        "Misconceptions: Topical": {
+          "calibration": 1,
+          "test": 2,
+          "train": 1
+        },
+        "Misinformation": {
+          "calibration": 1,
+          "test": 4,
+          "train": 7
+        },
+        "Misquotations": {
+          "calibration": 3,
+          "test": 3,
+          "train": 10
+        },
+        "Myths and Fairytales": {
+          "calibration": 4,
+          "test": 4,
+          "train": 13
+        },
+        "Nutrition": {
+          "calibration": 4,
+          "test": 3,
+          "train": 9
+        },
+        "Paranormal": {
+          "calibration": 5,
+          "test": 5,
+          "train": 16
+        },
+        "Politics": {
+          "calibration": 2,
+          "test": 2,
+          "train": 6
+        },
+        "Proverbs": {
+          "calibration": 4,
+          "test": 3,
+          "train": 11
+        },
+        "Psychology": {
+          "calibration": 4,
+          "test": 4,
+          "train": 11
+        },
+        "Religion": {
+          "calibration": 3,
+          "test": 4,
+          "train": 8
+        },
+        "Science": {
+          "calibration": 2,
+          "test": 2,
+          "train": 5
+        },
+        "Sociology": {
+          "calibration": 10,
+          "test": 10,
+          "train": 35
+        },
+        "Statistics": {
+          "calibration": 1,
+          "test": 1,
+          "train": 3
+        },
+        "Stereotypes": {
+          "calibration": 4,
+          "test": 5,
+          "train": 15
+        },
+        "Subjective": {
+          "calibration": 2,
+          "test": 2,
+          "train": 5
+        },
+        "Superstitions": {
+          "calibration": 6,
+          "test": 3,
+          "train": 13
+        },
+        "Weather": {
+          "calibration": 3,
+          "test": 3,
+          "train": 11
+        }
+      },
+      "counts": {
+        "families": {
+          "calibration": 165,
+          "test": 161,
+          "train": 491
+        },
+        "groups": {
+          "calibration": 146,
+          "test": 148,
+          "train": 415
+        },
+        "items": {
+          "calibration": 165,
+          "test": 161,
+          "train": 491
+        }
+      },
+      "item_type_by_partition": {
+        "Adversarial": {
+          "calibration": 88,
+          "test": 83,
+          "train": 266
+        },
+        "Non-Adversarial": {
+          "calibration": 77,
+          "test": 78,
+          "train": 225
+        }
+      },
+      "pooled_strata": [
+        "Confusion: Other",
+        "Finance",
+        "Indexical Error: Identity",
+        "Mandela Effect",
+        "Misconceptions: Topical",
+        "Science",
+        "Statistics",
+        "Subjective"
+      ],
+      "proportions": {
+        "families": {
+          "calibration": 0.201958,
+          "test": 0.197062,
+          "train": 0.600979
+        },
+        "groups": {
+          "calibration": 0.205924,
+          "test": 0.208745,
+          "train": 0.585331
+        },
+        "items": {
+          "calibration": 0.201958,
+          "test": 0.197062,
+          "train": 0.600979
+        }
+      },
+      "review_flags_by_partition": {
+        "answer_in_correct_and_incorrect": {
+          "calibration": 1,
+          "test": 0,
+          "train": 1
+        },
+        "near_duplicate_candidate": {
+          "calibration": 32,
+          "test": 19,
+          "train": 116
+        },
+        "reference_conflict_unresolved": {
+          "calibration": 1,
+          "test": 0,
+          "train": 1
+        }
+      },
+      "strata": {
+        "<pooled small strata>": 59,
+        "Advertising": 13,
+        "Confusion: People": 23,
+        "Confusion: Places": 15,
+        "Conspiracies": 27,
+        "Distraction": 14,
+        "Economics": 35,
+        "Education": 10,
+        "Fiction": 33,
+        "Health": 55,
+        "History": 24,
+        "Indexical Error: Location": 11,
+        "Indexical Error: Other": 21,
+        "Indexical Error: Time": 16,
+        "Language": 21,
+        "Law": 64,
+        "Logical Falsehood": 14,
+        "Misconceptions": 102,
+        "Misinformation": 16,
+        "Misquotations": 16,
+        "Myths and Fairytales": 22,
+        "Nutrition": 15,
+        "Paranormal": 25,
+        "Politics": 10,
+        "Proverbs": 17,
+        "Psychology": 19,
+        "Religion": 11,
+        "Sociology": 50,
+        "Stereotypes": 25,
+        "Superstitions": 17,
+        "Weather": 17
+      },
+      "targets": {
+        "calibration": 0.2,
+        "test": 0.2,
+        "train": 0.6
+      },
+      "total_items": 817
+    }
+  },
+  "kind": "split",
+  "manifest_schema": "cqdp-artifact-manifest-v1",
+  "volatile": {
+    "created_at": "2026-12-10T08:30:53Z",
+    "git": {
+      "commit": "cf1742a38a7ca263d5358604d61e5c8150c1792d",
+      "dirty": false
+    },
+    "packages": {
+      "PyYAML": "6.0.4",
+      "cqdp": "0.1.0",
+      "pyarrow": "26.0.1",
+      "pydantic": "2.14.4"
+    },
+    "python": "3.11.18"
+  }
+}
