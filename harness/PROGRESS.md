@@ -370,6 +370,14 @@ Data root outside the checkout; `uv run --extra nlp`.
 | `pytest -m resources` | 2 passed (recorded parses equal the live model; live analyser), 1 skipped (no torch) |
 | `pytest` on a core-only install (no `nlp` extra) | 494 passed, 11 skipped; coverage 76.35%, below the 80% floor, so the `nlp` extra is required for the checks (README updated, CI installs it) |
 
+### CI (GitHub Actions)
+
+| Run | Commit | Ubuntu | Windows |
+| --- | --- | --- | --- |
+| 48524369246 | `02f1bfe` (`phase-2-interventions-and-features`) | success: 510 passed, 1 skipped, 93.45% | success: 509 passed, 2 skipped, 93.32% |
+
+Both jobs install the `nlp` extra and fetch the pinned spaCy model, so the live recorded-parse tests ran on both systems. The repository was verified private (`private: true`) before the push. A private Git bundle of the branch is kept in the project's file store.
+
 ### Training-set results (automated checks only; no human decision)
 
 | Operator | Eligible / 491 | Automated pass | Automated fail | Target change, mean (95% cluster CI) |
