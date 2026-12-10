@@ -482,6 +482,17 @@ One correction during the work: the first preliminary export allowed the quarant
 
 New tests: `tests/test_phase2_closure.py` (governance validation, plan loading, preliminary sampling with pilot preference, census, flagged and quarantine rules and dual fractions, roles changing reports but never generation, non-confirmatory export and report) and two operator-doc and live-encoder tests.
 
+### CI and pull request
+
+Pull request 2 (`phase-2-interventions-and-features` into `main`) is open and not merged. CI run 48530666196 on `9d446b8`, all four jobs successful:
+
+| Job | Ubuntu | Windows |
+| --- | --- | --- |
+| core (no extras; core-module coverage) | 504 passed, 14 skipped, 97.58% | 503 passed, 15 skipped, 97.22% |
+| full (all extras, both resources fetched; whole package) | 524 passed, 93.55% | 523 passed, 1 skipped, 93.43% |
+
+The full jobs fetched both pinned resources (`resources validate` 5/5) and ran the real-encoder tests on both systems.
+
 ### Scientific status
 
 - Not accepted: every operator. The preliminary audit, when annotated, gives preliminary validation only; n = 20 cannot meet the fixed Wilson rule.
