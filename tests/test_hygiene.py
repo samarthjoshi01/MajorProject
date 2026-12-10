@@ -27,6 +27,9 @@ def test_importing_cqdp_loads_no_heavy_libraries(project_root: Path) -> None:
     code = (
         "import sys\n"
         "import cqdp, cqdp.cli, cqdp.config, cqdp.envinfo, cqdp.hashing, cqdp.ids, cqdp.seeding\n"
+        "import pkgutil, importlib, cqdp.data\n"
+        "for m in pkgutil.iter_modules(cqdp.data.__path__):\n"
+        "    importlib.import_module(f'cqdp.data.{m.name}')\n"
         "cqdp.envinfo.collect_environment()\n"
         f"print(sorted(m for m in {HEAVY_MODULES!r} if m in sys.modules))\n"
     )

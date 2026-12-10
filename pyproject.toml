@@ -8,9 +8,11 @@ version = "0.1.0"
 description = "Controlled Query-Conditioned Decoding Policies: a reproducible research pipeline for hallucination-resistant LLM generation"
 readme = "README.md"
 requires-python = ">=3.11,<3.12"
-# Phase 0 runtime dependencies only. Heavy ML libraries (PyTorch, Transformers,
-# spaCy) are added in the phase that first needs them, never before.
+# Core runtime dependencies. PyArrow (Phase 1) reads the pinned Parquet source
+# files and has no required dependencies of its own. Heavy ML libraries
+# (PyTorch, Transformers, spaCy) are added in the phase that first needs them.
 dependencies = [
+    "pyarrow>=26,<27",
     "pydantic>=2.7,<3",
     "PyYAML>=6.0.1,<7",
 ]
@@ -43,6 +45,11 @@ python_version = "3.11"
 strict = true
 files = ["src", "tests"]
 plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+# PyArrow ships no type information; only cqdp.data.adapters imports it.
+module = ["pyarrow", "pyarrow.*"]
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

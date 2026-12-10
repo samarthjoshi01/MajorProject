@@ -1,7 +1,8 @@
 """Command-line interface.
 
-Only implemented commands are registered. Exit codes: 0 success, 2 invalid
-input (bad arguments or an invalid configuration).
+Only implemented commands are registered. Exit codes: 0 success, 1 a data
+pipeline step or validation failed, 2 invalid input (bad arguments or an
+invalid configuration).
 """
 
 from __future__ import annotations
@@ -14,6 +15,7 @@ from pathlib import Path
 
 from cqdp import __version__
 from cqdp.config import ConfigError, config_hash, load_config
+from cqdp.data.commands import add_data_commands, run_data_command
 from cqdp.envinfo import collect_environment
 
 EXIT_OK = 0
@@ -24,8 +26,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="cqdp",
         description=(
-            "CQDP research pipeline. Phase 0 provides configuration validation, "
-            "canonical hashing and environment reporting."
+            "CQDP research pipeline: configuration validation, environment reporting "
+            "and the Phase 1 dataset pipeline."
         ),
     )
     commands = parser.add_subparsers(dest="command", metavar="COMMAND", required=True)
@@ -47,6 +49,8 @@ def build_parser() -> argparse.ArgumentParser:
     validate.add_argument("path", type=Path, help="path to a YAML configuration file")
     hash_ = actions.add_parser("hash", help="print only the canonical SHA-256 configuration hash")
     hash_.add_argument("path", type=Path, help="path to a YAML configuration file")
+
+    add_data_commands(commands)
     return parser
 
 
@@ -76,4 +80,6 @@ def main(argv: Sequence[str] | None = None) -> int:
         report = collect_environment(probe_gpu=args.probe_gpu)
         print(json.dumps(report, indent=2, sort_keys=True))
         return EXIT_OK
+    if args.command == "data":
+        return run_data_command(args)
     return _run_config(args)

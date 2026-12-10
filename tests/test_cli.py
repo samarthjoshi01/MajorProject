@@ -23,6 +23,12 @@ BASE_CONFIG_HASH = "c7e5ba3c47e142bc620ce3f9c835b64d372629f6ad568d75fa9537449976
         ["config", "--help"],
         ["config", "validate", "--help"],
         ["config", "hash", "--help"],
+        ["data", "--help"],
+        ["data", "fetch", "--help"],
+        ["data", "build", "--help"],
+        ["data", "split", "--help"],
+        ["data", "validate", "--help"],
+        ["data", "report", "--help"],
     ],
 )
 def test_help_exits_zero(argv: list[str], capsys: pytest.CaptureFixture[str]) -> None:
@@ -36,13 +42,15 @@ def test_top_level_help_lists_only_implemented_commands(capsys: pytest.CaptureFi
     with pytest.raises(SystemExit):
         main(["--help"])
     out = capsys.readouterr().out
-    for command in ("version", "env", "config"):
+    for command in ("version", "env", "config", "data"):
         assert command in out
     for future in ("generate", "evaluate", "variants", "features", "policy"):
         assert future not in out
 
 
-@pytest.mark.parametrize("argv", [[], ["unknown"], ["config"], ["config", "validate"]])
+@pytest.mark.parametrize(
+    "argv", [[], ["unknown"], ["config"], ["config", "validate"], ["data"], ["data", "variants"]]
+)
 def test_usage_errors_exit_two(argv: list[str], capsys: pytest.CaptureFixture[str]) -> None:
     with pytest.raises(SystemExit) as excinfo:
         main(argv)
