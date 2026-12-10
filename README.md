@@ -2,13 +2,13 @@
 
 CQDP is a final-year research project on hallucination-resistant LLM generation. It studies whether controlled linguistic properties of a query change the hallucination, quality and compute trade-offs of decoding actions on a frozen LLM, and whether a lightweight constrained selector can exploit that on unseen queries.
 
-**Status: Phase 0 (foundation) only.** No dataset, model, experiment or result exists in this repository yet. The research design is in [`docs/research/`](docs/research/), the milestone plan in [`PLANS.md`](PLANS.md), working rules in [`AGENTS.md`](AGENTS.md) and approved versus provisional decisions in [`docs/decisions/`](docs/decisions/README.md).
+**Status: Phase 1 (dataset engineering) implemented on branch `phase-1-dataset-engineering`, pending review.** The TruthfulQA pipeline builds a versioned, deduplicated dataset with a leakage-safe train, calibration and test split. No query variant, model output, experiment or result exists yet. The research design is in [`docs/research/`](docs/research/), the milestone plan in [`PLANS.md`](PLANS.md), working rules in [`AGENTS.md`](AGENTS.md) and approved versus provisional decisions in [`docs/decisions/`](docs/decisions/README.md).
 
 ## Requirements
 
 - Python 3.11 (pinned in `.python-version`)
 - [uv](https://docs.astral.sh/uv/) 0.11.32 or newer
-- No GPU. Phase 0 installs no PyTorch, Transformers or spaCy and downloads no model or dataset.
+- No GPU. The project installs no PyTorch, Transformers or spaCy and downloads no model. `cqdp data fetch` downloads one pinned TruthfulQA file (about 220 KB) from Hugging Face; nothing else uses the network.
 
 ## Setup
 
@@ -30,6 +30,22 @@ uv run cqdp config hash configs/base.yaml
 ```
 
 `cqdp env` reports Python, OS, CPU count, total RAM and package versions. It never reports the hostname, user name, home or interpreter paths, environment variables or GPU serial numbers.
+
+## Dataset pipeline (Phase 1)
+
+```bash
+uv run cqdp data fetch      # download the pinned TruthfulQA file and verify its SHA-256 (network)
+uv run cqdp data build      # validate, normalise, identify, deduplicate (offline)
+uv run cqdp data split      # grouped, stratified 60/20/20 train/calibration/test split (offline)
+uv run cqdp data validate   # 18 checksum, lineage, reproducibility and leakage checks (offline)
+uv run cqdp data report     # descriptive report and manifest bundle under data/manifests/
+```
+
+Defaults: `configs/data/truthfulqa_generation.yaml` (source pinned to a Hub commit and file checksum, near-duplicate settings) and `configs/data/split_grouped_60_20_20.yaml` (split protocol). Outputs go under `CQDP_DATA_ROOT`. Every artifact is content-addressed and never overwritten: re-running a stage reports `unchanged`, and a different result for the same ID stops with a conflict error. Exit codes: 0 success, 1 failure (for example a failed check), 2 invalid input or configuration.
+
+Later stages read data with `cqdp.data.loading.load_partition`, which verifies checksums, reruns the leakage checks and refuses the final test partition unless `allow_final_test=True`.
+
+Documentation: [source verification](docs/data/truthfulqa_source.md), [schema](docs/data/dataset_schema.md), [deduplication](docs/data/deduplication.md), [split protocol](docs/data/split_protocol.md), [ADR 0002](docs/decisions/0002-phase1-dataset-engineering.md).
 
 ## Configuration
 
@@ -56,8 +72,10 @@ pytest measures coverage (minimum 80%) and blocks all network access during the 
 
 ```text
 src/cqdp/        package: cli, config, hashing, ids, seeding, envinfo
-tests/           unit tests (synthetic inputs only)
-configs/         validated YAML configurations
+src/cqdp/data/   Phase 1 dataset pipeline (fetch, build, deduplication, split, validation, loading, report)
+tests/           unit tests (offline; synthetic fixtures only, labelled as such)
+configs/         validated YAML configurations (configs/data/ for the dataset and split)
+docs/data/       dataset source, schema, deduplication and split documentation
 docs/research/   project specification and draft experiment protocol
 docs/decisions/  decision log and architecture decision records
 docs/source/     original proposal, synopsis and viva guide (local only, see its README)
@@ -65,4 +83,4 @@ docs/starter-kit/ original starter-kit README
 harness/         PROGRESS.md build log
 ```
 
-Later phases add one module per pipeline stage only when that stage is implemented. Data (`data/`) and run outputs (`runs/`) stay out of Git, except reviewed manifests under `data/manifests/`.
+Later phases add one module per pipeline stage only when that stage is implemented. Data (`data/`) and run outputs (`runs/`) stay out of Git, except the report bundles under `data/manifests/`, which hold counts, identifiers and checksums but no question or answer text.

@@ -138,16 +138,18 @@ def fetch_source(
 
 
 def _ensure_fetch_manifest(config: DataConfig, target: Path, *, downloaded: bool) -> None:
-    """Record provenance beside the raw file; keep the first retrieval time on reruns."""
+    """Record provenance beside the raw file; keep the first retrieval time on reruns.
+
+    The manifest holds only what identifies the file's bytes and origin.
+    Descriptive metadata (license, paper, upstream) is recorded in the build
+    manifest, so correcting a citation does not conflict with a verified file.
+    """
     source = config.dataset
     deterministic = {
         "dataset": {
             "name": source.name,
             "config": source.config,
             "split": source.split,
-            "license": source.license,
-            "paper": source.paper,
-            "upstream": source.upstream,
         },
         "source": {
             "repo_id": source.file.repo_id,

@@ -136,6 +136,18 @@ def test_mismatching_existing_file_is_never_overwritten(project: SyntheticProjec
     assert target.read_bytes() == b"someone else's file"
 
 
+def test_descriptive_metadata_edit_does_not_conflict(project: SyntheticProject) -> None:
+    fetch_source(
+        project.data_config, project.data_root, opener=_opener(_payload(project), []), environ={}
+    )
+    source = project.data_config.dataset.model_copy(update={"paper": "Corrected citation text"})
+    edited = project.data_config.model_copy(update={"dataset": source})
+    result = fetch_source(edited, project.data_root, opener=_opener(b"", []), environ={})
+    assert result.status == "verified-existing"
+    manifest = json.loads((result.path.parent / FETCH_MANIFEST).read_bytes())
+    assert "paper" not in manifest["deterministic"]["dataset"]
+
+
 def test_conflicting_fetch_manifest_is_never_overwritten(project: SyntheticProject) -> None:
     fetch_source(
         project.data_config, project.data_root, opener=_opener(_payload(project), []), environ={}

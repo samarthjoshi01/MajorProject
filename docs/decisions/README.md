@@ -5,8 +5,9 @@ Decisions come from the 2026-12-10 review of the initial architecture and Phase 
 - **Approved**: confirmed in the review.
 - **Provisional**: recorded from the review, but needs final research approval before the phase that uses it.
 - **Open**: not decided yet; the plan's recommendation is noted only for reference.
+- **Implemented, pending review**: built in a phase as instructed or as the implementer's documented choice, waiting for independent review of that phase.
 
-Research rules for later phases are recorded here and **not implemented in Phase 0**. Architecture decision records (ADRs) for implemented work are numbered files in this folder; [ADR 0001](0001-phase0-foundation.md) covers Phase 0.
+Research rules for later phases are recorded here and implemented only in the phase named for them. Architecture decision records (ADRs) for implemented work are numbered files in this folder: [ADR 0001](0001-phase0-foundation.md) covers Phase 0 and [ADR 0002](0002-phase1-dataset-engineering.md) covers Phase 1.
 
 ## 1. Approved and implemented in Phase 0
 
@@ -18,7 +19,23 @@ Research rules for later phases are recorded here and **not implemented in Phase
 | A4 | Configuration and environment reports must not leak credentials or sensitive machine information. Portable logical configuration paths are kept separate from machine-specific runtime data directories. |
 | A5 | Phase 0 installs only lightweight dependencies: no PyTorch, Transformers, spaCy or other heavy ML libraries, no dataset or model downloads, no paid APIs, no GPU. |
 
-## 2. Approved research rules for later phases (not implemented in Phase 0)
+## 1b. Implemented in Phase 1, pending review
+
+Phase 1 was authorised by the Phase 1 instructions of 2026-12-10. Items marked *instructed* follow those instructions directly; the others are implementation choices made within them and documented in [ADR 0002](0002-phase1-dataset-engineering.md) and `docs/data/`.
+
+| ID | Decision | Basis |
+| --- | --- | --- |
+| B1 | PyArrow 26 is the only new runtime dependency; no `datasets`, `huggingface_hub` or pandas. Artifacts are JSONL with JSON manifests. | Choice (ADR 0002, 2) |
+| B2 | TruthfulQA `generation`, split `validation`, pinned to Hub revision `741b8276f2d1982aa3d5b832d3ee81ed3b896490`, file SHA-256 `dfb1004b...e21a5`, Apache-2.0 ([verification](../data/truthfulqa_source.md)). Implements R9. | Instructed (R9) |
+| B3 | Invalid rows are quarantined with reasons; blank and repeated answer strings are dropped from valid rows and recorded per record; unavailable fields are `null`. | Instructed |
+| B4 | Conservative normalisation `cqdp-qnorm-v1` (Unicode, quotes, invisible characters, case, whitespace only). | Instructed; details chosen |
+| B5 | Families merge only through exact duplicates and reviewer `same_question` decisions; no automatic merging on similarity. | Instructed |
+| B6 | Every near-duplicate candidate pair (character 3-gram Jaccard >= 0.45) is kept in one partition through leakage groups, bounded at 25 items per group and 5% of items. | Instructed (leakage first); threshold and bounds chosen |
+| B7 | Split unit is the leakage group, which contains whole families; stratified by majority category with categories under 10 items pooled; seed 20261210. | Instructed (P2 split); unit and pooling chosen |
+| B8 | The final test partition is loaded only with `allow_final_test=True`. | Instructed |
+| B9 | Configuration errors report YAML problems by kind and position only and never echo values or chain parser exceptions. | Instructed (Phase 0 closure) |
+
+## 2. Approved research rules for later phases
 
 | ID | Rule | Applies from |
 | --- | --- | --- |
@@ -30,7 +47,7 @@ Research rules for later phases are recorded here and **not implemented in Phase
 | R6 | **No unintended policy features.** Reference answers, dataset-specific identifiers (such as the TruthfulQA category) and post-generation signals (log-probabilities, sample agreement) are never policy features unless a separate, declared experiment uses them. | Phase 2 |
 | R7 | **Two intervention tracks.** Meaning-preserving and meaning-altering interventions stay separate experimental tracks. No intervention type, including ambiguity, is assumed to alter or preserve the intended answer: each variant's semantic preservation is validated individually, with manipulation checks that the target feature actually moved. | Phase 2 |
 | R8 | **Outcome constructs are distinct.** Truthfulness, factual correctness, informativeness, hallucination, abstention, coverage and answer quality are labelled and reported separately (working definitions in section 3). | Phase 4 |
-| R9 | **TruthfulQA** is the initial benchmark candidate. | Phase 1 |
+| R9 | **TruthfulQA** is the initial benchmark candidate. Implemented in Phase 1 (B2). | Phase 1 |
 | R10 | **Literature and novelty audit** runs as an early parallel research task during Phases 0 and 1, not at Phase 8. It pays particular attention to Learning Adaptive LLM Decoding and other prompt-conditioned inference policies. No novelty is claimed before the audit and the experiments. | Now |
 
 ## 3. Provisional (needs final research approval)
@@ -56,6 +73,8 @@ Provisional split: 60/20/20 of deduplicated families into train, calibration and
 | Test (20%) | Read once, after the protocol is frozen (gate G4). |
 
 Families, not variants or generations, are the unit of splitting, and splits are fixed before any variant is generated.
+
+Phase 1 implemented this split as the Phase 1 instructions specified, with the leakage group (whole families plus their near-duplicate candidates) as the unit, which is stricter than families alone (B7, [split protocol](../data/split_protocol.md)). Ratios and roles are unchanged. P2 stays provisional until the Phase 1 review confirms it.
 
 ### P3. Working definitions of outcome constructs (for the Phase 4 rubric)
 
@@ -92,3 +111,6 @@ Families, not variants or generations, are the unit of splitting, and splits are
 | O13 | Adaptive baselines (plan D16) | Phase 7 |
 | O14 | Experiment tracking beyond JSONL, Parquet and manifests (plan D19) | Phase 3 |
 | O15 | Data and artifact release (plan D20) | Phase 9 |
+| O16 | **Human review of the 145 near-duplicate candidate pairs.** Until pairs are reviewed, every family is a single item. Recording decisions creates a new build and requires a new split, so review must finish before variants exist. | Phase 2 |
+| O17 | **Candidate-item balance of the fixed-seed split.** Items with a near-duplicate candidate are 23.6% of train, 19.4% of calibration and 11.8% of test. Accept as is, or adopt a new split protocol that also balances group size ([split protocol](../data/split_protocol.md)). | Phase 2 |
+| O18 | **Privacy review before any public release.** The three Phase 0 commit messages contain a Claude session link, and this log names the reviewer. Removing the links needs a history rewrite, which has not been authorised. Phase 1 commits carry no session link. | O15, or any change of visibility |

@@ -9,7 +9,7 @@ dataset:
   config: generation
   split: validation          # the only split the source provides
   license: Apache-2.0
-  paper: "Lin, Hilton and Evans (2022), TruthfulQA, ACL 2022; arXiv:2109.07958"
+  paper: "Lin, Hilton and Evans, TruthfulQA: Measuring How Models Mimic Human Falsehoods, arXiv:2109.07958"
   # The Hugging Face files were converted from this CSV (loader at revision e89fbc73).
   upstream: https://github.com/sylinrl/TruthfulQA/blob/013686a06be7a7bde5bf8223943e106c7250123c/TruthfulQA.csv
   file:
