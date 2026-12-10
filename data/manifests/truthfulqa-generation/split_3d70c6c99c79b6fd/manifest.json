@@ -1,0 +1,51 @@
+{
+  "artifact_id": "report_3d70c6c99c79b6fd",
+  "content_hash": "13edc891bdb8ec728e55c3f78e58c4db3f8bd824dda3989370cb4328f61af18b",
+  "deterministic": {
+    "all_checks_passed": true,
+    "files": {
+      "build_manifest.json": {
+        "bytes": 6445,
+        "lines": 186,
+        "sha256": "5ed696802ef0d42afcc1c3046a66eb8817c7e000c226c883d63088fd635b5d3e"
+      },
+      "dataset_report.json": {
+        "bytes": 18436,
+        "lines": 724,
+        "sha256": "c2cc0ca24ef40f0a51993e3a0d787322203f4a05f887299b13f490708861db6e"
+      },
+      "dataset_report.md": {
+        "bytes": 7631,
+        "lines": 162,
+        "sha256": "88a4c5b5c300857f05ffeace12791deff381ee833048e5236d95ae2e28aca8e4"
+      },
+      "fetch_manifest.json": {
+        "bytes": 1096,
+        "lines": 29,
+        "sha256": "ffebe8358ae53c0513444df2fc62d60daf4c96ee83e8b05bdea11e02e8941ab7"
+      },
+      "split_manifest.json": {
+        "bytes": 8216,
+        "lines": 354,
+        "sha256": "428491cffc4ea0115ac12d8e6f9f6bda00367ba0c7f8e97b87c3b85ac4a65e9b"
+      }
+    },
+    "report_schema": "cqdp-dataset-report-v1"
+  },
+  "kind": "dataset_report",
+  "manifest_schema": "cqdp-artifact-manifest-v1",
+  "volatile": {
+    "created_at": "2026-12-10T08:30:54Z",
+    "git": {
+      "commit": "cf1742a38a7ca263d5358604d61e5c8150c1792d",
+      "dirty": false
+    },
+    "packages": {
+      "PyYAML": "6.0.4",
+      "cqdp": "0.1.0",
+      "pyarrow": "26.0.1",
+      "pydantic": "2.14.4"
+    },
+    "python": "3.11.18"
+  }
+}

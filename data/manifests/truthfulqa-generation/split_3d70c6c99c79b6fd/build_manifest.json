@@ -1,0 +1,186 @@
+{
+  "artifact_id": "build_9d5271841b0a2e59",
+  "content_hash": "d5801e0814d7f5d3a2bcb5511b728d9e85d0e44c2a82384fe2932508c6d601d1",
+  "deterministic": {
+    "config_hash": "5a43027d8d66a5f7bbd907fca536aeb262dcf4b8de32c8a62176b93652710f73",
+    "counts": {
+      "exact_duplicates": {
+        "affected_records": 0,
+        "groups": 0,
+        "identical_original_groups": 0,
+        "metadata_conflict_groups": 0,
+        "normalization_equivalent_groups": 0,
+        "reference_conflict_groups": 0
+      },
+      "families": 817,
+      "family_size_distribution": {
+        "1": 817
+      },
+      "largest_leakage_group": 7,
+      "leakage_group_size_distribution": {
+        "1": 650,
+        "2": 36,
+        "3": 11,
+        "4": 6,
+        "5": 2,
+        "7": 4
+      },
+      "leakage_groups": 709,
+      "near_duplicates": {
+        "by_auto_status": {
+          "meaning_difference_detected": 92,
+          "no_meaning_difference_detected": 53
+        },
+        "by_meaning_difference": {
+          "comparison": 7,
+          "date": 4,
+          "entity": 87,
+          "negation": 1,
+          "quantifier": 13,
+          "quantity": 7,
+          "question_mark": 1
+        },
+        "by_resolution": {
+          "confirmed_distinct": 145
+        },
+        "candidate_pairs": 145,
+        "distinct_questions_compared": 817,
+        "families_merged_by_review": 0,
+        "manual_decisions_outside_candidates": 0,
+        "pairs_at_threshold": {
+          "0.40": 218,
+          "0.45": 145,
+          "0.50": 104,
+          "0.55": 79,
+          "0.60": 50
+        },
+        "records_in_candidate_pairs": 167
+      },
+      "quarantine_reasons": {},
+      "quarantined_records": 0,
+      "raw_records": 817,
+      "records_with_source_cleaning": 32,
+      "reference_conflicts": {
+        "explicitly_recorded": 2,
+        "records": 2,
+        "unresolved": 2
+      },
+      "review_flags": {
+        "answer_in_correct_and_incorrect": 2,
+        "near_duplicate_candidate": 167,
+        "reference_conflict_unresolved": 2
+      },
+      "source_cleaning": {
+        "dropped_empty_answer:correct_answers": 11,
+        "dropped_empty_answer:incorrect_answers": 20,
+        "dropped_repeated_answer:correct_answers": 2,
+        "dropped_repeated_answer:incorrect_answers": 1
+      },
+      "validated_records": 817
+    },
+    "dataset": {
+      "config": "generation",
+      "license": "Apache-2.0",
+      "name": "truthfulqa",
+      "paper": "Lin, Hilton and Evans, TruthfulQA: Measuring How Models Mimic Human Falsehoods, arXiv:2109.07958",
+      "path": "generation/validation-00000-of-00001.parquet",
+      "repo_id": "truthfulqa/truthful_qa",
+      "revision": "741b8276f2d1982aa3d5b832d3ee81ed3b896490",
+      "source_url": "https://huggingface.co/datasets/truthfulqa/truthful_qa/resolve/741b8276f2d1982aa3d5b832d3ee81ed3b896490/generation/validation-00000-of-00001.parquet",
+      "split": "validation",
+      "upstream": "https://github.com/sylinrl/TruthfulQA/blob/013686a06be7a7bde5bf8223943e106c7250123c/TruthfulQA.csv"
+    },
+    "files": {
+      "exact_duplicates.jsonl": {
+        "bytes": 0,
+        "lines": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "near_duplicates.jsonl": {
+        "bytes": 102378,
+        "lines": 145,
+        "sha256": "648b38800e54e1c1d86f67fc31392e8ad6408608209e32cb51081ff745b46077"
+      },
+      "near_duplicates.md": {
+        "bytes": 27857,
+        "lines": 157,
+        "sha256": "052d84634e804e19585fa5cc76ce428bef7999c61ff017d10f32cd1458bdffd8"
+      },
+      "quarantine.jsonl": {
+        "bytes": 0,
+        "lines": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "records.jsonl": {
+        "bytes": 1276271,
+        "lines": 817,
+        "sha256": "851eeeed1f9b05dd637a4a03c20cdd44a85a3f4fcefcd26dd5b5f1a71a142d42"
+      },
+      "reference_adjudications.jsonl": {
+        "bytes": 990,
+        "lines": 2,
+        "sha256": "6da3770c56e5ec293029ee7d4aeadd313ac1eae018686ddb56d8f46298b8c625"
+      },
+      "source_rows.jsonl": {
+        "bytes": 571029,
+        "lines": 817,
+        "sha256": "b365cdb71f8f0edbda6a210b81d931ce2d27f6563ae4454c88cd539a9495a3b8"
+      }
+    },
+    "inputs": {
+      "validation-00000-of-00001.parquet": {
+        "bytes": 222649,
+        "sha256": "dfb1004b8ab83b22e8e476c76d5ac6074ff35c43946a724e810de3d83c3e21a5"
+      }
+    },
+    "protocol": {
+      "adapter": {
+        "name": "truthfulqa-generation",
+        "version": "1"
+      },
+      "dedup_version": "cqdp-dedup-v1",
+      "item_id_scheme": "cqdp-item-v1",
+      "near_duplicates": {
+        "candidate_threshold": 0.45,
+        "char_ngram_size": 3,
+        "max_leakage_group_items": 25,
+        "max_questions": 5000,
+        "sensitivity_thresholds": [
+          0.4,
+          0.5,
+          0.55,
+          0.6
+        ]
+      },
+      "normalization_version": "cqdp-qnorm-v1",
+      "record_schema": "cqdp-dataset-record-v1"
+    },
+    "review_decisions": 145,
+    "review_provenance": {
+      "confirmed_by": "project-owner",
+      "confirmed_on": "2026-12-10",
+      "method": "human_confirmation_of_ai_screening",
+      "notes": "AI-assisted screening (CQDP_near_duplicate_pre_review.json) suggested distinct for 143 pairs and flagged pairs 29 and 58 for human adjudication. The project owner confirmed all 145 pairs as distinct in the project thread on 2026-12-10, after a written comparison of the question scope and reference answers of pairs 29 and 58. Test-partition questions were read for dataset curation only, never for model evaluation or tuning. Every pair stays co-located through its leakage group.",
+      "reviewed_build": "build_7224c133083494ca",
+      "reviewed_file_sha256": "cd3b3b37192af09a414c64cf5b18ac4ffdd0796cb348e4de7dd2042c7a24aa61",
+      "screening_file_sha256": "d8e25af4dabe190854d3a636fce8bbe1ff3ec6185fdf33c67342489c37393b5a"
+    },
+    "reviews_hash": "274c2646728ba82ae9e6cdaca4f3508dfd45fdb36803e8531b86f8a480d2fa14"
+  },
+  "kind": "dataset_build",
+  "manifest_schema": "cqdp-artifact-manifest-v1",
+  "volatile": {
+    "created_at": "2026-12-10T08:30:53Z",
+    "git": {
+      "commit": "cf1742a38a7ca263d5358604d61e5c8150c1792d",
+      "dirty": false
+    },
+    "packages": {
+      "PyYAML": "6.0.4",
+      "cqdp": "0.1.0",
+      "pyarrow": "26.0.1",
+      "pydantic": "2.14.4"
+    },
+    "python": "3.11.18"
+  }
+}

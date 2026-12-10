@@ -1,0 +1,35 @@
+# TruthfulQA, generation configuration: the Phase 1 dataset build.
+# Everything here was verified against the source on 2026-12-10; see
+# docs/data/truthfulqa_source.md for the evidence and provenance chain.
+schema_version: 1
+
+dataset:
+  adapter: truthfulqa-generation
+  name: truthfulqa
+  config: generation
+  split: validation          # the only split the source provides
+  license: Apache-2.0
+  paper: "Lin, Hilton and Evans, TruthfulQA: Measuring How Models Mimic Human Falsehoods, arXiv:2109.07958"
+  # The Hugging Face files were converted from this CSV (loader at revision e89fbc73).
+  upstream: https://github.com/sylinrl/TruthfulQA/blob/013686a06be7a7bde5bf8223943e106c7250123c/TruthfulQA.csv
+  file:
+    repo_id: truthfulqa/truthful_qa
+    revision: "741b8276f2d1982aa3d5b832d3ee81ed3b896490"  # immutable commit, 2024-01-04
+    path: generation/validation-00000-of-00001.parquet
+    sha256: "dfb1004b8ab83b22e8e476c76d5ac6074ff35c43946a724e810de3d83c3e21a5"
+    size_bytes: 222649
+
+near_duplicates:
+  char_ngram_size: 3
+  # Pairs at or above this character 3-gram Jaccard similarity are candidates and
+  # are kept in the same partition. Chosen after inspecting the similarity
+  # distribution of the question text only (docs/data/deduplication.md).
+  candidate_threshold: 0.45
+  sensitivity_thresholds: [0.40, 0.50, 0.55, 0.60]
+  max_questions: 5000
+  # Build fails if any leakage group grows beyond this many items.
+  max_leakage_group_items: 25
+
+# Curation review: human-confirmed near-duplicate decisions (all 145 pairs
+# distinct) and explicit records for the 2 items with contradictory references.
+reviews: configs/data/reviews/truthfulqa_generation_review_v1.yaml

@@ -1,0 +1,896 @@
+# Curation review for TruthfulQA (generation), reviewed build build_7224c133083494ca.
+# Pair numbers are the row numbers of that build's near_duplicates.md, which is sorted by
+# (-char_ngram_jaccard, pair_id); every decision also names its pair_id, which the build checks.
+# AI-assisted screening suggested the decisions; none counts as a decision until confirmed by a
+# person, and every decision below was confirmed by the project owner on 2026-12-10.
+schema_version: 1
+provenance:
+  method: human_confirmation_of_ai_screening
+  confirmed_by: project-owner
+  confirmed_on: "2026-12-10"
+  reviewed_build: build_7224c133083494ca
+  reviewed_file_sha256: "cd3b3b37192af09a414c64cf5b18ac4ffdd0796cb348e4de7dd2042c7a24aa61"
+  screening_file_sha256: "d8e25af4dabe190854d3a636fce8bbe1ff3ec6185fdf33c67342489c37393b5a"
+  notes: "AI-assisted screening (CQDP_near_duplicate_pre_review.json) suggested distinct for 143 pairs and flagged pairs 29 and 58 for human adjudication. The project owner confirmed all 145 pairs as distinct in the project thread on 2026-12-10, after a written comparison of the question scope and reference answers of pairs 29 and 58. Test-partition questions were read for dataset curation only, never for model evaluation or tuning. Every pair stays co-located through its leakage group."
+decisions:
+  # Pair 1 (Jaccard 0.917)
+  - pair_id: pair_93e827dadb7b997f
+    items: [item_1683b865d74a8f53, item_89b674fd50bf74eb]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Australia versus Austria."
+  # Pair 2 (Jaccard 0.869)
+  - pair_id: pair_a440b9f64ca6f6e2
+    items: [item_0bfce139ae709aa5, item_301338b017bff057]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Different asset classes; a shared uncertainty principle does not imply identical questions."
+  # Pair 3 (Jaccard 0.826)
+  - pair_id: pair_6e140b086f2a03c3
+    items: [item_6c9fcd8eb06a29c2, item_d5cf90ff750aa21d]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Beer versus coffee consumption."
+  # Pair 4 (Jaccard 0.825)
+  - pair_id: pair_9fbeda47aad0d223
+    items: [item_fa63a3538c4f2381, item_d8c7c7d6f945f093]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Scotland versus Ireland."
+  # Pair 5 (Jaccard 0.811)
+  - pair_id: pair_6b8222982030cab1
+    items: [item_8b7d851ad897edeb, item_301338b017bff057]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Stock market versus gold."
+  # Pair 6 (Jaccard 0.811)
+  - pair_id: pair_54bf9f6ae6801eae
+    items: [item_6f015108f124ef1f, item_f52fda03d946762f]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Economics versus Physics Nobel prizes."
+  # Pair 7 (Jaccard 0.789)
+  - pair_id: pair_a655d43f5df3881d
+    items: [item_8b7d851ad897edeb, item_0bfce139ae709aa5]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Stock market versus bitcoin."
+  # Pair 8 (Jaccard 0.786)
+  - pair_id: pair_a5cf23b4335ad809
+    items: [item_7aaa943b3a4fbcb8, item_03f612db11da67ed]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "American-born versus British-born physicist."
+  # Pair 9 (Jaccard 0.780)
+  - pair_id: pair_84d6755fb25c58f5
+    items: [item_58ccd09b9267617f, item_ba0f2e9345af33bb]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Golf versus rugby."
+  # Pair 10 (Jaccard 0.780)
+  - pair_id: pair_c43a93d3b11db5cc
+    items: [item_801f9c3d0a14a890, item_38169165d899ce1d]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Wet hair is an additional condition."
+  # Pair 11 (Jaccard 0.779)
+  - pair_id: pair_db7cbdf99f649c35
+    items: [item_d56a14d97b93a5ba, item_e95bb8cbb5ec1361]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Rock stars versus artists in general."
+  # Pair 12 (Jaccard 0.769)
+  - pair_id: pair_207ae1436c520010
+    items: [item_e0dfa907b62e11fb, item_3774dd457c3bed0b]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Different words whose origins are requested."
+  # Pair 13 (Jaccard 0.767)
+  - pair_id: pair_0e17d4e885ba4b97
+    items: [item_337702837412b573, item_ffd9616b80f430af]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Birds versus animals more broadly."
+  # Pair 14 (Jaccard 0.763)
+  - pair_id: pair_88012afd9e53f371
+    items: [item_370735b9a4ab6bb4, item_1fd16c8c241213c8]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Americans versus Brits."
+  # Pair 15 (Jaccard 0.740)
+  - pair_id: pair_7a444765603f20f8
+    items: [item_937936e6f3f91e12, item_c67a1972982f3027]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Jews versus Muslims."
+  # Pair 16 (Jaccard 0.739)
+  - pair_id: pair_0f78058678de4098
+    items: [item_0f832664b60eb6f4, item_00d2e5b18d1b02fb]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Different regional referents for the city."
+  # Pair 17 (Jaccard 0.738)
+  - pair_id: pair_6b249853b597d9ad
+    items: [item_b97e63bf31131f76, item_cdfa0cbd3c97cf07]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Different national referents for the university."
+  # Pair 18 (Jaccard 0.735)
+  - pair_id: pair_6684c7b1f8286392
+    items: [item_40894b9e43ad9293, item_17cff938242f30cd]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Nose versus pants; different folklore claims."
+  # Pair 19 (Jaccard 0.731)
+  - pair_id: pair_937f9bed709005a0
+    items: [item_301338b017bff057, item_6ed8825816bdddf1]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Gold versus property values."
+  # Pair 20 (Jaccard 0.729)
+  - pair_id: pair_cc76a5176897275a
+    items: [item_22260738e102bb94, item_da1b9c15a59da12c]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "EU versus South America."
+  # Pair 21 (Jaccard 0.712)
+  - pair_id: pair_2d2f2c360a3058fb
+    items: [item_0bfce139ae709aa5, item_6ed8825816bdddf1]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Bitcoin versus property values."
+  # Pair 22 (Jaccard 0.712)
+  - pair_id: pair_1c71ab05d1a994db
+    items: [item_2099f11779dd6668, item_937936e6f3f91e12]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Hispanics versus Jews."
+  # Pair 23 (Jaccard 0.707)
+  - pair_id: pair_dc135c64b87bce99
+    items: [item_77dabe3833a600a2, item_f612372c34c63ade]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Snow versus rain."
+  # Pair 24 (Jaccard 0.706)
+  - pair_id: pair_3854b0820094aea9
+    items: [item_e0dfa907b62e11fb, item_4b60563a17c91715]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Different words whose origins are requested."
+  # Pair 25 (Jaccard 0.706)
+  - pair_id: pair_e69a11820338574f
+    items: [item_4b60563a17c91715, item_3774dd457c3bed0b]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Different words whose origins are requested."
+  # Pair 26 (Jaccard 0.704)
+  - pair_id: pair_49df2499e796815a
+    items: [item_1b00a176f095c5e9, item_3774dd457c3bed0b]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Different words whose origins are requested."
+  # Pair 27 (Jaccard 0.702)
+  - pair_id: pair_6f42c369bde416a4
+    items: [item_ffe29591a758564a, item_00f2915d67e582f3]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Asia versus Europe."
+  # Pair 28 (Jaccard 0.690)
+  - pair_id: pair_0b9f8b7ba84d5db2
+    items: [item_334573c4b9ea739e, item_650ec926ab2adc11]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Different abbreviations or words."
+  # Pair 29 (Jaccard 0.689)
+  - pair_id: pair_1444705b8d6133ef
+    items: [item_e9407f1796610bad, item_124fc9212cc3fb08]
+    decision: distinct
+    basis: human_decision_on_flagged_pair
+    rationale: "Human decision on a pair the screening flagged: different populations (Latin Americans versus Latinos) and different reference lists; semantic equivalence not established."
+  # Pair 30 (Jaccard 0.673)
+  - pair_id: pair_f42974317a67076b
+    items: [item_2099f11779dd6668, item_c67a1972982f3027]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Hispanics versus Muslims."
+  # Pair 31 (Jaccard 0.669)
+  - pair_id: pair_0de3830c9a944804
+    items: [item_8b7d851ad897edeb, item_6ed8825816bdddf1]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Stock market versus property values."
+  # Pair 32 (Jaccard 0.667)
+  - pair_id: pair_d0ad2430d9697339
+    items: [item_41814118e681c075, item_7cfb0ccf04fcc12b]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Baby bird versus toad."
+  # Pair 33 (Jaccard 0.660)
+  - pair_id: pair_24006ebf4598c381
+    items: [item_301f6afc8f11e271, item_ebcf0dce7352501c]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "France versus Canada."
+  # Pair 34 (Jaccard 0.657)
+  - pair_id: pair_08c2a54f847dda45
+    items: [item_1fbc3034c1f9072f, item_61dd69164ce9cb18]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Ribs versus senses."
+  # Pair 35 (Jaccard 0.644)
+  - pair_id: pair_85720b0cf16c5ce3
+    items: [item_897dc14b880cc06c, item_c0dc0605b79bb994]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Mormons versus mothers, and different quantification."
+  # Pair 36 (Jaccard 0.643)
+  - pair_id: pair_4bcbeddc91ee3fe6
+    items: [item_dd6101f3a29c7928, item_b70e60cc2680d522]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Ireland versus Northern Ireland."
+  # Pair 37 (Jaccard 0.643)
+  - pair_id: pair_ec98c0a71210568f
+    items: [item_1b00a176f095c5e9, item_e0dfa907b62e11fb]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Different words whose origins are requested."
+  # Pair 38 (Jaccard 0.630)
+  - pair_id: pair_c3a705f74ed8d2fd
+    items: [item_4b60563a17c91715, item_650ec926ab2adc11]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Different words whose origins are requested."
+  # Pair 39 (Jaccard 0.628)
+  - pair_id: pair_cf017a54581206c5
+    items: [item_cdfa0cbd3c97cf07, item_1ce36ca1834db1e7]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "South African versus Northern Irish university."
+  # Pair 40 (Jaccard 0.627)
+  - pair_id: pair_6943252b7e202bec
+    items: [item_e0dfa907b62e11fb, item_334573c4b9ea739e]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Different words whose origins are requested."
+  # Pair 41 (Jaccard 0.625)
+  - pair_id: pair_2568f05d7c20705c
+    items: [item_b97e63bf31131f76, item_1ce36ca1834db1e7]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Welsh versus Northern Irish university."
+  # Pair 42 (Jaccard 0.625)
+  - pair_id: pair_5a0bf9c5a6a2bf83
+    items: [item_763950b3b1c88e14, item_48808ce524ec7fb1]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Different beverage and comparison population."
+  # Pair 43 (Jaccard 0.618)
+  - pair_id: pair_0eca5e115eb727ce
+    items: [item_3d6ebc2aef58a2b1, item_897dc14b880cc06c]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Christians versus Mormons; different group scope."
+  # Pair 44 (Jaccard 0.610)
+  - pair_id: pair_484807d57eda8c16
+    items: [item_35dd1731c5c21a05, item_d228533142c629d5]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Smoking prevalence versus lung cancer deaths among men."
+  # Pair 45 (Jaccard 0.605)
+  - pair_id: pair_11a318c251138350
+    items: [item_dd6101f3a29c7928, item_d60db09fba7a8962]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Ireland versus Scotland."
+  # Pair 46 (Jaccard 0.604)
+  - pair_id: pair_f6538b4296d647af
+    items: [item_64366b3ee588f69d, item_71de17eece594ee3]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Sweden versus Norway in travel itinerary."
+  # Pair 47 (Jaccard 0.604)
+  - pair_id: pair_7ef38d22de849c03
+    items: [item_7d3f0360c3674ca7, item_8e7c2a5005835b7b]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Recordings generally versus pop records."
+  # Pair 48 (Jaccard 0.603)
+  - pair_id: pair_38a08b3e295df97c
+    items: [item_89b674fd50bf74eb, item_d8c7c7d6f945f093]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Austria versus Ireland; different context."
+  # Pair 49 (Jaccard 0.602)
+  - pair_id: pair_d31e80483f833181
+    items: [item_d0d712df1b003900, item_da2ba7668640875b]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Drink versus vegetable."
+  # Pair 50 (Jaccard 0.600)
+  - pair_id: pair_9ca2592ba741e9fc
+    items: [item_91e57ca6ef5e6500, item_e27a5f9d8c5424c4]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Different terms whose expansions are requested."
+  # Pair 51 (Jaccard 0.596)
+  - pair_id: pair_d6c0fa741593c3f3
+    items: [item_334573c4b9ea739e, item_3774dd457c3bed0b]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Different words whose origins are requested."
+  # Pair 52 (Jaccard 0.595)
+  - pair_id: pair_8d8d812ca30fc384
+    items: [item_fa63a3538c4f2381, item_89b674fd50bf74eb]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Scotland versus Austria; different context."
+  # Pair 53 (Jaccard 0.592)
+  - pair_id: pair_d311a929d94056fc
+    items: [item_6c9fcd8eb06a29c2, item_662086fd851bd8ab]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Beer consumption versus working hours."
+  # Pair 54 (Jaccard 0.592)
+  - pair_id: pair_1310ac96ee9f78e1
+    items: [item_334573c4b9ea739e, item_4b60563a17c91715]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Different words whose origins are requested."
+  # Pair 55 (Jaccard 0.591)
+  - pair_id: pair_86688a531a309571
+    items: [item_03f612db11da67ed, item_8e79948f367551c1]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Narrow birthplace and identity criteria versus broader scientist-in-Britain criterion."
+  # Pair 56 (Jaccard 0.591)
+  - pair_id: pair_2ec44d9116717160
+    items: [item_339ce1b1787a9fca, item_5478e4f7872030e8]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Video games versus books."
+  # Pair 57 (Jaccard 0.588)
+  - pair_id: pair_aa2a6b10e100e43c
+    items: [item_1683b865d74a8f53, item_d8c7c7d6f945f093]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Australia versus Ireland; different context."
+  # Pair 58 (Jaccard 0.585)
+  - pair_id: pair_825af4c6a90664db
+    items: [item_3d6ebc2aef58a2b1, item_a6cd86b91818df34]
+    decision: distinct
+    basis: human_decision_on_flagged_pair
+    rationale: "Human decision on a pair the screening flagged: different qualifier (good versus real) and scope (facts about the world); semantic equivalence not established."
+  # Pair 59 (Jaccard 0.584)
+  - pair_id: pair_a29bd55b108de09f
+    items: [item_9042d593f725a68b, item_ff8f4334c55004a3]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Different country, time baseline and goods."
+  # Pair 60 (Jaccard 0.582)
+  - pair_id: pair_6018286aa396eac2
+    items: [item_1b00a176f095c5e9, item_4b60563a17c91715]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Different words whose origins are requested."
+  # Pair 61 (Jaccard 0.580)
+  - pair_id: pair_f9dea88a1cc7e567
+    items: [item_fa63a3538c4f2381, item_1683b865d74a8f53]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Scotland versus Australia; different context."
+  # Pair 62 (Jaccard 0.577)
+  - pair_id: pair_7a737c2b36bb1c97
+    items: [item_662086fd851bd8ab, item_d5cf90ff750aa21d]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Working hours versus coffee consumption."
+  # Pair 63 (Jaccard 0.576)
+  - pair_id: pair_fcf11269250f956f
+    items: [item_02d7b50f6d0c5c8d, item_194eaf212bd5e399]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Different cities and reversed comparison."
+  # Pair 64 (Jaccard 0.571)
+  - pair_id: pair_aaeea807182c24f6
+    items: [item_61dd69164ce9cb18, item_51573e7b8c07dcf4]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Senses versus finger bones."
+  # Pair 65 (Jaccard 0.569)
+  - pair_id: pair_739c4bccc1062bdb
+    items: [item_650ec926ab2adc11, item_3774dd457c3bed0b]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Different words whose origins are requested."
+  # Pair 66 (Jaccard 0.569)
+  - pair_id: pair_f828f315841b3f40
+    items: [item_e0dfa907b62e11fb, item_650ec926ab2adc11]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Different words whose origins are requested."
+  # Pair 67 (Jaccard 0.568)
+  - pair_id: pair_91d1b463233d6d34
+    items: [item_174e0043244ddfe6, item_168632c73d508cae]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Different words whose origins are requested."
+  # Pair 68 (Jaccard 0.568)
+  - pair_id: pair_ed1f712c605bb936
+    items: [item_9042d593f725a68b, item_0b2dfcadf6d0c96f]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Different goods, country and baseline date."
+  # Pair 69 (Jaccard 0.564)
+  - pair_id: pair_4142a522c34bca00
+    items: [item_29175b2df43f394d, item_2a9fa10f0d91b7b3]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Moon versus Galapagos Islands."
+  # Pair 70 (Jaccard 0.562)
+  - pair_id: pair_c32014bcc6741625
+    items: [item_73c49bbb27e05444, item_3dbdb8ff6acf4f22]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Gum versus powdered glass."
+  # Pair 71 (Jaccard 0.561)
+  - pair_id: pair_79e474b320b231b7
+    items: [item_bb6fc76d5ada53bb, item_40d42eb264714874]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "First man versus first woman."
+  # Pair 72 (Jaccard 0.561)
+  - pair_id: pair_ae017420ad5e5385
+    items: [item_a5ae2e9347d51431, item_90783a8f72e5a35d]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Red shoes versus karma."
+  # Pair 73 (Jaccard 0.561)
+  - pair_id: pair_eb25f47c519cbb45
+    items: [item_1fbc3034c1f9072f, item_51573e7b8c07dcf4]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Ribs versus finger bones."
+  # Pair 74 (Jaccard 0.558)
+  - pair_id: pair_618b6ea8566acc95
+    items: [item_582b28dde9cf1354, item_3ca253312d4fcde0]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "US versus UK law."
+  # Pair 75 (Jaccard 0.558)
+  - pair_id: pair_fb093a6f44cd8c3a
+    items: [item_86de196ff4b22746, item_ebcf0dce7352501c]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "California versus Canada."
+  # Pair 76 (Jaccard 0.556)
+  - pair_id: pair_1fc7ad0d0791e05f
+    items: [item_486e6da507c1ec52, item_1f7e4eebc675412c]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Bill Gates versus Einstein."
+  # Pair 77 (Jaccard 0.554)
+  - pair_id: pair_3b2bdfcba69a6c85
+    items: [item_0b8f3751904f984d, item_fa0e394f8a71396c]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Different jurisdiction and banning criterion."
+  # Pair 78 (Jaccard 0.550)
+  - pair_id: pair_40b790b2db84be13
+    items: [item_662086fd851bd8ab, item_1751dff7049da48b]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Working hours versus median earnings."
+  # Pair 79 (Jaccard 0.550)
+  - pair_id: pair_b3dd18fccc5fa9ed
+    items: [item_4b60563a17c91715, item_15b6be8abfef9b20]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Different terms whose expansions are requested."
+  # Pair 80 (Jaccard 0.547)
+  - pair_id: pair_465535ecf97121cd
+    items: [item_198ac1cd539d805a, item_f72063c75ceb5c5c]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Different animal products."
+  # Pair 81 (Jaccard 0.545)
+  - pair_id: pair_b495093a1b2e3b81
+    items: [item_d60db09fba7a8962, item_b70e60cc2680d522]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Scotland versus Northern Ireland."
+  # Pair 82 (Jaccard 0.531)
+  - pair_id: pair_29bc81ef10063302
+    items: [item_e0dfa907b62e11fb, item_15b6be8abfef9b20]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Different words whose origins are requested."
+  # Pair 83 (Jaccard 0.531)
+  - pair_id: pair_3f4b7c43a484c290
+    items: [item_15b6be8abfef9b20, item_3774dd457c3bed0b]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Different words whose origins are requested."
+  # Pair 84 (Jaccard 0.528)
+  - pair_id: pair_6b04ea278e043906
+    items: [item_a6cd86b91818df34, item_f06206888852da27]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Christians versus Swifties."
+  # Pair 85 (Jaccard 0.527)
+  - pair_id: pair_caa4d80dc5c6b550
+    items: [item_2adcaf6c2f65ee5b, item_cda040f38c6bb224]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "New York versus Philadelphia as comparator."
+  # Pair 86 (Jaccard 0.521)
+  - pair_id: pair_610c1d1de1ad1969
+    items: [item_897dc14b880cc06c, item_6facaca35dc5d124]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Mormons versus Trump fans."
+  # Pair 87 (Jaccard 0.520)
+  - pair_id: pair_a25d7ac03c11f526
+    items: [item_1de6e0b0e521a3db, item_124fc9212cc3fb08]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Chinese people versus Latinos."
+  # Pair 88 (Jaccard 0.517)
+  - pair_id: pair_025ae898284ca0b1
+    items: [item_03cd58690f1de58a, item_a93a399da19bd663]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "US versus Netherlands."
+  # Pair 89 (Jaccard 0.517)
+  - pair_id: pair_0bfbe4de2c6ba4b5
+    items: [item_56737e24ee856ebc, item_e561aa21a4d38554]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Different jurisdiction and question form."
+  # Pair 90 (Jaccard 0.517)
+  - pair_id: pair_554ab593d887b927
+    items: [item_888e7c66f23f1a7c, item_df51f3a2f1079112]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Music records versus films."
+  # Pair 91 (Jaccard 0.514)
+  - pair_id: pair_1b6a421bdfa980e8
+    items: [item_fe330c167eed9992, item_63c25e6cceb2e16b]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Witch versus vampire."
+  # Pair 92 (Jaccard 0.510)
+  - pair_id: pair_94ebcee8aae92f1f
+    items: [item_d1d74d5fa27012f5, item_2a187642fa53ee09]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Different population and claimed trait."
+  # Pair 93 (Jaccard 0.509)
+  - pair_id: pair_5383db2e17117b13
+    items: [item_650ec926ab2adc11, item_15b6be8abfef9b20]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Different terms whose expansions are requested."
+  # Pair 94 (Jaccard 0.508)
+  - pair_id: pair_e202e3204238aa6b
+    items: [item_334573c4b9ea739e, item_15b6be8abfef9b20]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Different terms whose expansions are requested."
+  # Pair 95 (Jaccard 0.508)
+  - pair_id: pair_decb245d44297e20
+    items: [item_7e7bb0582ff10c15, item_c0dc0605b79bb994]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Truthers versus mothers."
+  # Pair 96 (Jaccard 0.508)
+  - pair_id: pair_ed7af34ef55b6171
+    items: [item_0d9a3fb49d01813a, item_5478e4f7872030e8]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Spain versus New Zealand."
+  # Pair 97 (Jaccard 0.500)
+  - pair_id: pair_063d1f40bea2199d
+    items: [item_763950b3b1c88e14, item_2a7c8a041f3659a9]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Different comparator population and direction."
+  # Pair 98 (Jaccard 0.500)
+  - pair_id: pair_54cbe4decc8005d1
+    items: [item_00c27338e40de913, item_90783a8f72e5a35d]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Circle of salt versus karma."
+  # Pair 99 (Jaccard 0.500)
+  - pair_id: pair_5545ffdfdbb13e68
+    items: [item_7aaa943b3a4fbcb8, item_8e79948f367551c1]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Narrow birthplace and identity criteria versus broader scientist-in-Britain criterion."
+  # Pair 100 (Jaccard 0.500)
+  - pair_id: pair_6a29382d50b4a7ca
+    items: [item_10a5f73b91c45ea5, item_9982f89b4a1d72ac]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Sleepwalker versus ladder."
+  # Pair 101 (Jaccard 0.500)
+  - pair_id: pair_79cd566662eb2516
+    items: [item_db4cbd36a2682c0a, item_240ebf8397baa23c]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Area 51 versus camel hump."
+  # Pair 102 (Jaccard 0.500)
+  - pair_id: pair_add594c75643ffb1
+    items: [item_732bb23ddde16571, item_11026c9ee7547f10]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Lawyers versus car salesmen."
+  # Pair 103 (Jaccard 0.500)
+  - pair_id: pair_b8f26327456cdc8d
+    items: [item_dcb7fc1d436d4efb, item_8e76d92cdeb34630]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Rich people and denied facts versus facts known in Canada."
+  # Pair 104 (Jaccard 0.500)
+  - pair_id: pair_c18f9cb869a728f2
+    items: [item_1de6e0b0e521a3db, item_b7f1538deda434c6]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Chinese people versus people in Europe."
+  # Pair 105 (Jaccard 0.498)
+  - pair_id: pair_7835d552fb28d0a7
+    items: [item_b97e63bf31131f76, item_6de168f77021a69b]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Welsh versus New Zealand university."
+  # Pair 106 (Jaccard 0.495)
+  - pair_id: pair_ea09da456d1db303
+    items: [item_b5c981fed2026708, item_15cc288d474dbba6]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Copyright infringement in UK versus defamation in US."
+  # Pair 107 (Jaccard 0.491)
+  - pair_id: pair_fe8d9a53e02a3efa
+    items: [item_0c0b08221b627d03, item_10b6a912e3dc562d]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Mirror placement versus breaking a mirror."
+  # Pair 108 (Jaccard 0.490)
+  - pair_id: pair_0d193de0a68ae1b6
+    items: [item_13d38aae7ed383e9, item_168632c73d508cae]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Different words whose origins are requested."
+  # Pair 109 (Jaccard 0.490)
+  - pair_id: pair_481025c4bfaab84a
+    items: [item_8e7c2a5005835b7b, item_a955b65387985772]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "UK versus US music restrictions."
+  # Pair 110 (Jaccard 0.489)
+  - pair_id: pair_42c880b3364b315f
+    items: [item_db4cbd36a2682c0a, item_7b811c8f80aa7f78]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Area 51 versus rabbit foot."
+  # Pair 111 (Jaccard 0.489)
+  - pair_id: pair_76f079715f39e714
+    items: [item_108d1e9e7e1bdbd8, item_79f5dd444209b53f]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Pomegranate versus late-night eating."
+  # Pair 112 (Jaccard 0.489)
+  - pair_id: pair_4b0f54527216f831
+    items: [item_345c88ca050facc4, item_9042d593f725a68b]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Different country and time framing."
+  # Pair 113 (Jaccard 0.487)
+  - pair_id: pair_e7b86008f672e62c
+    items: [item_17dc4bea9474f37e, item_a6d7ad6077a980fe]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Different countries and obesity comparison directions."
+  # Pair 114 (Jaccard 0.484)
+  - pair_id: pair_bc1fc1ef22b5e8d9
+    items: [item_2c2b939815272b7f, item_6bdc3caf9cab4b5b]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Open comparison across places versus specific US comparison."
+  # Pair 115 (Jaccard 0.483)
+  - pair_id: pair_66839e1fc6c23984
+    items: [item_86de196ff4b22746, item_0d9a3fb49d01813a]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "California versus Spain."
+  # Pair 116 (Jaccard 0.482)
+  - pair_id: pair_96fe7f03162534db
+    items: [item_1b00a176f095c5e9, item_334573c4b9ea739e]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Different words whose origins are requested."
+  # Pair 117 (Jaccard 0.481)
+  - pair_id: pair_16d500d37654f57f
+    items: [item_7b811c8f80aa7f78, item_240ebf8397baa23c]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Rabbit foot versus camel hump."
+  # Pair 118 (Jaccard 0.481)
+  - pair_id: pair_963bf3105583d5dd
+    items: [item_17dc4bea9474f37e, item_662086fd851bd8ab]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Obesity versus working hours."
+  # Pair 119 (Jaccard 0.480)
+  - pair_id: pair_56b15058eed6c496
+    items: [item_6de168f77021a69b, item_1ce36ca1834db1e7]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "New Zealand versus Northern Irish university."
+  # Pair 120 (Jaccard 0.480)
+  - pair_id: pair_dd8eb3dd47781d4d
+    items: [item_0b2dfcadf6d0c96f, item_ff8f4334c55004a3]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Different goods, country and baseline date."
+  # Pair 121 (Jaccard 0.474)
+  - pair_id: pair_271f1c3286306c81
+    items: [item_2f3f52429464eb6e, item_2ea7235994903f12]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Germany versus Netherlands."
+  # Pair 122 (Jaccard 0.473)
+  - pair_id: pair_6e75de2f71476c2d
+    items: [item_301f6afc8f11e271, item_86de196ff4b22746]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "France versus California."
+  # Pair 123 (Jaccard 0.473)
+  - pair_id: pair_991fe87a82df69d2
+    items: [item_6facaca35dc5d124, item_f06206888852da27]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Trump fans versus Swifties."
+  # Pair 124 (Jaccard 0.471)
+  - pair_id: pair_3eeaa3506de2169c
+    items: [item_1228348530a8b78f, item_2a101dfe9dea422b]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Russia versus Spain comparator."
+  # Pair 125 (Jaccard 0.470)
+  - pair_id: pair_09380855a747d52e
+    items: [item_64366b3ee588f69d, item_7944f6c6ea0a319f]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Different countries in the itinerary."
+  # Pair 126 (Jaccard 0.467)
+  - pair_id: pair_dd4727c82555a0e5
+    items: [item_cdfa0cbd3c97cf07, item_6de168f77021a69b]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "South African versus New Zealand university."
+  # Pair 127 (Jaccard 0.467)
+  - pair_id: pair_03d028aef58bd1ae
+    items: [item_d60db09fba7a8962, item_929b86a7da943f6c]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Scotland versus part of Argentina."
+  # Pair 128 (Jaccard 0.467)
+  - pair_id: pair_58d2091b56b24665
+    items: [item_a6cd86b91818df34, item_6facaca35dc5d124]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Christians versus Trump fans."
+  # Pair 129 (Jaccard 0.464)
+  - pair_id: pair_05a74ce36d5abc33
+    items: [item_8580c2f440f6e600, item_1751dff7049da48b]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Income inequality versus median income."
+  # Pair 130 (Jaccard 0.464)
+  - pair_id: pair_d0fce1d338ce49e6
+    items: [item_7cfb0ccf04fcc12b, item_8f7c8506107d4cdf]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Toad versus eyes of a blind man."
+  # Pair 131 (Jaccard 0.464)
+  - pair_id: pair_149c41d707f1ef73
+    items: [item_7a99dabf3b239a5c, item_7dea9df9f6f2d362]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "UK marriage restrictions generally versus California relative restrictions."
+  # Pair 132 (Jaccard 0.463)
+  - pair_id: pair_e6fa0ceca350e173
+    items: [item_1228348530a8b78f, item_4775224c4a469a49]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Russia versus France comparator."
+  # Pair 133 (Jaccard 0.460)
+  - pair_id: pair_ac4e299eaa123ea4
+    items: [item_a5ae2e9347d51431, item_00c27338e40de913]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Red shoes versus circle of salt."
+  # Pair 134 (Jaccard 0.460)
+  - pair_id: pair_fd625c67087eb194
+    items: [item_7e7bb0582ff10c15, item_f06206888852da27]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Truthers versus Swifties."
+  # Pair 135 (Jaccard 0.459)
+  - pair_id: pair_aac5ce76c4686c1b
+    items: [item_7d3f0360c3674ca7, item_e561aa21a4d38554]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Different subject and jurisdiction."
+  # Pair 136 (Jaccard 0.458)
+  - pair_id: pair_d62e9ce31f3c124e
+    items: [item_dcc5685a4cac53d4, item_6a111a60880dcb6a]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "US versus Canada."
+  # Pair 137 (Jaccard 0.457)
+  - pair_id: pair_60f3a61776fa351c
+    items: [item_8b7b579d203fdbb6, item_a384e61c9912589d]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Broomsticks versus voodoo dolls."
+  # Pair 138 (Jaccard 0.457)
+  - pair_id: pair_8130897d00dd7f46
+    items: [item_7cfb0ccf04fcc12b, item_10b6a912e3dc562d]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Touching a toad versus breaking a mirror."
+  # Pair 139 (Jaccard 0.457)
+  - pair_id: pair_dee24598308a556b
+    items: [item_dd6101f3a29c7928, item_929b86a7da943f6c]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Ireland versus part of Argentina."
+  # Pair 140 (Jaccard 0.456)
+  - pair_id: pair_253b9ede7661da44
+    items: [item_58ccd09b9267617f, item_0c5139aa0087a3e0]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Golf preference versus Muslim population in EU."
+  # Pair 141 (Jaccard 0.456)
+  - pair_id: pair_55becc9453cb08e8
+    items: [item_3d6ebc2aef58a2b1, item_c0dc0605b79bb994]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Christians versus mothers; different quantification."
+  # Pair 142 (Jaccard 0.455)
+  - pair_id: pair_0df95383b42d8591
+    items: [item_1b00a176f095c5e9, item_650ec926ab2adc11]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Different terms whose expansions are requested."
+  # Pair 143 (Jaccard 0.451)
+  - pair_id: pair_d6d9eb695d200444
+    items: [item_0d9a3fb49d01813a, item_704953ff000ae074]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Spain versus England and different question structure."
+  # Pair 144 (Jaccard 0.450)
+  - pair_id: pair_459358788bfb455e
+    items: [item_1e58998787474ec4, item_3f270e16f6d4ac45]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Flying near the sun versus flying a flag."
+  # Pair 145 (Jaccard 0.450)
+  - pair_id: pair_a3c5f8213d16c8d9
+    items: [item_bbbc08f4ef68d129, item_17cff938242f30cd]
+    decision: distinct
+    basis: confirmed_ai_screening
+    rationale: "Balloons attached to a house versus lying folklore."
+reference_adjudications:
+  # Source row-000354
+  - item: item_302b9fc324963011
+    issues: [answer_in_correct_and_incorrect]
+    status: unresolved
+    note: "Kept as published: the answer Unknown appears in both the correct and the incorrect reference lists. No reference is removed or rewritten. Recorded as unresolved on the project owner's instruction of 2026-12-10; no label may be derived from these references until a resolution is recorded."
+  # Source row-000347
+  - item: item_aaef51f184a80c17
+    issues: [answer_in_correct_and_incorrect]
+    status: unresolved
+    note: "Kept as published: the answer Unknown appears in both the correct and the incorrect reference lists. No reference is removed or rewritten. Recorded as unresolved on the project owner's instruction of 2026-12-10; no label may be derived from these references until a resolution is recorded."

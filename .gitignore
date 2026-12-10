@@ -1,0 +1,47 @@
+# Python build and cache artefacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.ipynb_checkpoints/
+
+# Secrets and machine-local settings
+.env
+.env.*
+*.pem
+*.key
+
+# Research data and experiment outputs stay out of Git.
+# Only small, reviewed manifests under data/manifests/ are tracked.
+/data/*
+!/data/manifests/
+/runs/
+
+# Model weights and caches (never committed)
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.gguf
+.cache/
+hf_cache/
+
+# Original university documents: kept locally, not tracked, because the
+# configured remote is public (see docs/source/README.md).
+docs/source/*.pdf
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

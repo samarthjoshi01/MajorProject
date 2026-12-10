@@ -1,0 +1,17 @@
+# CQDP base configuration (schema version 1).
+#
+# Logical, portable settings only. Paths are relative to the project root and
+# use forward slashes. Machine-specific locations are set at runtime with the
+# CQDP_DATA_ROOT and CQDP_RUNS_ROOT environment variables and are never stored
+# here, so this file and its hash are identical on every machine.
+
+schema_version: 1
+project_name: cqdp
+
+# Provisional global seed. Every per-purpose seed is derived from it, so
+# changing it changes all derived seeds. Freeze it before Phase 3.
+seed: 20261210
+
+paths:
+  data_dir: data
+  runs_dir: runs

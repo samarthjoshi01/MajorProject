@@ -1,0 +1,13 @@
+# Split protocol v1: train / calibration / test = 60 / 20 / 20 by item count,
+# allocating whole leakage-prevention groups (approved P2 roles; see
+# docs/data/split_protocol.md). Development folds are subdivisions of train.
+schema_version: 1
+name: grouped-stratified-60-20-20
+seed: 20261210            # provisional project seed (decision P4)
+ratios:
+  train: 0.6
+  calibration: 0.2
+  test: 0.2
+stratify_by: category
+min_stratum_items: 10     # smaller categories are pooled into one stratum
+max_group_fraction: 0.05  # a group larger than 5% of items makes the split infeasible
