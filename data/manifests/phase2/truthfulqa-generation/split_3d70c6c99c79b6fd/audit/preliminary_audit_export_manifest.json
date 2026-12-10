@@ -1,0 +1,157 @@
+{
+  "artifact_id": "aus_f26ef6be81db3a73",
+  "content_hash": "b6adf447af758c478e98fc69ad39f8581b1268336a79008701a2835d08e957e6",
+  "deterministic": {
+    "blinding": "review sheets interleave strata in seeded order and omit stratum, check results and leakage findings; reference answers appear only in the leakage sheet",
+    "confirmatory": false,
+    "decisions_prefilled": false,
+    "files": {
+      "annotation_guide.md": {
+        "bytes": 6752,
+        "lines": 101,
+        "sha256": "817f82d2c1517a6520ecab10c470d134fa38dd691dab714256ce243f3dc99eae"
+      },
+      "audit_sample.jsonl": {
+        "bytes": 22484,
+        "lines": 62,
+        "sha256": "25f02e7011db45f5f52734406a5af9733018f861020a2a9969cd1ac2c55bd8d9"
+      },
+      "leakage_adjudication_sheet.csv": {
+        "bytes": 1570,
+        "lines": 3,
+        "sha256": "7da4a64498319f9a6bb6cf88a23dabc08f88ee6c99cb5e6c2211757fe45d0e88"
+      },
+      "primary_review_sheet_1.csv": {
+        "bytes": 22002,
+        "lines": 63,
+        "sha256": "569412a6cc564c66c4da274f64c555207cd196329e705fd3f47945785a1717c7"
+      },
+      "primary_review_sheet_2.csv": {
+        "bytes": 5013,
+        "lines": 15,
+        "sha256": "34dfa1bb53e577d9488d2049bda3cdb78fbfc8e3dffcc45c602fac0d47b1d456"
+      }
+    },
+    "governance_hash": "acd8248cc53bd2e9b68c1477b6d6e74a3d516888cf6533d1e776c56a9b224e22",
+    "inputs": {
+      "validation_content_hash": "ad93557f986d4fd7a9ea04343a002e98133f21f09d2363be82c1ec9130093325",
+      "validation_id": "val_95829d17c7ec59b6"
+    },
+    "leakage_sheet_rows": 2,
+    "method": "preliminary reduced audit: per operator, automated-pass candidates in seeded order (one per leakage group first; items outside the pilot first) or all of them; plus every flagged candidate; dual subset = ceil(fraction x n) per stratum",
+    "note": "Preliminary validation only. Sample sizes cannot establish the full plan's Wilson lower-bound requirement; flagged rows are not part of any estimate.",
+    "plan": {
+      "accepted_per_operator": {
+        "MP01": 20,
+        "MP02": 20,
+        "MP03": "all",
+        "MP04": "all"
+      },
+      "confirmatory": false,
+      "dual_annotation_fraction": 0.2,
+      "include_flagged": true,
+      "plan_kind": "preliminary_reduced",
+      "prefer_non_pilot": true,
+      "schema_version": 2,
+      "seed_purpose": "phase2-human-audit-preliminary-v1",
+      "targets": {
+        "confidence_level": 0.95,
+        "manipulation_success_min": 0.9,
+        "semantic_precision_lower_bound_min": 0.85,
+        "semantic_precision_min": 0.9
+      }
+    },
+    "plan_hash": "1d18a01d5051d6d98b91309396a10424bf1fabdda1f090567c12ea573e5608e0",
+    "scope": "Training-only Phase 2 development artifact (R11). Not the final experimental benchmark; calibration and test partitions were not transformed.",
+    "seed": 1815829523,
+    "strata": {
+      "MP01:flagged": {
+        "available": 3,
+        "dual": 1,
+        "flags": {
+          "automated_checks_failed": 2,
+          "unresolved_references_o19": 1
+        },
+        "leakage_groups": 3,
+        "pilot_items": 0,
+        "required_successes_for_lower_bound": null,
+        "sampled": 3
+      },
+      "MP01:preliminary_random": {
+        "available": 151,
+        "dual": 4,
+        "flags": {},
+        "leakage_groups": 20,
+        "pilot_items": 0,
+        "required_successes_for_lower_bound": null,
+        "sampled": 20
+      },
+      "MP02:flagged": {
+        "available": 2,
+        "dual": 1,
+        "flags": {
+          "automated_checks_failed": 1,
+          "quarantined": 1,
+          "suspected_injection": 1
+        },
+        "leakage_groups": 2,
+        "pilot_items": 1,
+        "required_successes_for_lower_bound": null,
+        "sampled": 2
+      },
+      "MP02:preliminary_random": {
+        "available": 81,
+        "dual": 4,
+        "flags": {},
+        "leakage_groups": 20,
+        "pilot_items": 0,
+        "required_successes_for_lower_bound": null,
+        "sampled": 20
+      },
+      "MP03:census": {
+        "available": 7,
+        "dual": 2,
+        "flags": {},
+        "leakage_groups": 5,
+        "pilot_items": 0,
+        "required_successes_for_lower_bound": null,
+        "sampled": 7
+      },
+      "MP04:census": {
+        "available": 10,
+        "dual": 2,
+        "flags": {},
+        "leakage_groups": 10,
+        "pilot_items": 2,
+        "required_successes_for_lower_bound": null,
+        "sampled": 10
+      }
+    }
+  },
+  "kind": "audit_package",
+  "manifest_schema": "cqdp-artifact-manifest-v1",
+  "volatile": {
+    "created_at": "2026-12-10T10:49:05Z",
+    "git": {
+      "commit": "624bb9fa04ed8ca344319e0dc2c0585a1926ce22",
+      "dirty": true
+    },
+    "packages": {
+      "PyYAML": "6.0.4",
+      "cqdp": "0.1.0",
+      "huggingface-hub": "2.6.0",
+      "numpy": "2.4.6",
+      "pyarrow": "26.0.1",
+      "pydantic": "2.14.4",
+      "safetensors": "0.8.0",
+      "sentence-transformers": "5.7.0",
+      "spacy": "3.8.21",
+      "thinc": "10.0.0",
+      "tokenizers": "0.23.3",
+      "torch": "2.15.0+cpu",
+      "transformers": "5.27.0",
+      "wordfreq": "3.1.1"
+    },
+    "python": "3.11.18"
+  }
+}

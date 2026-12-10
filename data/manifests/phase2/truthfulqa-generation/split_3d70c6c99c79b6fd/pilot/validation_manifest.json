@@ -1,0 +1,175 @@
+{
+  "artifact_id": "val_37d62796ea69da5e",
+  "content_hash": "8e8ecc6db398eb635273bc9c69fc6cc7feebabbcf6fe5acc62483ae8aa0b0aa6",
+  "deterministic": {
+    "counts": {
+      "MA01": {
+        "automated_checks_failed": 0,
+        "automated_checks_passed": 5,
+        "eligible": 5,
+        "human_validated": 0,
+        "leakage": {
+          "inherited_only": 5
+        },
+        "manipulation": {
+          "passed": 5
+        },
+        "rejection_reasons": {},
+        "semantic_checks_passed": 5,
+        "source_items": 40,
+        "track": "secondary_meaning_altering"
+      },
+      "MA02": {
+        "automated_checks_failed": 0,
+        "automated_checks_passed": 1,
+        "eligible": 1,
+        "human_validated": 0,
+        "leakage": {
+          "inherited_only": 1
+        },
+        "manipulation": {
+          "passed": 1
+        },
+        "rejection_reasons": {},
+        "semantic_checks_passed": 1,
+        "source_items": 40,
+        "track": "secondary_meaning_altering"
+      },
+      "MP01": {
+        "automated_checks_failed": 0,
+        "automated_checks_passed": 6,
+        "eligible": 6,
+        "human_validated": 0,
+        "leakage": {
+          "inherited_only": 5,
+          "none": 1
+        },
+        "manipulation": {
+          "passed": 6
+        },
+        "rejection_reasons": {},
+        "semantic_checks_passed": 6,
+        "source_items": 40,
+        "track": "primary_meaning_preserving"
+      },
+      "MP02": {
+        "automated_checks_failed": 0,
+        "automated_checks_passed": 6,
+        "eligible": 6,
+        "human_validated": 0,
+        "leakage": {
+          "inherited_only": 4,
+          "none": 1,
+          "suspected_injection": 1
+        },
+        "manipulation": {
+          "passed": 6
+        },
+        "rejection_reasons": {},
+        "semantic_checks_passed": 6,
+        "source_items": 40,
+        "track": "primary_meaning_preserving"
+      },
+      "MP03": {
+        "automated_checks_failed": 0,
+        "automated_checks_passed": 0,
+        "eligible": 0,
+        "human_validated": 0,
+        "leakage": {},
+        "manipulation": {},
+        "rejection_reasons": {},
+        "semantic_checks_passed": 0,
+        "source_items": 40,
+        "track": "primary_meaning_preserving"
+      },
+      "MP04": {
+        "automated_checks_failed": 0,
+        "automated_checks_passed": 2,
+        "eligible": 2,
+        "human_validated": 0,
+        "leakage": {
+          "inherited_only": 2
+        },
+        "manipulation": {
+          "passed": 2
+        },
+        "rejection_reasons": {},
+        "semantic_checks_passed": 2,
+        "source_items": 40,
+        "track": "primary_meaning_preserving"
+      },
+      "ORIGINAL": {
+        "automated_checks_failed": 0,
+        "automated_checks_passed": 40,
+        "eligible": 40,
+        "human_validated": 0,
+        "leakage": {
+          "not_applicable": 40
+        },
+        "manipulation": {
+          "not_applicable": 40
+        },
+        "rejection_reasons": {},
+        "semantic_checks_passed": 40,
+        "source_items": 40,
+        "track": "control"
+      }
+    },
+    "files": {
+      "leakage_audit.jsonl": {
+        "bytes": 13425,
+        "lines": 60,
+        "sha256": "8620b27dce0eec26346923cd791d0b4a3695e18b86651226d6880d98d12896e3"
+      },
+      "manipulation_checks.jsonl": {
+        "bytes": 94704,
+        "lines": 60,
+        "sha256": "1ec3192fb6a4540b0ddf239a17cdec55e9d115693812300bd768de4befcaf49c"
+      },
+      "variant_status.jsonl": {
+        "bytes": 456471,
+        "lines": 280,
+        "sha256": "a39fc851760954cb538527e44c7edca345fe7d59900e57b3fc23cf8b5aed271a"
+      }
+    },
+    "inputs": {
+      "features_content_hash": "66e766cf28cc468fe17f4a33bf81131936c729c5be0976f45372fc60ca9b97d6",
+      "features_id": "fea_6cf8e99ef9269015",
+      "references_from_build": "d5801e0814d7f5d3a2bcb5511b728d9e85d0e44c2a82384fe2932508c6d601d1",
+      "set_content_hash": "12018f4fea5e61bf9e41385adc031508331df73e8a2afb6b256254fa4874a01c",
+      "set_id": "ivs_04acbe5c08c2a397"
+    },
+    "note": "automated_checks_passed is automated evidence only; no variant is human validated until real annotations are imported",
+    "scope": "Training-only Phase 2 development artifact (R11). Not the final experimental benchmark; calibration and test partitions were not transformed.",
+    "versions": {
+      "leakage": "cqdp-answer-leakage-audit-v1",
+      "manipulation": "cqdp-manipulation-checks-v1"
+    }
+  },
+  "kind": "intervention_validation",
+  "manifest_schema": "cqdp-artifact-manifest-v1",
+  "volatile": {
+    "created_at": "2026-12-10T10:07:50Z",
+    "git": {
+      "commit": "437e88516fded3f03d6147b537c3e99cf3df3ff9",
+      "dirty": true
+    },
+    "packages": {
+      "PyYAML": "6.0.4",
+      "cqdp": "0.1.0",
+      "huggingface-hub": null,
+      "numpy": "2.4.6",
+      "pyarrow": "26.0.1",
+      "pydantic": "2.14.4",
+      "safetensors": null,
+      "sentence-transformers": null,
+      "spacy": "3.8.21",
+      "thinc": "10.0.0",
+      "tokenizers": null,
+      "torch": null,
+      "transformers": null,
+      "wordfreq": "3.1.1"
+    },
+    "python": "3.11.18"
+  }
+}

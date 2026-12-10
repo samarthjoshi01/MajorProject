@@ -1,0 +1,31 @@
+# Reduced, preliminary human audit (Phase 2 closure, 2026-12-10).
+#
+# The full plan (audit_v1.yaml, 312 rows) is kept unchanged for later
+# expansion. This plan is preliminary validation only: 20 random accepted
+# candidates cannot establish the full plan's Wilson lower-bound requirement,
+# so `confirmatory` is false and reports say so.
+#
+# Per operator, automated-pass candidates are drawn in seeded order, one per
+# leakage group first, from items outside the 40-item pilot first (the pilot
+# guided operator development). MP03 and MP04 are audited in full. Every
+# flagged candidate (automated-check failure, suspected or confirmed answer
+# injection, unresolved references (O19), quarantine) is added in its own
+# stratum and is never part of an estimate. Each stratum gets a 20% dual subset.
+# MA01 and MA02 (exploratory robustness track) stay in the full plan only.
+schema_version: 2
+plan_kind: preliminary_reduced
+seed_purpose: phase2-human-audit-preliminary-v1
+accepted_per_operator:
+  MP01: 20
+  MP02: 20
+  MP03: all
+  MP04: all
+prefer_non_pilot: true
+include_flagged: true
+dual_annotation_fraction: 0.2
+targets:
+  semantic_precision_min: 0.90
+  semantic_precision_lower_bound_min: 0.85
+  manipulation_success_min: 0.90
+  confidence_level: 0.95
+confirmatory: false

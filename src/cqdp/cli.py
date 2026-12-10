@@ -17,6 +17,7 @@ from cqdp import __version__
 from cqdp.config import ConfigError, config_hash, load_config
 from cqdp.data.commands import add_data_commands, run_data_command
 from cqdp.envinfo import collect_environment
+from cqdp.phase2.commands import PHASE2_GROUPS, add_phase2_commands, run_phase2_command
 
 EXIT_OK = 0
 EXIT_INVALID_INPUT = 2
@@ -26,8 +27,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="cqdp",
         description=(
-            "CQDP research pipeline: configuration validation, environment reporting "
-            "and the Phase 1 dataset pipeline."
+            "CQDP research pipeline: configuration validation, environment reporting, "
+            "the Phase 1 dataset pipeline and the Phase 2 training-only intervention "
+            "and feature pipeline."
         ),
     )
     commands = parser.add_subparsers(dest="command", metavar="COMMAND", required=True)
@@ -51,6 +53,7 @@ def build_parser() -> argparse.ArgumentParser:
     hash_.add_argument("path", type=Path, help="path to a YAML configuration file")
 
     add_data_commands(commands)
+    add_phase2_commands(commands)
     return parser
 
 
@@ -82,4 +85,6 @@ def main(argv: Sequence[str] | None = None) -> int:
         return EXIT_OK
     if args.command == "data":
         return run_data_command(args)
+    if args.command in PHASE2_GROUPS:
+        return run_phase2_command(args)
     return _run_config(args)

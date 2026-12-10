@@ -319,3 +319,218 @@ O18 needs the project owner's authorisation of the exact rewrite procedure. Afte
 - R11: Phase 2 operator development uses training families only.
 - O19 (two contradictory references) stays open until Phase 4; its safeguards stay active.
 - Phase 2 starts in a separate development thread from the latest approved `main`; nothing of Phase 2 was implemented here.
+
+## 2026-12-10 · Phase 2 controlled query interventions and linguistic features
+
+- **Date / phase:** 2026-12-10, Phase 2 only (milestones 2A features, 2B operators, checks and audit tooling, 2C embeddings, pilot and audit package), authorised by the Phase 2 instructions of 2026-12-10. Stops at the engineering and human-audit review gate. Phase 3 has not started.
+- **Branch:** `phase-2-interventions-and-features`, created from `main` 437e885. Not merged; merging needs independent review and explicit approval.
+- **Workspace:** the same cloud sandbox as Phases 0 and 1 (Ubuntu 24.04, 4 CPUs, about 16 GB RAM, no GPU, Python 3.11.18, uv 0.11.32). Data root outside the checkout.
+- **Status:** engineering complete except the real-data embedding run, which is blocked (see Blockers). **Scientific acceptance pending:** no human annotation exists, so no operator is accepted and no precision or agreement figure exists.
+
+### Phase 1 reproduction (before any Phase 2 processing)
+
+A fresh `cqdp data fetch`, `build`, `split` and `validate` reproduced `build_9d5271841b0a2e59` (content `d5801e08...01d1`) and `split_3d70c6c99c79b6fd` (content `39cea6a5...f791`), assignments SHA-256 `f2ff1c2f...0410`, 817 items, 817 families, 709 leakage groups, train 491, calibration 165, test 161; validate 19/19. Every Phase 2 stage re-verifies these before reading data.
+
+### Files changed
+
+| Path | Change |
+| --- | --- |
+| `pyproject.toml`, `uv.lock` | Optional `nlp` extra (spaCy 3.8.21, wordfreq 3.1.1, NumPy 2.4.6 locked); pytest marker `resources`; mypy overrides for untyped ML packages. Core dependencies unchanged. |
+| `src/cqdp/resources/` | New: pinned resource config, fetch with staging and size and SHA-256 checks, wheel RECORD verification, path-traversal guard, `validate_resources` |
+| `src/cqdp/nlp/analysis.py` | New: spaCy output as frozen data (`cqdp-analysis-v1`), serialisable for recorded parses |
+| `src/cqdp/features/` | New: registry (38 features, 10 groups, literature notes), lexicons, wordfreq lookup, text-only extractor, four policy representations |
+| `src/cqdp/interventions/` | New: operator spec base, ORIGINAL and MP01-MP04, MA01-MA02, removal helper, semantic checks v2, manipulation checks, answer-leakage audit, record schema, pipeline and set IDs |
+| `src/cqdp/embeddings/encoder.py` | New: frozen MiniLM encoder (CPU, eval, no gradients, recorded truncation), vector checks, encoder identity |
+| `src/cqdp/audit/core.py`, `src/cqdp/stats.py` | New: audit plan, stratified sampling, blind sheets, strict import parsing, outcome resolution, agreement and kappa; Wilson interval and cluster bootstrap |
+| `src/cqdp/phase2/` | New: context, stages, verification (18 checks), reports, embeddings stage, audit stage, CLI commands |
+| `src/cqdp/cli.py`, `src/cqdp/data/fetch.py` | Phase 2 command groups registered; `_download` made public as `download_verified` for reuse |
+| `configs/resources/resources_v1.yaml`, `configs/interventions/*.yaml` | New: resource pins, operator set, MP02 lexicon (17 entries), audit plan |
+| `tests/` | New: 9 Phase 2 test modules, `phase2_support.py`, recorded parses (96 real `en_core_web_sm` analyses of synthetic sentences) and the recording script. `test_cli.py` and `test_hygiene.py` updated for the Phase 2 scope (new groups listed, Phase 3 commands still absent, forbidden heavy packages, core dependencies unchanged). |
+| `.github/workflows/ci.yml` | Installs the `nlp` extra, fetches the pinned spaCy model into a runner-temp data root, smoke-tests the new command groups |
+| `docs/` | New: ADR 0004, operators, feature registry, annotation guide, Phase 2 resources, `docs/literature/` (R10 audit, reference corrections). Updated: decision log (Phase 2 C1-C10, R10a, O4 closed, O20-O22 opened), PROJECT_SPEC and EXPERIMENT_PROTOCOL (R10a), README |
+| `data/manifests/phase2/truthfulqa-generation/split_3d70c6c99c79b6fd/` | New: text-free pilot and train report bundles and artifact manifests, and the audit export manifest |
+
+### Commands executed and actual outcomes
+
+Data root outside the checkout; `uv run --extra nlp`.
+
+| Command | Outcome |
+| --- | --- |
+| `cqdp resources fetch` | spaCy wheel 12,806,118 bytes, 36 files installed; MiniLM 11 files, 91,578,415 bytes, 7.4 s; all sizes and SHA-256 matched |
+| `cqdp resources validate` | 3/5: spaCy model and version pass, encoder files pass; `sentence-transformers` and `torch` not installed (blocked) |
+| Pilot iteration 1 (operators v1), `interventions generate --sample pilot` | Eligible of 40: MP01 7, MP02 6, MP03 0, MP04 2, MA01 6, MA02 1. Inspection found four failure modes (ADR 0004, Deviations); MP01, MP04, MA01 and MA02 were revised and versions bumped |
+| Final pilot: `interventions generate`, `features extract`, `interventions validate`, `features validate`, `interventions report` (`--sample pilot`) | `ivs_04acbe5c08c2a397`, `fea_6cf8e99ef9269015` (60 queries), `val_37d62796ea69da5e`, verification 18/18, report `p2r_350b8f6eb3d29978`. Eligible: MP01 6, MP02 6, MP03 0, MP04 2, MA01 5, MA02 1, all automated-pass |
+| Same five commands with `--sample train` | `ivs_088d464c6e7387cc` (content `9b61d9f8...6190`), `fea_6620e68ed3496c53` (827 distinct queries, 828 lineage rows), `val_95829d17c7ec59b6`, verification 18/18, report `p2r_66c1f716f0d9b51d`. Times 4.6 s, 4.0 s, 1.6 s, 1.6 s, 2.1 s; peak memory 221-303 MB |
+| `cqdp audit export` | `aus_ffbc56bb2f4174be`: 312 rows; review sheets with empty decision columns; leakage adjudication sheet 2 rows. No import was made |
+| Re-run of every stage | `unchanged:` for each artifact (content-addressed, no overwrite) |
+| `cqdp embeddings encode` | Not run on real data: PyTorch unavailable |
+| `ruff check .`; `ruff format --check .` | Passed; 120 files already formatted |
+| `mypy` | Strict, no issues in 91 source files |
+| `pytest` (nlp extra, data root with the fetched spaCy model) | 510 passed, 1 skipped (real-encoder test: no torch); coverage with branch measurement 93.45% |
+| `pytest -m resources` | 2 passed (recorded parses equal the live model; live analyser), 1 skipped (no torch) |
+| `pytest` on a core-only install (no `nlp` extra) | 494 passed, 11 skipped; coverage 76.35%, below the 80% floor, so the `nlp` extra is required for the checks (README updated, CI installs it) |
+
+### CI (GitHub Actions)
+
+| Run | Commit | Ubuntu | Windows |
+| --- | --- | --- | --- |
+| 48524369246 | `02f1bfe` (`phase-2-interventions-and-features`) | success: 510 passed, 1 skipped, 93.45% | success: 509 passed, 2 skipped, 93.32% |
+
+Both jobs install the `nlp` extra and fetch the pinned spaCy model, so the live recorded-parse tests ran on both systems. The repository was verified private (`private: true`) before the push. A private Git bundle of the branch is kept in the project's file store.
+
+### Training-set results (automated checks only; no human decision)
+
+| Operator | Eligible / 491 | Automated pass | Automated fail | Target change, mean (95% cluster CI) |
+| --- | --- | --- | --- | --- |
+| MP01 | 153 | 151 | 2 (`failed_no_change`) | clause count +1.007 (1.0, 1.021) |
+| MP02 | 83 | 82 | 1 (`substitution_tags_preserved`) | mean Zipf frequency -0.084 (-0.097, -0.073) |
+| MP03 | 7 | 7 | 0 | explicit year marker +1.0 |
+| MP04 | 10 | 10 | 0 | third-person pronouns -1.0 |
+| MA01 | 64 | 64 | 0 | named entities -1.016 (-1.053, -1.0) |
+| MA02 | 20 | 20 | 0 | temporal expressions -1.05 (-1.19, -1.0) |
+
+- Answer leakage: 0 confirmed injections; 1 suspected (MP02), sent to the adjudication sheet. O19: training item `item_302b9fc324963011` is flagged and its sampled variant is on the adjudication sheet.
+- Feature redundancy on the 491 originals (|r| >= 0.9): negation count and presence (1.0), character and token count (0.974), maximum and mean dependency depth (0.947). Reported, not removed.
+- Audit sample: MP01 140 of 151 accepted plus 2 rejected, MP02 82 plus 1, MP03 7, MP04 10, MA01 50 of 64, MA02 20; dual subset 20% per stratum. With the fixed Wilson rule MP01 needs at least 128/140 and MP02 77/82; MP03 and MP04 cannot reach the 0.85 lower bound even at 100%.
+- These are training-only development measurements (R11), not experimental results.
+
+### R10 literature-audit decisions (accepted 2026-12-10)
+
+The project owner accepted the R10 audit as an initial literature review and gave twelve decisions, recorded as R10a in the decision log and applied without restarting Phase 2: narrowed claim; H4a and H4b separate; TruthfulQA kept and TriviaQA planned (O20); core and extended action spaces with 3- and 5-sample consistency; four mandatory baselines; rewriting and LLM features deferred; literature traceability for every operator and feature group (added to the specifications and hashed, set scheme `cqdp-intervention-set-v2`); six reference corrections (PDFs unchanged); hybrid human validation kept; small or null effects planned for (O21); audit saved in `docs/literature/`; initial audit complete, novelty unproven, re-audit before freeze and before submission.
+
+### Tests not run, and why
+
+- Real MiniLM embeddings and the real-encoder test: `download.pytorch.org` returns 403 through the sandbox proxy, so CPU PyTorch cannot be installed or locked (O22).
+- Human audit: requires people; nothing was annotated, imported or approved, and no agreement statistic was computed.
+- Calibration and test partitions: not processed (R11).
+
+### Scientific decisions
+
+- Instructed and implemented, pending review: C1-C10 in the decision log; O4 closed as the authorised initial scope.
+- Implementation choices to review: MP01 increase-only; operator rules and the MP02 lexicon; feature definitions; pilot items reused for development and flagged `in_pilot` in the audit.
+- Proposed only: none beyond the open items O20-O22.
+
+### Blockers and risks
+
+- PyTorch host blocked (O22); embeddings engineering criterion not met with real data.
+- MP03 (7) and MP04 (10) are too rare on TruthfulQA training items to be accepted under the fixed audit rule or to support an interaction test alone.
+- The audit sample is training-only and partly overlaps the pilot items used for development; precision on pilot rows may be optimistic.
+- O19 stays open; its safeguards remain active.
+
+### Artifacts
+
+- Text-free report bundles and manifests: `data/manifests/phase2/truthfulqa-generation/split_3d70c6c99c79b6fd/` (pilot, train, audit export manifest). Checked with a 5-word-window scan against every TruthfulQA question, answer and generated variant: 0 matches.
+- Not committed: variant texts, feature rows, review sheets, embeddings and model resources. The audit export (`aus_ffbc56bb2f4174be`, with sheets and guide) is kept privately in the project's file store.
+
+### Next step
+
+Independent review of Phase 2 in a separate session (implementation, checks, tests, audit package and the R10a documentation). Then the human audit with real reviewers, and the PyTorch unblock for O22. Phase 3 waits for approval.
+
+## 2026-12-10 · Phase 2 independent review and closure
+
+- **Instruction:** the project owner's Phase 2 independent review and closure instructions of 2026-12-10: engineering conditionally approved; complete only the targeted closure tasks (decisions D1-D13 in the decision log, [ADR 0005](../docs/decisions/0005-phase2-closure.md)); keep scientific acceptance pending where human validation is missing; open a pull request but do not merge; do not start Phase 3.
+- **Branch:** `phase-2-interventions-and-features`, continuing from `624bb9f`. All earlier Phase 2 work is preserved.
+- **Status:** engineering closure complete. Scientific acceptance pending: no human annotation exists.
+
+### O22: CPU PyTorch and real embeddings
+
+- The project owner allowed `download.pytorch.org`; it then answered HTTP 200. `uv lock` still failed: `Failed to fetch https://download-r2.pytorch.org/whl/cpu/torch-2.15.0-cp311-cp311-macosx_14_0_arm64.whl.metadata ... tunnel error: unsuccessful` (proxy: `download-r2.pytorch.org:443 connect_rejected, HTTP 403`). After that host was added to the same environment's allowed domains, locking and installation succeeded in this session; no new session was needed.
+- Locked: torch 2.15.0+cpu (official CPU index, explicit uv index for `torch` only), transformers 5.27.0, sentence-transformers 5.7.0, tokenizers 0.23.3, safetensors 0.8.0, huggingface-hub 2.6.0, scikit-learn 1.9.1, scipy 1.17.1; 0 `nvidia-*` or `triton` packages. `torch.cuda.is_available()` is False.
+- `cqdp resources validate`: 5/5.
+
+| Command | Outcome |
+| --- | --- |
+| `cqdp embeddings encode --sample pilot` | `emb_bc84e5c319ddedec` (content `cc14031cc54ac2dd...`), 60 x 384, 0 truncated, npy SHA-256 `f59ceccbc17492af...`; 7.4 s |
+| `cqdp embeddings encode --sample train` | `emb_25bc12410816bb7a` (content `f75c8e465c1bb91f...`), 827 x 384, 0 truncated, max 62 word pieces, npy SHA-256 `4e4efc5c4e132edf...`; 10.8 s |
+| `cqdp embeddings validate` (pilot, train) | 6/6 each; repeatability now re-encodes every row: maximum difference 0.0 on 60 and 827 rows |
+| Re-run of `encode` | `unchanged` |
+| Scratch cross-check with plain `SentenceTransformer(...).encode(normalize_embeddings=True)` | 827/827 keys matched; maximum difference 2.98e-8; norms 0.99999988 to 1.00000012; all finite |
+
+### Other closure tasks
+
+| Task | What was done |
+| --- | --- |
+| Operator classification (D1-D4) | `configs/interventions/governance_v1.yaml` and `cqdp.interventions.governance`: MP01, MP02 primary candidates; MP03, MP04 exploratory; MA01, MA02 exploratory robustness. Outside every generation ID. MP01 "both directions" corrected in the R10 audit copy. |
+| Features (D5) | All 38 retained; selection deferred to Phase 6 (training-only). Stated in the feature registry page. |
+| Preliminary audit (D8, D9) | `configs/interventions/audit_preliminary_v1.yaml`; export `aus_f26ef6be81db3a73` (content `b6adf447af758c47...`): MP01 20/151 and MP02 20/81 random (0 pilot items), MP03 7/7, MP04 10/10, flagged MP01 3 (2 automated failures, 1 O19), flagged MP02 2 (1 automated failure, 1 quarantined suspected injection); 62 rows, 14 dual; leakage sheet 2 rows; `confirmatory: false`. The full export `aus_ffbc56bb2f4174be` re-exports `unchanged`. |
+| Quarantine (D11) | `var_6778c3becb4c70cd` (MP02) quarantined pending human adjudication; excluded from usable counts (MP02 82 to 81) and from every estimate pool. |
+| LLM-assisted review (D10) | Not built: no approved backend, no paid API. Open item O23. |
+| Coverage (D12) | `coverage-core.toml` and CI jobs `core` and `full` (Ubuntu and Windows). |
+| Reports | Report schema v2 (roles, quarantine, embeddings; ID hashes all inputs): pilot `p2r_9a3df80ae4e88152`, train `p2r_03178e52e0c4a2cf`. Copied text-free to `data/manifests/phase2/...` with both embedding manifests and the preliminary audit manifest (5-word-window scan: 0 matches). |
+
+One correction during the work: the first preliminary export allowed the quarantined variant into the MP02 random pool (it was not drawn). The rule was fixed so quarantined variants never enter a random or census pool; the drawn sample was identical, only the reported pool size changed (82 to 81). The superseded export directory was moved aside outside the data root, not deleted.
+
+### Invariance (D13)
+
+| Check | Result |
+| --- | --- |
+| Phase 1 | build content `d5801e08...`, split `39cea6a5...`, assignments `f2ff1c2f...`; `cqdp data validate` 19/19 |
+| Pilot and train intervention sets, feature sets, validation sets | Every re-run `unchanged`; content hashes equal the manifests committed in `02f1bfe` |
+| Full audit package | Re-export `unchanged` |
+| Feature query keys vs embedding query keys | Equal (60 and 827) |
+
+### Tests and checks
+
+| Command | Outcome |
+| --- | --- |
+| `ruff check .`; `ruff format --check .` | Passed |
+| `mypy` | Strict, no issues in 93 source files |
+| `pytest`, full install, resources fetched | 524 passed, 0 skipped; whole-package coverage 94% |
+| `pytest -m resources` | 4 passed (recorded parses vs live spaCy, live analyser, real encoder output, frozen encoder vs plain sentence-transformers) |
+| `pytest --cov-config=coverage-core.toml`, core-only install | 494 passed, 11 skipped; core-module coverage 97.58% |
+| `pytest`, core-only install, whole package | coverage 74% (below the floor; reported, not hidden) |
+
+New tests: `tests/test_phase2_closure.py` (governance validation, plan loading, preliminary sampling with pilot preference, census, flagged and quarantine rules and dual fractions, roles changing reports but never generation, non-confirmatory export and report) and two operator-doc and live-encoder tests.
+
+### CI and pull request
+
+Pull request 2 (`phase-2-interventions-and-features` into `main`) is open and not merged. CI run 48530666196 on `9d446b8`, all four jobs successful:
+
+| Job | Ubuntu | Windows |
+| --- | --- | --- |
+| core (no extras; core-module coverage) | 504 passed, 14 skipped, 97.58% | 503 passed, 15 skipped, 97.22% |
+| full (all extras, both resources fetched; whole package) | 524 passed, 93.55% | 523 passed, 1 skipped, 93.43% |
+
+The full jobs fetched both pinned resources (`resources validate` 5/5) and ran the real-encoder tests on both systems.
+
+### Scientific status
+
+- Not accepted: every operator. The preliminary audit, when annotated, gives preliminary validation only; n = 20 cannot meet the fixed Wilson rule.
+- Open: O19, O20, O21, O23; human reviewers for the preliminary audit (at least two for the dual subset), and a person for the leakage sheet.
+
+### Next step
+
+Final review of the closure and the pull request. Merging needs explicit approval. Phase 3 is not started.
+
+## 2026-12-10 · Pre-merge condition: governance enforced by loaders
+
+The merge approval required that quarantine and operator roles be enforced by downstream artifact loaders, not only recorded. Inspection of the reviewed head (`dc158ff`) found they were not: only the report and the preliminary audit sampler read `governance_v1.yaml`; `load_variants`, `load_validation`, `load_features` and `load_embeddings` return every record.
+
+### Change
+
+- `src/cqdp/phase2/usable.py` (new): `select_usable`, `load_usable`, `usable_features`, `usable_embedding_rows`, `describe`. Only automated-pass or human-validated variants whose role belongs to the analysis (`primary`, `exploratory`, `robustness`) are returned; quarantined variants never are; every exclusion is counted by reason; a quarantine entry naming the wrong operator, or an operator without a role, raises `UsabilityError`. The raw loaders stay unfiltered (reports and audits need them).
+- `cqdp interventions usable --sample <s>`: prints the governed counts per analysis; writes nothing.
+- Tests in `tests/test_phase2_closure.py`: selection rules and exclusion accounting, track separation, error cases, and on a synthetic project a newly added quarantine entry removing the variant from the governed loader, CLI counts and feature rows.
+- ADR 0005 (decision 10), decision log D14, README.
+- No artifact, ID or report changed.
+
+### Real-data result (`cqdp interventions usable`)
+
+| Sample | Primary | Exploratory | Robustness |
+| --- | --- | --- | --- |
+| pilot | ORIGINAL 40, MP01 6, MP02 5 (1 quarantined excluded) | ORIGINAL 40, MP04 2 | ORIGINAL 40, MA01 5, MA02 1 |
+| train | ORIGINAL 491, MP01 151, MP02 81 (1 quarantined, 3 automated fail excluded) | ORIGINAL 491, MP03 7, MP04 10 | ORIGINAL 491, MA01 64, MA02 20 |
+
+`usable_features` and `usable_embedding_rows` resolved a row for every usable variant in all six cases, and `var_6778c3becb4c70cd` was in none. Finding: two MA01 variants from different training items have identical text and share one embedding row (575 variants, 574 rows); robustness analyses must account for it.
+
+### Checks
+
+| Command | Outcome |
+| --- | --- |
+| `ruff check .`; `ruff format --check .` | Passed (124 files) |
+| `mypy src tests` | No issues in 94 source files |
+| `pytest`, full install, resources fetched | 530 passed, 0 skipped; coverage 93.44% |
+
+### Next step
+
+CI on the new head, then the owner's confirmation to merge it, since it differs from the reviewed head `dc158ff`.

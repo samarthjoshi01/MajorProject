@@ -60,7 +60,7 @@ def _offline(environ: Mapping[str, str]) -> bool:
     return any(environ.get(flag, "").strip().lower() in _TRUE for flag in _OFFLINE_FLAGS)
 
 
-def _download(
+def download_verified(
     url: str, target: Path, expected_size: int, expected_sha256: str, opener: Opener
 ) -> tuple[str, int]:
     """Stream ``url`` to a temporary file beside ``target``; return its SHA-256 and size.
@@ -126,7 +126,9 @@ def fetch_source(
             raise FetchError(
                 "offline mode is set (HF_HUB_OFFLINE or HF_DATASETS_OFFLINE); not downloading"
             )
-        sha256, size = _download(pinned.url, target, pinned.size_bytes, pinned.sha256, opener)
+        sha256, size = download_verified(
+            pinned.url, target, pinned.size_bytes, pinned.sha256, opener
+        )
         if (sha256, size) != (pinned.sha256, pinned.size_bytes):
             raise FetchError(
                 f"downloaded file failed verification: expected {pinned.size_bytes} bytes with "

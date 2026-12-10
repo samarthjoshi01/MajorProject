@@ -1,0 +1,44 @@
+# Pinned model resources for Phase 2 (schema version 1).
+#
+# `cqdp resources fetch` is the only Phase 2 command that uses the network. It
+# downloads exactly these files, accepts each one only if its size and SHA-256
+# match, and installs it under CQDP_DATA_ROOT/resources/. Every other Phase 2
+# command loads these local, verified copies and never contacts a server.
+# Provenance and licence checks are recorded in docs/research/phase2_resources.md.
+
+schema_version: 1
+
+# spaCy English pipeline used for tokenisation, sentence boundaries (from the
+# dependency parser), POS tags, dependency parses, lemmas and named entities.
+spacy_model:
+  name: en_core_web_sm
+  version: 3.8.0
+  url: https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
+  sha256: 1932429db727d4bff3deed6b34cfc05df17794f4a52eeb26cf8928f7c1a0fb85
+  size_bytes: 12806118
+  license: MIT
+  spacy_requirement: ">=3.8.0,<3.9.0"
+  package_data_path: en_core_web_sm/en_core_web_sm-3.8.0
+  required_components: [tok2vec, tagger, parser, attribute_ruler, lemmatizer, ner]
+
+# Frozen sentence encoder. Only the files needed to run it with safetensors
+# weights are fetched; PyTorch .bin, TensorFlow, ONNX, OpenVINO and Rust
+# weights in the same repository are deliberately not downloaded.
+sentence_encoder:
+  repo_id: sentence-transformers/all-MiniLM-L6-v2
+  revision: 1110a243fdf4706b3f48f1d95db1a4f5529b4d41
+  license: apache-2.0
+  embedding_dimension: 384
+  max_seq_length: 256
+  files:
+    - {path: modules.json, size_bytes: 349, sha256: 84e40c8e006c9b1d6c122e02cba9b02458120b5fb0c87b746c41e0207cf642cf, git_blob_sha1: 952a9b81c0bfd99800fabf352f69c7ccd46c5e43}
+    - {path: config_sentence_transformers.json, size_bytes: 116, sha256: 061ca9d39661d6c6d6de5ba27f79a1cd5770ea247f8d46412a68a498dc5ac9f3, git_blob_sha1: fd1b291129c607e5d49799f87cb219b27f98acdf}
+    - {path: sentence_bert_config.json, size_bytes: 53, sha256: fc1993fde0a95c24ec6c022539d41cf6e2f7c9721e5415d6fb6897472a9cd4b7, git_blob_sha1: 59d594003bf59880a884c574bf88ef7555bb0202}
+    - {path: 1_Pooling/config.json, size_bytes: 190, sha256: 4be450dde3b0273bb9787637cfbd28fe04a7ba6ab9d36ac48e92b11e350ffc23, git_blob_sha1: d1514c3162bbe87b343f565fadc62e6c06f04f03}
+    - {path: config.json, size_bytes: 612, sha256: 953f9c0d463486b10a6871cc2fd59f223b2c70184f49815e7efbcab5d8908b41, git_blob_sha1: 72b987fd805cfa2b58c4c8c952b274a11bfd5a00}
+    - {path: tokenizer.json, size_bytes: 466247, sha256: be50c3628f2bf5bb5e3a7f17b1f74611b2561a3a27eeab05e5aa30f411572037, git_blob_sha1: cb202bfe2e3c98645018a6d12f182a434c9d3e02}
+    - {path: tokenizer_config.json, size_bytes: 350, sha256: acb92769e8195aabd29b7b2137a9e6d6e25c476a4f15aa4355c233426c61576b, git_blob_sha1: c79f2b6a0cea6f4b564fed1938984bace9d30ff0}
+    - {path: vocab.txt, size_bytes: 231508, sha256: 07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3, git_blob_sha1: fb140275c155a9c7c5a3b3e0e77a9e839594a938}
+    - {path: special_tokens_map.json, size_bytes: 112, sha256: 303df45a03609e4ead04bc3dc1536d0ab19b5358db685b6f3da123d05ec200e3, git_blob_sha1: e7b0375001f109a6b8873d756ad4f7bbb15fbaa5}
+    - {path: README.md, size_bytes: 10502, sha256: dcd602d2fd35c203a247304a06fec6654a12f7941b739f9221a064fe8dc3b7f0, git_blob_sha1: 44af2e3b0fa3a0b6239e48422972bf755f28fde0}
+    - {path: model.safetensors, size_bytes: 90868376, sha256: 53aa51172d142c89d9012cce15ae4d6cc0ca6895895114379cacb4fab128d9db}

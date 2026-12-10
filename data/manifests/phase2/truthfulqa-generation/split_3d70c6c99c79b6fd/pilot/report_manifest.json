@@ -1,0 +1,71 @@
+{
+  "artifact_id": "p2r_9a3df80ae4e88152",
+  "content_hash": "cf6790fc0dd259e2bbddd1d60b2f6f2d9fbc36a7a628619f37ea370ac82c53f2",
+  "deterministic": {
+    "files": {
+      "phase2_report.json": {
+        "bytes": 37452,
+        "lines": 1401,
+        "sha256": "ab1f1363eca1c090bcffda2b7ff0c6aee9f5a5fa11258d75a7e8f33bad2ce01f"
+      },
+      "phase2_report.md": {
+        "bytes": 3147,
+        "lines": 55,
+        "sha256": "adf7846f4324d73b0ac0d972d9e498d3bd1ee6a46ff388fc2517a2ded552e477"
+      }
+    },
+    "inputs": {
+      "build_content_hash": "d5801e0814d7f5d3a2bcb5511b728d9e85d0e44c2a82384fe2932508c6d601d1",
+      "build_id": "build_9d5271841b0a2e59",
+      "embeddings": [
+        {
+          "content_hash": "cc14031cc54ac2dd760bc776fd049959a1b4bf05b7f976e7da0bee1b221fd720",
+          "id": "emb_bc84e5c319ddedec"
+        }
+      ],
+      "features": {
+        "content_hash": "66e766cf28cc468fe17f4a33bf81131936c729c5be0976f45372fc60ca9b97d6",
+        "id": "fea_6cf8e99ef9269015"
+      },
+      "governance_hash": "acd8248cc53bd2e9b68c1477b6d6e74a3d516888cf6533d1e776c56a9b224e22",
+      "intervention_set": {
+        "content_hash": "12018f4fea5e61bf9e41385adc031508331df73e8a2afb6b256254fa4874a01c",
+        "id": "ivs_04acbe5c08c2a397"
+      },
+      "split_content_hash": "39cea6a54a0cadec4317de2812b919f50e92b40c8d13bba8f396cbc7b44cf791",
+      "split_id": "split_3d70c6c99c79b6fd",
+      "validation": {
+        "content_hash": "8e8ecc6db398eb635273bc9c69fc6cc7feebabbcf6fe5acc62483ae8aa0b0aa6",
+        "id": "val_37d62796ea69da5e"
+      }
+    },
+    "sample": "pilot",
+    "scope": "Training-only Phase 2 development artifact (R11). Not the final experimental benchmark; calibration and test partitions were not transformed."
+  },
+  "kind": "phase2_report",
+  "manifest_schema": "cqdp-artifact-manifest-v1",
+  "volatile": {
+    "created_at": "2026-12-10T10:47:14Z",
+    "git": {
+      "commit": "624bb9fa04ed8ca344319e0dc2c0585a1926ce22",
+      "dirty": true
+    },
+    "packages": {
+      "PyYAML": "6.0.4",
+      "cqdp": "0.1.0",
+      "huggingface-hub": "2.6.0",
+      "numpy": "2.4.6",
+      "pyarrow": "26.0.1",
+      "pydantic": "2.14.4",
+      "safetensors": "0.8.0",
+      "sentence-transformers": "5.7.0",
+      "spacy": "3.8.21",
+      "thinc": "10.0.0",
+      "tokenizers": "0.23.3",
+      "torch": "2.15.0+cpu",
+      "transformers": "5.27.0",
+      "wordfreq": "3.1.1"
+    },
+    "python": "3.11.18"
+  }
+}

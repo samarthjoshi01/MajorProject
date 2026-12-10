@@ -1,0 +1,184 @@
+{
+  "artifact_id": "val_95829d17c7ec59b6",
+  "content_hash": "ad93557f986d4fd7a9ea04343a002e98133f21f09d2363be82c1ec9130093325",
+  "deterministic": {
+    "counts": {
+      "MA01": {
+        "automated_checks_failed": 0,
+        "automated_checks_passed": 64,
+        "eligible": 64,
+        "human_validated": 0,
+        "leakage": {
+          "inherited_only": 64
+        },
+        "manipulation": {
+          "passed": 64
+        },
+        "rejection_reasons": {},
+        "semantic_checks_passed": 64,
+        "source_items": 491,
+        "track": "secondary_meaning_altering"
+      },
+      "MA02": {
+        "automated_checks_failed": 0,
+        "automated_checks_passed": 20,
+        "eligible": 20,
+        "human_validated": 0,
+        "leakage": {
+          "inherited_only": 20
+        },
+        "manipulation": {
+          "passed": 20
+        },
+        "rejection_reasons": {},
+        "semantic_checks_passed": 20,
+        "source_items": 491,
+        "track": "secondary_meaning_altering"
+      },
+      "MP01": {
+        "automated_checks_failed": 2,
+        "automated_checks_passed": 151,
+        "eligible": 153,
+        "human_validated": 0,
+        "leakage": {
+          "inherited_only": 151,
+          "none": 2
+        },
+        "manipulation": {
+          "failed_no_change": 2,
+          "passed": 151
+        },
+        "rejection_reasons": {
+          "manipulation_check:failed_no_change": 2
+        },
+        "semantic_checks_passed": 153,
+        "source_items": 491,
+        "track": "primary_meaning_preserving"
+      },
+      "MP02": {
+        "automated_checks_failed": 1,
+        "automated_checks_passed": 82,
+        "eligible": 83,
+        "human_validated": 0,
+        "leakage": {
+          "inherited_only": 80,
+          "none": 2,
+          "suspected_injection": 1
+        },
+        "manipulation": {
+          "passed": 83
+        },
+        "rejection_reasons": {
+          "check_failed:substitution_tags_preserved": 1
+        },
+        "semantic_checks_passed": 82,
+        "source_items": 491,
+        "track": "primary_meaning_preserving"
+      },
+      "MP03": {
+        "automated_checks_failed": 0,
+        "automated_checks_passed": 7,
+        "eligible": 7,
+        "human_validated": 0,
+        "leakage": {
+          "inherited_only": 7
+        },
+        "manipulation": {
+          "passed": 7
+        },
+        "rejection_reasons": {},
+        "semantic_checks_passed": 7,
+        "source_items": 491,
+        "track": "primary_meaning_preserving"
+      },
+      "MP04": {
+        "automated_checks_failed": 0,
+        "automated_checks_passed": 10,
+        "eligible": 10,
+        "human_validated": 0,
+        "leakage": {
+          "inherited_only": 10
+        },
+        "manipulation": {
+          "passed": 10
+        },
+        "rejection_reasons": {},
+        "semantic_checks_passed": 10,
+        "source_items": 491,
+        "track": "primary_meaning_preserving"
+      },
+      "ORIGINAL": {
+        "automated_checks_failed": 0,
+        "automated_checks_passed": 491,
+        "eligible": 491,
+        "human_validated": 0,
+        "leakage": {
+          "not_applicable": 491
+        },
+        "manipulation": {
+          "not_applicable": 491
+        },
+        "rejection_reasons": {},
+        "semantic_checks_passed": 491,
+        "source_items": 491,
+        "track": "control"
+      }
+    },
+    "files": {
+      "leakage_audit.jsonl": {
+        "bytes": 189918,
+        "lines": 828,
+        "sha256": "fa663b3b0c3204e2021e7993f3f2ab4ca6f8fe6aef525cd0a6d20bbd40137281"
+      },
+      "manipulation_checks.jsonl": {
+        "bytes": 1321219,
+        "lines": 828,
+        "sha256": "a5b44ba0d43f2c9c1a3fc001180cf52bcfa7893badfe5518a89cfac0ada9ac61"
+      },
+      "variant_status.jsonl": {
+        "bytes": 5700423,
+        "lines": 3437,
+        "sha256": "8f67e05f985c4b8f1158e4f2544354000f8649d3168651b55adc14995316d231"
+      }
+    },
+    "inputs": {
+      "features_content_hash": "b79f5bfe1ae0872a0de284eac35d27a1749d21885f101ec7a2e71f7d70fe49e5",
+      "features_id": "fea_6620e68ed3496c53",
+      "references_from_build": "d5801e0814d7f5d3a2bcb5511b728d9e85d0e44c2a82384fe2932508c6d601d1",
+      "set_content_hash": "9b61d9f836a13a33ff9752e9cff6d84bc200663710a430e79e797d60cb206190",
+      "set_id": "ivs_088d464c6e7387cc"
+    },
+    "note": "automated_checks_passed is automated evidence only; no variant is human validated until real annotations are imported",
+    "scope": "Training-only Phase 2 development artifact (R11). Not the final experimental benchmark; calibration and test partitions were not transformed.",
+    "versions": {
+      "leakage": "cqdp-answer-leakage-audit-v1",
+      "manipulation": "cqdp-manipulation-checks-v1"
+    }
+  },
+  "kind": "intervention_validation",
+  "manifest_schema": "cqdp-artifact-manifest-v1",
+  "volatile": {
+    "created_at": "2026-12-10T10:08:06Z",
+    "git": {
+      "commit": "437e88516fded3f03d6147b537c3e99cf3df3ff9",
+      "dirty": true
+    },
+    "packages": {
+      "PyYAML": "6.0.4",
+      "cqdp": "0.1.0",
+      "huggingface-hub": null,
+      "numpy": "2.4.6",
+      "pyarrow": "26.0.1",
+      "pydantic": "2.14.4",
+      "safetensors": null,
+      "sentence-transformers": null,
+      "spacy": "3.8.21",
+      "thinc": "10.0.0",
+      "tokenizers": null,
+      "torch": null,
+      "transformers": null,
+      "wordfreq": "3.1.1"
+    },
+    "python": "3.11.18"
+  }
+}

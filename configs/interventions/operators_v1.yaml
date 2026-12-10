@@ -1,0 +1,22 @@
+# Approved initial operator set (decision O4) and Phase 2 intervention settings.
+#
+# Operator logic is versioned in code (src/cqdp/interventions/); this file
+# selects the operator versions, names the curated resources and fixes the
+# sampling settings. Its canonical hash enters every intervention set ID, so a
+# changed operator version, lexicon or sampling setting produces a new set.
+
+schema_version: 1
+operators:
+  - {operator_id: ORIGINAL, version: 1}
+  - {operator_id: MP01, version: 3}
+  - {operator_id: MP02, version: 1}
+  - {operator_id: MP03, version: 1}
+  - {operator_id: MP04, version: 2}
+  - {operator_id: MA01, version: 2}
+  - {operator_id: MA02, version: 2}
+mp02_lexicon: configs/interventions/mp02_lexicon_v1.yaml
+variants_per_item_operator: 1
+pilot:
+  size: 40
+  # Seed purpose key; the seed itself is derived from the project seed (20261210).
+  seed_purpose: phase2-pilot-sample-v1

@@ -1,0 +1,20 @@
+# Coverage settings for the lightweight core install (`uv sync --locked`, no
+# extras). The core install runs Phase 0 and Phase 1 only, so this measures the
+# core modules alone. The full install (`--extra nlp --extra embeddings`) is
+# measured over the whole package with the settings in pyproject.toml.
+# Both floors are 80%. Measured over the whole package, a core-only run is
+# below that floor because the Phase 2 modules need the optional extras.
+[tool.coverage.run]
+source = ["cqdp"]
+branch = true
+omit = [
+    "*/cqdp/__main__.py",
+    "*/cqdp/audit/*",
+    "*/cqdp/embeddings/*",
+    "*/cqdp/features/*",
+    "*/cqdp/interventions/*",
+    "*/cqdp/nlp/*",
+    "*/cqdp/phase2/*",
+    "*/cqdp/resources/*",
+    "*/cqdp/stats.py",
+]
