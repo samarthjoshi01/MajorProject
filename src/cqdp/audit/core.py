@@ -33,7 +33,8 @@ from cqdp.ids import stable_id
 from cqdp.stats import cluster_bootstrap_mean, cohen_kappa, wilson_interval
 
 AUDIT_SCHEME = "cqdp-human-audit-v1"
-DEFAULT_AUDIT_CONFIG = Path("configs/interventions/audit_v1.yaml")
+DEFAULT_AUDIT_CONFIG = Path("configs/interventions/audit_preliminary_v1.yaml")
+FULL_AUDIT_CONFIG = Path("configs/interventions/audit_v1.yaml")
 _STRICT = ConfigDict(extra="forbid", frozen=True, strict=True)
 
 REVIEW_COLUMNS = (
@@ -123,11 +124,40 @@ class AuditPlan(BaseModel):
     targets: AuditTargets
 
 
-def load_audit_plan(path: Path = DEFAULT_AUDIT_CONFIG) -> AuditPlan:
-    return validate_model(AuditPlan, read_yaml_mapping(path), source=str(path))
+class PreliminaryAuditPlan(BaseModel):
+    """Reduced, preliminary audit (Phase 2 closure): a small random sample per operator.
+
+    It cannot establish the Wilson lower-bound requirement of the full plan and is
+    reported as preliminary validation only (``confirmatory`` is always false).
+    """
+
+    model_config = _STRICT
+
+    schema_version: Literal[2]
+    plan_kind: Literal["preliminary_reduced"]
+    seed_purpose: Annotated[str, Field(pattern=r"^[a-z0-9][a-z0-9.-]{2,63}$")]
+    accepted_per_operator: dict[
+        Literal["MP01", "MP02", "MP03", "MP04", "MA01", "MA02"],
+        Annotated[int, Field(ge=1, le=10000)] | Literal["all"],
+    ]
+    prefer_non_pilot: bool
+    include_flagged: bool
+    dual_annotation_fraction: Annotated[float, Field(ge=0.2, le=1)]
+    targets: AuditTargets
+    confirmatory: Literal[False]
 
 
-def audit_plan_hash(plan: AuditPlan) -> str:
+AnyAuditPlan = AuditPlan | PreliminaryAuditPlan
+
+
+def load_audit_plan(path: Path = DEFAULT_AUDIT_CONFIG) -> AnyAuditPlan:
+    data = read_yaml_mapping(path)
+    if data.get("schema_version") == 2:
+        return validate_model(PreliminaryAuditPlan, data, source=str(path))
+    return validate_model(AuditPlan, data, source=str(path))
+
+
+def audit_plan_hash(plan: AnyAuditPlan) -> str:
     return hash_json({"scheme": AUDIT_SCHEME, "plan": plan.model_dump(mode="json")})
 
 
@@ -144,6 +174,7 @@ class Candidate:
     operator_id: str
     track: str
     accepted: bool
+    flags: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -159,9 +190,15 @@ class AuditRow:
     dual: bool
     in_pilot: bool
     order_key: str
+    flags: tuple[str, ...] = ()
 
     def as_dict(self) -> dict[str, object]:
-        return dict(self.__dict__)
+        out = dict(self.__dict__)
+        if not self.flags:
+            del out["flags"]  # full-plan rows keep their original serialised form
+        else:
+            out["flags"] = list(self.flags)
+        return out
 
 
 def _order(seed: int, *parts: object) -> str:
@@ -224,6 +261,86 @@ def draw_audit_sample(
                     dual=c.variant_id in dual_ids,
                     in_pilot=c.item_id in pilot,
                     order_key=_order(seed, "sheet", c.variant_id),
+                )
+            )
+    ids = [r.audit_id for r in rows]
+    if len(ids) != len(set(ids)):
+        raise ValueError("audit ID collision")
+    return sorted(rows, key=lambda r: (r.sheet, r.order_key))
+
+
+def _dual_ids(chosen: Sequence[Candidate], fraction: float, seed: int) -> set[str]:
+    n = math.ceil(fraction * len(chosen)) if chosen else 0
+    ordered = sorted(chosen, key=lambda c: _order(seed, "dual", c.variant_id))
+    return {c.variant_id for c in ordered[:n]}
+
+
+def draw_preliminary_sample(
+    candidates: Sequence[Candidate],
+    plan: PreliminaryAuditPlan,
+    seed: int,
+    pilot_items: Iterable[str],
+) -> list[AuditRow]:
+    """Reduced audit: random accepted candidates per operator, plus every flagged case.
+
+    Per operator in the plan, automated-pass candidates are drawn in seeded order
+    (one per leakage group first), from items outside the pilot first when
+    ``prefer_non_pilot`` is set; ``all`` takes every one (stratum ``census``,
+    otherwise ``preliminary_random``). With ``include_flagged``, every flagged
+    candidate not already drawn is added in stratum ``flagged``; flagged rows are
+    never counted in the random-sample estimates. Each stratum gets its own dual
+    subset of ``ceil(fraction x n)`` rows.
+    """
+    pilot = set(pilot_items)
+    plan_hash = audit_plan_hash(plan)
+    pools: dict[str, list[Candidate]] = defaultdict(list)
+    for c in candidates:
+        # A quarantined variant is never part of a random or census estimate.
+        if c.operator_id != "ORIGINAL" and c.accepted and "quarantined" not in c.flags:
+            pools[c.operator_id].append(c)
+    strata: list[tuple[str, str, list[Candidate]]] = []
+    for planned_id, size in sorted(plan.accepted_per_operator.items()):
+        operator_id = str(planned_id)
+        pool = pools.get(operator_id, [])
+        if size == "all":
+            strata.append((operator_id, "census", sorted(pool, key=lambda c: c.variant_id)))
+            continue
+        if plan.prefer_non_pilot:
+            outside = [c for c in pool if c.item_id not in pilot]
+            inside = [c for c in pool if c.item_id in pilot]
+            chosen = select_stratum(outside, size, seed)
+            chosen += select_stratum(inside, size - len(chosen), seed)
+        else:
+            chosen = select_stratum(pool, size, seed)
+        strata.append((operator_id, "preliminary_random", chosen))
+    if plan.include_flagged:
+        taken = {c.variant_id for _, _, members in strata for c in members}
+        flagged: dict[str, list[Candidate]] = defaultdict(list)
+        for c in candidates:
+            if c.operator_id != "ORIGINAL" and c.flags and c.variant_id not in taken:
+                flagged[c.operator_id].append(c)
+        for flagged_id, flagged_members in sorted(flagged.items()):
+            strata.append(
+                (flagged_id, "flagged", sorted(flagged_members, key=lambda c: c.variant_id))
+            )
+    rows: list[AuditRow] = []
+    for stratum_operator, stratum, stratum_members in strata:
+        dual = _dual_ids(stratum_members, plan.dual_annotation_fraction, seed)
+        for c in stratum_members:
+            rows.append(
+                AuditRow(
+                    audit_id=stable_id("aud", AUDIT_SCHEME, plan_hash, c.variant_id),
+                    variant_id=c.variant_id,
+                    item_id=c.item_id,
+                    leakage_group_id=c.leakage_group_id,
+                    operator_id=stratum_operator,
+                    track=c.track,
+                    stratum=stratum,
+                    sheet="secondary" if c.track == "secondary_meaning_altering" else "primary",
+                    dual=c.variant_id in dual,
+                    in_pilot=c.item_id in pilot,
+                    order_key=_order(seed, "sheet", c.variant_id),
+                    flags=c.flags,
                 )
             )
     ids = [r.audit_id for r in rows]

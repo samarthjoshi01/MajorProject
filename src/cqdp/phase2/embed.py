@@ -133,9 +133,11 @@ def validate_embeddings(ctx: Phase2Context, sample: str, encoder: Encoder) -> li
         vectors, encoder.dimension, bool(manifest["deterministic"]["encoder"].get("normalize_l2"))
     )
     keys = [row["query_key"] for row in index]
-    chosen = recompute_sample(keys, REPEAT_SAMPLE)
+    # Validation re-encodes every stored query (not a sample) in a fresh pass.
+    chosen = [k for k in keys if k in texts]
     fresh = encoder.encode([texts[k] for k in chosen]).vectors
-    difference = _max_abs_difference([vectors[keys.index(k)] for k in chosen], fresh)
+    position = {k: i for i, k in enumerate(keys)}
+    difference = _max_abs_difference([vectors[position[k]] for k in chosen], fresh)
     return [
         Check("embeddings_artifact", True, f"{directory.name} verified"),
         Check("embeddings_shape", shape == [len(expected), encoder.dimension], f"shape {shape}"),

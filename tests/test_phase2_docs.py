@@ -28,3 +28,15 @@ def test_operator_doc_lists_every_configured_operator_with_its_literature() -> N
             assert f"`{reason}`" in text
         for basis in spec.literature_basis:
             assert basis.replace("|", "\\|") in text
+
+
+def test_operator_doc_shows_the_current_analysis_roles() -> None:
+    from cqdp.interventions.governance import load_governance
+
+    text = OPERATOR_DOC.read_text(encoding="utf-8")
+    governance = load_governance(PROJECT_ROOT / "configs" / "interventions" / "governance_v1.yaml")
+    for operator_id, role in governance.roles.items():
+        assert f"| {operator_id} |" in text
+        assert f"- **Analysis role:** {role}" in text
+    for entry in governance.quarantine:
+        assert entry.variant_id in text

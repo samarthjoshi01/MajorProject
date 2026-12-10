@@ -1,6 +1,6 @@
 # ADR 0004: Phase 2 controlled query interventions and linguistic features
 
-- Status: Implemented, pending independent review. Engineering complete except the real-data embedding run (blocked, see 9). Scientific acceptance pending the human audit.
+- Status: Engineering conditionally approved in the independent Phase 2 review of 2026-12-10; closure tasks in [ADR 0005](0005-phase2-closure.md), which ran the real embeddings (decision 9 below). Scientific acceptance pending the human audit.
 - Date: 2026-12-10
 - Scope: Phase 2 only (milestones 2A features, 2B operators and checks, 2C embeddings, pilot and audit package). Phase 3 is not started.
 
@@ -120,7 +120,7 @@ during Phase 2 without restarting it (section 12).
    Vectors must be finite, of dimension 384 and repeat within 1e-5 on a second
    pass. Outputs are a float32 `.npy` matrix plus an index. The encoder
    identity hashes the settings, batch size, thread count and library
-   versions. **Blocked:** `download.pytorch.org` returns 403 through the
+   versions. **Blocked at first, resolved in the closure (ADR 0005):** `download.pytorch.org` returned 403 through the
    environment's proxy, so CPU PyTorch cannot be installed or locked and no
    `embeddings` extra exists yet. The code path is tested only with a
    labelled mock encoder; the real-encoder test is skipped.
@@ -173,7 +173,7 @@ during Phase 2 without restarting it (section 12).
 - **MP01 v3** adds the `inverted_auxiliary` guard after a synthetic unit test
   showed a misparse ("What has the price of bread done" parsed with a wh
   subject). The training-set MP01 counts did not change.
-- **Embeddings not run on real data** (decision 9); open item O22.
+- **Embeddings not run on real data** at first (decision 9); run and verified in the closure (ADR 0005, O22 closed).
 - **Pilot items were used for development.** The 40 pilot items guided the
   operator revisions, so audit rows from pilot items are flagged `in_pilot`
   and can be reported separately; their precision may be optimistic.
@@ -196,8 +196,7 @@ fixed before annotation and are reported, not adjusted.
 
 ## Consequences
 
-- Phase 3 can read validated variants, feature rows and (once unblocked)
-  embeddings by artifact ID, and every artifact can be rebuilt and verified
+- Phase 3 can read validated variants, feature rows and embeddings by artifact ID, and every artifact can be rebuilt and verified
   offline from the pinned resources.
 - MP03 and MP04 have too few eligible training items to support an
   interaction test on their own; whether to keep, pool or extend them is a

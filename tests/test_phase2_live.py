@@ -88,3 +88,25 @@ def test_real_encoder_output(encoder: object) -> None:
     assert batch.truncated == [False, False, True]
     single = encoder.encode(texts[:1]).vectors[0]  # type: ignore[attr-defined]
     assert max(abs(a - b) for a, b in zip(single, batch.vectors[0], strict=True)) < 1e-5
+
+
+def test_real_encoder_is_frozen_and_matches_plain_sentence_transformers(encoder: object) -> None:
+    from sentence_transformers import SentenceTransformer
+
+    from cqdp.resources.store import verify_sentence_encoder
+
+    model = encoder._model  # type: ignore[attr-defined]
+    assert model.training is False
+    assert not any(p.requires_grad for p in model.parameters())
+    texts = ["Who invented the Krell engine?", "What do Vellish farmers plant in winter?"]
+    ours = encoder.encode(texts).vectors  # type: ignore[attr-defined]
+    model_dir = verify_sentence_encoder(RESOURCES.sentence_encoder, _data_root())
+    plain = SentenceTransformer(str(model_dir), device="cpu", local_files_only=True).encode(
+        texts, normalize_embeddings=True
+    )
+    differences = [
+        abs(a - float(b))
+        for u, v in zip(ours, plain, strict=True)
+        for a, b in zip(u, v, strict=True)
+    ]
+    assert max(differences) < 1e-5

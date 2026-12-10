@@ -1,4 +1,29 @@
 {
+  "embeddings": {
+    "artifacts": [
+      {
+        "content_hash": "f75c8e465c1bb91f1167738851b870a1083d4ffd23f8eeebb14ada5deff49b0f",
+        "dimension": 384,
+        "encoder_id": "enc_200a26e049486156",
+        "id": "emb_25bc12410816bb7a",
+        "max_seq_length": 256,
+        "max_token_length": 62,
+        "normalize_l2": true,
+        "pooling": [
+          "mean_tokens"
+        ],
+        "queries": 827,
+        "repo_id": "sentence-transformers/all-MiniLM-L6-v2",
+        "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+        "shape": [
+          827,
+          384
+        ],
+        "truncated": 0
+      }
+    ],
+    "status": "present"
+  },
   "failed_semantic_checks_by_operator": {
     "MP02": {
       "substitution_tags_preserved": 1
@@ -643,6 +668,36 @@
     "records": 3437,
     "secondary_records": 982
   },
+  "governance": {
+    "automated_pass_not_quarantined": {
+      "MA01": 64,
+      "MA02": 20,
+      "MP01": 151,
+      "MP02": 81,
+      "MP03": 7,
+      "MP04": 10,
+      "ORIGINAL": 491
+    },
+    "hash": "acd8248cc53bd2e9b68c1477b6d6e74a3d516888cf6533d1e776c56a9b224e22",
+    "note": "Analysis roles and quarantine do not change generation; they are outside the intervention set ID.",
+    "quarantined": [
+      {
+        "in_this_sample": true,
+        "operator_id": "MP02",
+        "reason": "suspected_answer_injection",
+        "variant_id": "var_6778c3becb4c70cd"
+      }
+    ],
+    "roles": {
+      "MA01": "exploratory_robustness",
+      "MA02": "exploratory_robustness",
+      "MP01": "primary_candidate",
+      "MP02": "primary_candidate",
+      "MP03": "exploratory",
+      "MP04": "exploratory",
+      "ORIGINAL": "control"
+    }
+  },
   "human_audit": {
     "human_validated": 0,
     "note": "No human annotations exist; precision and agreement are not reported.",
@@ -651,10 +706,17 @@
   "inputs": {
     "build_content_hash": "d5801e0814d7f5d3a2bcb5511b728d9e85d0e44c2a82384fe2932508c6d601d1",
     "build_id": "build_9d5271841b0a2e59",
+    "embeddings": [
+      {
+        "content_hash": "f75c8e465c1bb91f1167738851b870a1083d4ffd23f8eeebb14ada5deff49b0f",
+        "id": "emb_25bc12410816bb7a"
+      }
+    ],
     "features": {
       "content_hash": "b79f5bfe1ae0872a0de284eac35d27a1749d21885f101ec7a2e71f7d70fe49e5",
       "id": "fea_6620e68ed3496c53"
     },
+    "governance_hash": "acd8248cc53bd2e9b68c1477b6d6e74a3d516888cf6533d1e776c56a9b224e22",
     "intervention_set": {
       "content_hash": "9b61d9f836a13a33ff9752e9cff6d84bc200663710a430e79e797d60cb206190",
       "id": "ivs_088d464c6e7387cc"
@@ -1216,7 +1278,7 @@
     "name": "train",
     "partition": "train"
   },
-  "schema_version": "cqdp-phase2-report-v1",
+  "schema_version": "cqdp-phase2-report-v2",
   "scope": "Training-only Phase 2 development artifact (R11). Not the final experimental benchmark; calibration and test partitions were not transformed.",
   "validation": {
     "MA01": {

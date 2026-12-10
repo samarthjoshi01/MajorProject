@@ -33,6 +33,12 @@ from cqdp.interventions.config import (
     load_operators_config,
     operators_config_hash,
 )
+from cqdp.interventions.governance import (
+    DEFAULT_GOVERNANCE_CONFIG,
+    Governance,
+    governance_hash,
+    load_governance,
+)
 from cqdp.interventions.pipeline import (
     SourceItem,
     load_training_items,
@@ -86,6 +92,7 @@ class Phase2Args:
     split_config: Path
     resources_config: Path
     operators_config: Path
+    governance_config: Path = DEFAULT_GOVERNANCE_CONFIG
 
 
 class Phase2Context:
@@ -100,6 +107,7 @@ class Phase2Context:
         self.resources: ResourcesConfig = load_resources_config(args.resources_config)
         self.operators_config: OperatorsConfig = load_operators_config(args.operators_config)
         self.lexicon: Lexicon = load_lexicon(self.operators_config, self.root)
+        self.governance_config = args.governance_config
 
     # --- Phase 1 artifacts -----------------------------------------------------------
 
@@ -156,6 +164,20 @@ class Phase2Context:
     @cached_property
     def operators(self) -> list[Operator]:
         return build_operators(self.operators_config, self.lexicon)
+
+    @cached_property
+    def governance(self) -> Governance:
+        """Analysis roles and quarantine; outside the intervention set ID by design."""
+        path = self.governance_config
+        governance = load_governance(path if path.is_absolute() else self.root / path)
+        missing = {op.spec.operator_id for op in self.operators} - set(governance.roles)
+        if missing:
+            raise ValueError(f"no analysis role recorded for {sorted(missing)}")
+        return governance
+
+    @cached_property
+    def governance_hash(self) -> str:
+        return governance_hash(self.governance)
 
     @cached_property
     def operators_hash(self) -> str:

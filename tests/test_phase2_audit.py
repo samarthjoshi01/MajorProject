@@ -14,6 +14,7 @@ from conftest import PROJECT_ROOT, SyntheticProject
 from cqdp.audit.core import (
     REVIEW_COLUMNS,
     AuditImportError,
+    AuditPlan,
     AuditRow,
     Candidate,
     ImportedDecision,
@@ -29,7 +30,9 @@ from cqdp.audit.core import (
 from cqdp.cli import main
 from phase2_support import make_phase2_project, phase2_args
 
-PLAN = load_audit_plan(PROJECT_ROOT / "configs" / "interventions" / "audit_v1.yaml")
+_PLAN = load_audit_plan(PROJECT_ROOT / "configs" / "interventions" / "audit_v1.yaml")
+assert isinstance(_PLAN, AuditPlan)
+PLAN: AuditPlan = _PLAN
 
 
 def _candidates() -> list[Candidate]:

@@ -1,26 +1,33 @@
 {
-  "artifact_id": "p2r_66c1f716f0d9b51d",
-  "content_hash": "198c7cfbead6ab0bb4d1c9fbed9c34a3b1a458117d71b457f7b0bf7147bc4f38",
+  "artifact_id": "p2r_03178e52e0c4a2cf",
+  "content_hash": "41364d23fca9841a3e5f3196b39e82b266dcdc4ab7e437ab31554b0ba022bcbf",
   "deterministic": {
     "files": {
       "phase2_report.json": {
-        "bytes": 40347,
-        "lines": 1466,
-        "sha256": "ae8bc8f0904c40515c36b9f856e1df816373678a22a12f7d2eecfa0b61d373fc"
+        "bytes": 42131,
+        "lines": 1528,
+        "sha256": "c667eb87c41a7e67c241565e24193a0a970dd7e6eda2b60de46940227951e41c"
       },
       "phase2_report.md": {
-        "bytes": 2855,
-        "lines": 50,
-        "sha256": "30969e1a0d0a5c457d2a3c707f7e3ed983377e300d735c1f6451580197695865"
+        "bytes": 3353,
+        "lines": 56,
+        "sha256": "d2bc9854785c8be237232d6aa4278515754f03a0202b91b8894d7eb65311338a"
       }
     },
     "inputs": {
       "build_content_hash": "d5801e0814d7f5d3a2bcb5511b728d9e85d0e44c2a82384fe2932508c6d601d1",
       "build_id": "build_9d5271841b0a2e59",
+      "embeddings": [
+        {
+          "content_hash": "f75c8e465c1bb91f1167738851b870a1083d4ffd23f8eeebb14ada5deff49b0f",
+          "id": "emb_25bc12410816bb7a"
+        }
+      ],
       "features": {
         "content_hash": "b79f5bfe1ae0872a0de284eac35d27a1749d21885f101ec7a2e71f7d70fe49e5",
         "id": "fea_6620e68ed3496c53"
       },
+      "governance_hash": "acd8248cc53bd2e9b68c1477b6d6e74a3d516888cf6533d1e776c56a9b224e22",
       "intervention_set": {
         "content_hash": "9b61d9f836a13a33ff9752e9cff6d84bc200663710a430e79e797d60cb206190",
         "id": "ivs_088d464c6e7387cc"
@@ -38,25 +45,25 @@
   "kind": "phase2_report",
   "manifest_schema": "cqdp-artifact-manifest-v1",
   "volatile": {
-    "created_at": "2026-12-10T10:08:11Z",
+    "created_at": "2026-12-10T10:47:18Z",
     "git": {
-      "commit": "437e88516fded3f03d6147b537c3e99cf3df3ff9",
+      "commit": "624bb9fa04ed8ca344319e0dc2c0585a1926ce22",
       "dirty": true
     },
     "packages": {
       "PyYAML": "6.0.4",
       "cqdp": "0.1.0",
-      "huggingface-hub": null,
+      "huggingface-hub": "2.6.0",
       "numpy": "2.4.6",
       "pyarrow": "26.0.1",
       "pydantic": "2.14.4",
-      "safetensors": null,
-      "sentence-transformers": null,
+      "safetensors": "0.8.0",
+      "sentence-transformers": "5.7.0",
       "spacy": "3.8.21",
       "thinc": "10.0.0",
-      "tokenizers": null,
-      "torch": null,
-      "transformers": null,
+      "tokenizers": "0.23.3",
+      "torch": "2.15.0+cpu",
+      "transformers": "5.27.0",
       "wordfreq": "3.1.1"
     },
     "python": "3.11.18"

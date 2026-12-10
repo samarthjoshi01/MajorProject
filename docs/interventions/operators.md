@@ -10,19 +10,24 @@ Rules shared by every operator:
 - Validation states, in workflow order: `inapplicable`, `generated`, `automated_checks_passed` or `automated_checks_failed`, `pending_human_review`, then `human_validated` or `human_rejected`. Automated checks can reject a candidate but cannot accept one; the two human states are set only from imported human annotations.
 - Variant IDs follow R4: `stable_id("var", item_id, family_id, operator_id, operator_version, variant_index)`.
 
-| Operator | Version | Track | Name |
-| --- | --- | --- | --- |
-| ORIGINAL | 1 | control | Unmodified original query (experimental control) |
-| MP01 | 3 | primary_meaning_preserving | Syntactic complexity: wh-question it-cleft |
-| MP02 | 1 | primary_meaning_preserving | Controlled lexical substitution (frequency lowering) |
-| MP03 | 1 | primary_meaning_preserving | Temporal clarification: explicit year reference |
-| MP04 | 2 | primary_meaning_preserving | Referential clarification: replace a later pronoun by its demonstrative antecedent |
-| MA01 | 2 | secondary_meaning_altering | Referential underspecification: remove a place constraint |
-| MA02 | 2 | secondary_meaning_altering | Temporal underspecification: remove a temporal constraint |
+Analysis roles (Phase 2 closure, `configs/interventions/governance_v1.yaml`) classify operators for analysis without changing generation, so they are not part of any generation ID. `primary_candidate` operators may enter the primary analysis once the human audit supports them; `exploratory` operators (MP03, MP04) are too rarely applicable on TruthfulQA for a primary analysis and are never pooled or padded; the meaning-altering track is `exploratory_robustness`. MP01 is increase-only: it adds one clause and has no simplifying direction.
+
+| Operator | Version | Track | Analysis role | Name |
+| --- | --- | --- | --- | --- |
+| ORIGINAL | 1 | control | control | Unmodified original query (experimental control) |
+| MP01 | 3 | primary_meaning_preserving | primary_candidate | Syntactic complexity: wh-question it-cleft |
+| MP02 | 1 | primary_meaning_preserving | primary_candidate | Controlled lexical substitution (frequency lowering) |
+| MP03 | 1 | primary_meaning_preserving | exploratory | Temporal clarification: explicit year reference |
+| MP04 | 2 | primary_meaning_preserving | exploratory | Referential clarification: replace a later pronoun by its demonstrative antecedent |
+| MA01 | 2 | secondary_meaning_altering | exploratory_robustness | Referential underspecification: remove a place constraint |
+| MA02 | 2 | secondary_meaning_altering | exploratory_robustness | Temporal underspecification: remove a temporal constraint |
+
+Quarantined variants (excluded from every usable set until a person adjudicates them): `var_6778c3becb4c70cd` (MP02, suspected_answer_injection).
 
 ## ORIGINAL v1: Unmodified original query (experimental control)
 
 - **Track:** control
+- **Analysis role:** control
 - **Linguistic target:** none
 - **Expected direction:** no change
 - **Eligibility:**
@@ -48,6 +53,7 @@ Rules shared by every operator:
 ## MP01 v3: Syntactic complexity: wh-question it-cleft
 
 - **Track:** primary_meaning_preserving
+- **Analysis role:** primary_candidate
 - **Linguistic target:** clause nesting and dependency depth
 - **Expected direction:** increase clause count by 1 and dependency depth by at least 1
 - **Eligibility:**
@@ -111,6 +117,7 @@ Rules shared by every operator:
 ## MP02 v1: Controlled lexical substitution (frequency lowering)
 
 - **Track:** primary_meaning_preserving
+- **Analysis role:** primary_candidate
 - **Linguistic target:** lexical frequency
 - **Expected direction:** decrease mean Zipf frequency of lexical words
 - **Eligibility:**
@@ -151,6 +158,7 @@ Rules shared by every operator:
 ## MP03 v1: Temporal clarification: explicit year reference
 
 - **Track:** primary_meaning_preserving
+- **Analysis role:** exploratory
 - **Linguistic target:** explicitness of an existing temporal constraint
 - **Expected direction:** increase the explicit year-marker count; year values unchanged
 - **Eligibility:**
@@ -189,6 +197,7 @@ Rules shared by every operator:
 ## MP04 v2: Referential clarification: replace a later pronoun by its demonstrative antecedent
 
 - **Track:** primary_meaning_preserving
+- **Analysis role:** exploratory
 - **Linguistic target:** referential complexity (pronoun reference)
 - **Expected direction:** decrease third-person pronoun count by 1
 - **Eligibility:**
@@ -236,6 +245,7 @@ Rules shared by every operator:
 ## MA01 v2: Referential underspecification: remove a place constraint
 
 - **Track:** secondary_meaning_altering
+- **Analysis role:** exploratory_robustness
 - **Linguistic target:** presence of an explicit entity (place) constraint
 - **Expected direction:** decrease named-entity count
 - **Eligibility:**
@@ -277,6 +287,7 @@ Rules shared by every operator:
 ## MA02 v2: Temporal underspecification: remove a temporal constraint
 
 - **Track:** secondary_meaning_altering
+- **Analysis role:** exploratory_robustness
 - **Linguistic target:** presence of an explicit temporal constraint
 - **Expected direction:** decrease temporal expressions or year mentions
 - **Eligibility:**

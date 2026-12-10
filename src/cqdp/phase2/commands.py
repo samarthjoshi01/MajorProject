@@ -25,6 +25,7 @@ from cqdp.embeddings.encoder import EncoderUnavailableError
 from cqdp.features.extract import InvalidQueryError
 from cqdp.features.frequency import FrequencyUnavailableError
 from cqdp.interventions.config import DEFAULT_OPERATORS_CONFIG
+from cqdp.interventions.governance import DEFAULT_GOVERNANCE_CONFIG
 from cqdp.interventions.pipeline import HeldOutAccessError, VariantIdCollisionError
 from cqdp.nlp.analysis import AnalysisUnavailableError
 from cqdp.resources.config import DEFAULT_RESOURCES_CONFIG
@@ -87,6 +88,13 @@ def _common(
         type=Path,
         default=DEFAULT_OPERATORS_CONFIG,
         help=f"operator set (default: {DEFAULT_OPERATORS_CONFIG.as_posix()})",
+    )
+    parser.add_argument(
+        "--governance-config",
+        type=Path,
+        default=DEFAULT_GOVERNANCE_CONFIG,
+        help="operator analysis roles and quarantined variants (default: "
+        f"{DEFAULT_GOVERNANCE_CONFIG.as_posix()}); not part of any generation ID",
     )
     if sample:
         parser.add_argument(
@@ -152,6 +160,7 @@ def _context(args: argparse.Namespace) -> Any:
             split_config=args.split_config,
             resources_config=args.resources_config,
             operators_config=args.operators_config,
+            governance_config=args.governance_config,
         )
     )
 

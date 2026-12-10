@@ -6,15 +6,21 @@ Items: 491; leakage groups: 415.
 
 ## Operators
 
-| Operator | Track | Eligible | Semantic pass | Automated pass | Automated fail |
-|---|---|---|---|---|---|
-| MA01 | secondary_meaning_altering | 64/491 | 64 | 64 | 0 |
-| MA02 | secondary_meaning_altering | 20/491 | 20 | 20 | 0 |
-| MP01 | primary_meaning_preserving | 153/491 | 153 | 151 | 2 |
-| MP02 | primary_meaning_preserving | 83/491 | 82 | 82 | 1 |
-| MP03 | primary_meaning_preserving | 7/491 | 7 | 7 | 0 |
-| MP04 | primary_meaning_preserving | 10/491 | 10 | 10 | 0 |
-| ORIGINAL | control | 491/491 | 491 | 491 | 0 |
+| Operator | Track | Analysis role | Eligible | Semantic pass | Automated pass | Automated fail | Not quarantined |
+|---|---|---|---|---|---|---|---|
+| MA01 | secondary_meaning_altering | exploratory_robustness | 64/491 | 64 | 64 | 0 | 64 |
+| MA02 | secondary_meaning_altering | exploratory_robustness | 20/491 | 20 | 20 | 0 | 20 |
+| MP01 | primary_meaning_preserving | primary_candidate | 153/491 | 153 | 151 | 2 | 151 |
+| MP02 | primary_meaning_preserving | primary_candidate | 83/491 | 82 | 82 | 1 | 81 |
+| MP03 | primary_meaning_preserving | exploratory | 7/491 | 7 | 7 | 0 | 7 |
+| MP04 | primary_meaning_preserving | exploratory | 10/491 | 10 | 10 | 0 | 10 |
+| ORIGINAL | control | control | 491/491 | 491 | 491 | 0 | 491 |
+
+Quarantined pending human adjudication: 1 (var_6778c3becb4c70cd MP02 suspected_answer_injection)
+
+## Frozen embeddings
+
+- emb_25bc12410816bb7a: sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4, shape [827, 384], pooling mean_tokens, L2-normalised True, truncated 0 of 827 (max 62 tokens)
 
 ## Manipulation (targets, automated-pass candidates)
 

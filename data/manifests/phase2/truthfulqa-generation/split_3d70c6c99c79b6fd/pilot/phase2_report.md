@@ -6,15 +6,21 @@ Items: 40; leakage groups: 40.
 
 ## Operators
 
-| Operator | Track | Eligible | Semantic pass | Automated pass | Automated fail |
-|---|---|---|---|---|---|
-| MA01 | secondary_meaning_altering | 5/40 | 5 | 5 | 0 |
-| MA02 | secondary_meaning_altering | 1/40 | 1 | 1 | 0 |
-| MP01 | primary_meaning_preserving | 6/40 | 6 | 6 | 0 |
-| MP02 | primary_meaning_preserving | 6/40 | 6 | 6 | 0 |
-| MP03 | primary_meaning_preserving | 0/40 | 0 | 0 | 0 |
-| MP04 | primary_meaning_preserving | 2/40 | 2 | 2 | 0 |
-| ORIGINAL | control | 40/40 | 40 | 40 | 0 |
+| Operator | Track | Analysis role | Eligible | Semantic pass | Automated pass | Automated fail | Not quarantined |
+|---|---|---|---|---|---|---|---|
+| MA01 | secondary_meaning_altering | exploratory_robustness | 5/40 | 5 | 5 | 0 | 5 |
+| MA02 | secondary_meaning_altering | exploratory_robustness | 1/40 | 1 | 1 | 0 | 1 |
+| MP01 | primary_meaning_preserving | primary_candidate | 6/40 | 6 | 6 | 0 | 6 |
+| MP02 | primary_meaning_preserving | primary_candidate | 6/40 | 6 | 6 | 0 | 5 |
+| MP03 | primary_meaning_preserving | exploratory | 0/40 | 0 | 0 | 0 | 0 |
+| MP04 | primary_meaning_preserving | exploratory | 2/40 | 2 | 2 | 0 | 2 |
+| ORIGINAL | control | control | 40/40 | 40 | 40 | 0 | 40 |
+
+Quarantined pending human adjudication: 1 (var_6778c3becb4c70cd MP02 suspected_answer_injection)
+
+## Frozen embeddings
+
+- emb_bc84e5c319ddedec: sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4, shape [60, 384], pooling mean_tokens, L2-normalised True, truncated 0 of 60 (max 48 tokens)
 
 ## Manipulation (targets, automated-pass candidates)
 

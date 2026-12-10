@@ -11,6 +11,7 @@ This page is rendered from `src/cqdp/features/registry.py`; the code is authorit
 - No transformation delta (variant minus original) is a policy feature. Deltas are computed only in manipulation checks and reports.
 - Features marked *heuristic proxy* are rule-based approximations of a construct, not validated measurements of it.
 - Rare words: wordfreq Zipf frequency below 3.0 (wordfreq 3.1.1, `best` wordlist, English).
+- All 38 raw features are retained (Phase 2 closure). Three near-redundant pairs on the training originals (negation count and presence, r = 1.0; character and token count, 0.974; maximum and mean dependency depth, 0.947) are reported, not removed. Redundancy removal and feature selection are deferred to Phase 6 and must use training-only procedures inside grouped cross-validation.
 
 ## Literature traceability (decision R10a)
 

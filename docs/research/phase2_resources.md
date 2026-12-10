@@ -43,9 +43,46 @@ Development sandbox: 4 logical CPUs, about 16 GB RAM, no GPU. Wall time and peak
 | `cqdp features validate` | train (18 checks) | 1.6 s | 276 MB |
 | `cqdp interventions report` | train | 2.1 s | 303 MB |
 
-## Blocked: CPU PyTorch and sentence-transformers
+## The `embeddings` extra (resolved 2026-12-10, O22 closed)
 
-The frozen encoder needs CPU-only PyTorch and sentence-transformers. CPU wheels of PyTorch are served from `download.pytorch.org`, which the development environment's network proxy refuses (HTTP 403), so PyTorch cannot be installed or locked there, and no `embeddings` extra exists in `pyproject.toml` yet. The default PyPI PyTorch wheel for Linux pulls CUDA packages, which the dependency policy forbids. Consequences:
+Installed with `uv sync --locked --extra nlp --extra embeddings`. PyTorch comes from the official CPU-only index `https://download.pytorch.org/whl/cpu` (declared as an explicit uv index in `pyproject.toml`, used for `torch` only); its wheel files are served from `download-r2.pytorch.org`, so both hosts must be reachable. Everything else comes from PyPI. The lockfile contains no `nvidia-*` or `triton` package; a test enforces this.
 
-- `cqdp embeddings encode` and `cqdp embeddings validate` are implemented and tested with a labelled mock encoder only. `cqdp resources validate` reports 3 of 5 checks passing (spaCy model, spaCy version, encoder files) and the two package checks failing.
-- Real embeddings for the pilot and training sets are open item O22. To close it, an environment that can reach the PyTorch CPU index adds an `embeddings` extra pinned to CPU wheels, locks it, and runs `cqdp embeddings encode --sample pilot`, `--sample train` and `cqdp embeddings validate`.
+| Package | Locked version | Licence (package metadata) | Installed size |
+| --- | --- | --- | --- |
+| torch | 2.15.0+cpu (2.15.0 on macOS) | BSD-3-Clause with bundled third-party licences (Apache-2.0, MIT, BSL-1.0 and others, per metadata) | about 778 MB |
+| transformers | 5.27.0 | Apache-2.0 | about 69 MB |
+| sentence-transformers | 5.7.0 | Apache-2.0 | about 5 MB |
+| tokenizers | 0.23.3 | Apache-2.0 (project licence) | small |
+| safetensors | 0.8.0 | Apache-2.0 (project licence) | small |
+| huggingface-hub | 2.6.0 | Apache-2.0 | small |
+| scikit-learn, scipy (sentence-transformers dependencies) | 1.9.1, 1.17.1 | BSD-3-Clause | about 35 MB, 95 MB |
+
+With every extra and the dev tools the virtual environment is about 1.6 GB.
+
+History: on the first attempt `download.pytorch.org` returned HTTP 403 through the environment's proxy. After the project owner allowed it, `uv lock` failed with a 403 on `download-r2.pytorch.org` (the wheel file host); after that host was also allowed, locking and installation succeeded in the same session.
+
+### Real embedding runs (CPU, 4 logical CPUs, 1 torch thread, batch 32)
+
+| Sample | Artifact | Queries | Shape | Truncated | Max word pieces | `embeddings.npy` SHA-256 | Encode wall time | Validate wall time |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| pilot | `emb_bc84e5c319ddedec` | 60 | 60 x 384 | 0 | 48 | `f59ceccbc17492af...` | 7.4 s | 8.4 s |
+| train | `emb_25bc12410816bb7a` | 827 | 827 x 384 | 0 | 62 | `4e4efc5c4e132edf...` | 10.8 s (3.8 s encoding) | 10.7 s |
+
+Wall times include loading the model. `cqdp embeddings validate` passed 6 of 6 checks on both samples: verified artifact, shape, one row per distinct query (the same query keys as the feature set), finite and L2-normalised rows, recorded truncation, and repeatability. Repeatability re-encodes every stored query in a fresh pass: maximum absolute difference 0.0 on 60 and 827 rows. An independent cross-check with plain `SentenceTransformer(...).encode(normalize_embeddings=True)` on the same local files gave a maximum absolute difference of 3.0e-8 over all 827 training queries. Re-running `encode` reports `unchanged` (content-addressed). Library versions are recorded in each manifest.
+
+### Running it on a local Windows machine
+
+The same commands work on Windows with Python 3.11 and uv, from the repository root in PowerShell, with network access to PyPI, `download.pytorch.org`, `download-r2.pytorch.org`, `github.com` and `huggingface.co`:
+
+```powershell
+uv sync --locked --extra nlp --extra embeddings
+$env:CQDP_DATA_ROOT = "D:\cqdp-data"        # any folder outside the repository
+uv run cqdp data fetch; uv run cqdp data build; uv run cqdp data split; uv run cqdp data validate
+uv run cqdp resources fetch; uv run cqdp resources validate      # expect 5/5
+uv run cqdp interventions generate --sample train
+uv run cqdp features extract --sample train
+uv run cqdp embeddings encode --sample train
+uv run cqdp embeddings validate --sample train                    # expect 6/6
+```
+
+The artifact IDs should match the table above. Embedding values can differ in the last bits across CPUs and operating systems; compare the manifest's `content_hash` and `embeddings.npy` SHA-256 with the table. A difference there is a platform difference to record, not an error, and an existing artifact is never overwritten.

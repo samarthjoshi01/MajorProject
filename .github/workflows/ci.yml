@@ -19,10 +19,49 @@ defaults:
     shell: bash
 
 jobs:
-  checks:
-    name: ${{ matrix.os }} / Python 3.11
+  core:
+    # Lightweight core install (Phase 0 and Phase 1): no optional extras.
+    # Coverage is measured over the core modules only (coverage-core.toml).
+    name: core / ${{ matrix.os }} / Python 3.11
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    env:
+      HF_HUB_OFFLINE: "1"
+      HF_DATASETS_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: "0.11.32"
+          python-version: "3.11"
+          enable-cache: true
+
+      - name: Install from lockfile (core only)
+        run: uv sync --locked
+
+      - name: CLI smoke checks
+        run: |
+          uv run cqdp --help
+          uv run cqdp version
+          uv run cqdp env
+          uv run cqdp config validate configs/base.yaml
+
+      - name: pytest (core modules coverage)
+        run: uv run pytest --cov-config=coverage-core.toml
+
+  full:
+    # Full install with every optional extra (Phase 2): spaCy, wordfreq, CPU-only
+    # PyTorch and sentence-transformers. Coverage is measured over the whole package.
+    name: full / ${{ matrix.os }} / Python 3.11
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -43,16 +82,19 @@ jobs:
           python-version: "3.11"
           enable-cache: true
 
-      - name: Install from lockfile (with the nlp extra)
-        run: uv sync --locked --extra nlp
+      - name: Install from lockfile (all extras)
+        run: uv sync --locked --extra nlp --extra embeddings
 
       - name: Data root outside the checkout
         run: echo "CQDP_DATA_ROOT=$RUNNER_TEMP/cqdp-data" >> "$GITHUB_ENV"
 
-      - name: Fetch the pinned spaCy model (size and SHA-256 verified)
+      - name: Fetch the pinned spaCy model and MiniLM files (size and SHA-256 verified)
         env:
           HF_HUB_OFFLINE: "0"
-        run: uv run cqdp resources fetch --only spacy
+        run: uv run cqdp resources fetch
+
+      - name: Resource and package check
+        run: uv run cqdp resources validate
 
       - name: CLI smoke checks
         run: |
@@ -76,5 +118,5 @@ jobs:
       - name: mypy
         run: uv run mypy
 
-      - name: pytest
+      - name: pytest (whole-package coverage)
         run: uv run pytest

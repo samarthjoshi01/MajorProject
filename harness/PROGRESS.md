@@ -425,3 +425,68 @@ The project owner accepted the R10 audit as an initial literature review and gav
 ### Next step
 
 Independent review of Phase 2 in a separate session (implementation, checks, tests, audit package and the R10a documentation). Then the human audit with real reviewers, and the PyTorch unblock for O22. Phase 3 waits for approval.
+
+## 2026-12-10 · Phase 2 independent review and closure
+
+- **Instruction:** the project owner's Phase 2 independent review and closure instructions of 2026-12-10: engineering conditionally approved; complete only the targeted closure tasks (decisions D1-D13 in the decision log, [ADR 0005](../docs/decisions/0005-phase2-closure.md)); keep scientific acceptance pending where human validation is missing; open a pull request but do not merge; do not start Phase 3.
+- **Branch:** `phase-2-interventions-and-features`, continuing from `624bb9f`. All earlier Phase 2 work is preserved.
+- **Status:** engineering closure complete. Scientific acceptance pending: no human annotation exists.
+
+### O22: CPU PyTorch and real embeddings
+
+- The project owner allowed `download.pytorch.org`; it then answered HTTP 200. `uv lock` still failed: `Failed to fetch https://download-r2.pytorch.org/whl/cpu/torch-2.15.0-cp311-cp311-macosx_14_0_arm64.whl.metadata ... tunnel error: unsuccessful` (proxy: `download-r2.pytorch.org:443 connect_rejected, HTTP 403`). After that host was added to the same environment's allowed domains, locking and installation succeeded in this session; no new session was needed.
+- Locked: torch 2.15.0+cpu (official CPU index, explicit uv index for `torch` only), transformers 5.27.0, sentence-transformers 5.7.0, tokenizers 0.23.3, safetensors 0.8.0, huggingface-hub 2.6.0, scikit-learn 1.9.1, scipy 1.17.1; 0 `nvidia-*` or `triton` packages. `torch.cuda.is_available()` is False.
+- `cqdp resources validate`: 5/5.
+
+| Command | Outcome |
+| --- | --- |
+| `cqdp embeddings encode --sample pilot` | `emb_bc84e5c319ddedec` (content `cc14031cc54ac2dd...`), 60 x 384, 0 truncated, npy SHA-256 `f59ceccbc17492af...`; 7.4 s |
+| `cqdp embeddings encode --sample train` | `emb_25bc12410816bb7a` (content `f75c8e465c1bb91f...`), 827 x 384, 0 truncated, max 62 word pieces, npy SHA-256 `4e4efc5c4e132edf...`; 10.8 s |
+| `cqdp embeddings validate` (pilot, train) | 6/6 each; repeatability now re-encodes every row: maximum difference 0.0 on 60 and 827 rows |
+| Re-run of `encode` | `unchanged` |
+| Scratch cross-check with plain `SentenceTransformer(...).encode(normalize_embeddings=True)` | 827/827 keys matched; maximum difference 2.98e-8; norms 0.99999988 to 1.00000012; all finite |
+
+### Other closure tasks
+
+| Task | What was done |
+| --- | --- |
+| Operator classification (D1-D4) | `configs/interventions/governance_v1.yaml` and `cqdp.interventions.governance`: MP01, MP02 primary candidates; MP03, MP04 exploratory; MA01, MA02 exploratory robustness. Outside every generation ID. MP01 "both directions" corrected in the R10 audit copy. |
+| Features (D5) | All 38 retained; selection deferred to Phase 6 (training-only). Stated in the feature registry page. |
+| Preliminary audit (D8, D9) | `configs/interventions/audit_preliminary_v1.yaml`; export `aus_f26ef6be81db3a73` (content `b6adf447af758c47...`): MP01 20/151 and MP02 20/81 random (0 pilot items), MP03 7/7, MP04 10/10, flagged MP01 3 (2 automated failures, 1 O19), flagged MP02 2 (1 automated failure, 1 quarantined suspected injection); 62 rows, 14 dual; leakage sheet 2 rows; `confirmatory: false`. The full export `aus_ffbc56bb2f4174be` re-exports `unchanged`. |
+| Quarantine (D11) | `var_6778c3becb4c70cd` (MP02) quarantined pending human adjudication; excluded from usable counts (MP02 82 to 81) and from every estimate pool. |
+| LLM-assisted review (D10) | Not built: no approved backend, no paid API. Open item O23. |
+| Coverage (D12) | `coverage-core.toml` and CI jobs `core` and `full` (Ubuntu and Windows). |
+| Reports | Report schema v2 (roles, quarantine, embeddings; ID hashes all inputs): pilot `p2r_9a3df80ae4e88152`, train `p2r_03178e52e0c4a2cf`. Copied text-free to `data/manifests/phase2/...` with both embedding manifests and the preliminary audit manifest (5-word-window scan: 0 matches). |
+
+One correction during the work: the first preliminary export allowed the quarantined variant into the MP02 random pool (it was not drawn). The rule was fixed so quarantined variants never enter a random or census pool; the drawn sample was identical, only the reported pool size changed (82 to 81). The superseded export directory was moved aside outside the data root, not deleted.
+
+### Invariance (D13)
+
+| Check | Result |
+| --- | --- |
+| Phase 1 | build content `d5801e08...`, split `39cea6a5...`, assignments `f2ff1c2f...`; `cqdp data validate` 19/19 |
+| Pilot and train intervention sets, feature sets, validation sets | Every re-run `unchanged`; content hashes equal the manifests committed in `02f1bfe` |
+| Full audit package | Re-export `unchanged` |
+| Feature query keys vs embedding query keys | Equal (60 and 827) |
+
+### Tests and checks
+
+| Command | Outcome |
+| --- | --- |
+| `ruff check .`; `ruff format --check .` | Passed |
+| `mypy` | Strict, no issues in 93 source files |
+| `pytest`, full install, resources fetched | 524 passed, 0 skipped; whole-package coverage 94% |
+| `pytest -m resources` | 4 passed (recorded parses vs live spaCy, live analyser, real encoder output, frozen encoder vs plain sentence-transformers) |
+| `pytest --cov-config=coverage-core.toml`, core-only install | 494 passed, 11 skipped; core-module coverage 97.58% |
+| `pytest`, core-only install, whole package | coverage 74% (below the floor; reported, not hidden) |
+
+New tests: `tests/test_phase2_closure.py` (governance validation, plan loading, preliminary sampling with pilot preference, census, flagged and quarantine rules and dual fractions, roles changing reports but never generation, non-confirmatory export and report) and two operator-doc and live-encoder tests.
+
+### Scientific status
+
+- Not accepted: every operator. The preliminary audit, when annotated, gives preliminary validation only; n = 20 cannot meet the fixed Wilson rule.
+- Open: O19, O20, O21, O23; human reviewers for the preliminary audit (at least two for the dual subset), and a person for the leakage sheet.
+
+### Next step
+
+Final review of the closure and the pull request. Merging needs explicit approval. Phase 3 is not started.

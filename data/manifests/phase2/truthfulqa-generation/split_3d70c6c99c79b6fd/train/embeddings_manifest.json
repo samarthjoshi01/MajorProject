@@ -1,0 +1,83 @@
+{
+  "artifact_id": "emb_25bc12410816bb7a",
+  "content_hash": "f75c8e465c1bb91f1167738851b870a1083d4ffd23f8eeebb14ada5deff49b0f",
+  "deterministic": {
+    "counts": {
+      "max_token_length": 62,
+      "queries": 827,
+      "truncated": 0
+    },
+    "encoder": {
+      "batch_size": 32,
+      "device": "cpu",
+      "dimension": 384,
+      "do_lower_case": false,
+      "encoder_id": "enc_200a26e049486156",
+      "max_seq_length": 256,
+      "normalize_l2": true,
+      "pooling": [
+        "mean_tokens"
+      ],
+      "precision": "float32",
+      "repo_id": "sentence-transformers/all-MiniLM-L6-v2",
+      "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+      "torch_threads": 1
+    },
+    "files": {
+      "embeddings.npy": {
+        "bytes": 1270400,
+        "lines": 4050,
+        "sha256": "4e4efc5c4e132edf5ae87a0f94f4582ccd404d88da802a7ca270cf14fb8a145a"
+      },
+      "index.jsonl": {
+        "bytes": 106498,
+        "lines": 827,
+        "sha256": "e74720b707afb9ba1675d7c6a4ed6c46e030c9617fc20e86ba17535008a4758a"
+      }
+    },
+    "intervention_set": {
+      "content_hash": "9b61d9f836a13a33ff9752e9cff6d84bc200663710a430e79e797d60cb206190",
+      "set_id": "ivs_088d464c6e7387cc"
+    },
+    "scope": "Training-only Phase 2 development artifact (R11). Not the final experimental benchmark; calibration and test partitions were not transformed.",
+    "separation": "embeddings are keyed by query_key only; no lineage or labels are stored here",
+    "storage": {
+      "dtype": "float32",
+      "format": "npy",
+      "shape": [
+        827,
+        384
+      ]
+    }
+  },
+  "kind": "query_embeddings",
+  "manifest_schema": "cqdp-artifact-manifest-v1",
+  "volatile": {
+    "created_at": "2026-12-10T10:43:36Z",
+    "git": {
+      "commit": "624bb9fa04ed8ca344319e0dc2c0585a1926ce22",
+      "dirty": true
+    },
+    "packages": {
+      "PyYAML": "6.0.4",
+      "cqdp": "0.1.0",
+      "huggingface-hub": "2.6.0",
+      "numpy": "2.4.6",
+      "pyarrow": "26.0.1",
+      "pydantic": "2.14.4",
+      "safetensors": "0.8.0",
+      "sentence-transformers": "5.7.0",
+      "spacy": "3.8.21",
+      "thinc": "10.0.0",
+      "tokenizers": "0.23.3",
+      "torch": "2.15.0+cpu",
+      "transformers": "5.27.0",
+      "wordfreq": "3.1.1"
+    },
+    "python": "3.11.18",
+    "repeatability_max_abs_difference": 1.3224780559539795e-07,
+    "timing_seconds": {
+      "encode": 3.814
+    }
+  }
+}

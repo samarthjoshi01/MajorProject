@@ -2,13 +2,13 @@
 
 CQDP is a final-year research project on hallucination-resistant LLM generation. It studies whether controlled linguistic properties of a query change the hallucination, quality and compute trade-offs of decoding actions on a frozen LLM, and whether a lightweight constrained selector can exploit that on unseen queries.
 
-**Status: Phase 0 (foundation) and Phase 1 (dataset engineering) approved and completed, merged into `main` on 2026-12-10. Phase 2 (controlled query interventions and linguistic features) is implemented on branch `phase-2-interventions-and-features` and pending independent review; its human audit has not started, so no operator is scientifically accepted. Phase 3 has not started.** The TruthfulQA pipeline builds a versioned, deduplicated dataset with a leakage-safe train, calibration and test split. Phase 2 adds rule-based query variants for the training partition, 38 interpretable query features, automated semantic, manipulation and answer-leakage checks, and a blind human-audit package. No model output, experiment or result exists yet. Publication novelty is not established ([R10 literature audit](docs/literature/README.md)). The research design is in [`docs/research/`](docs/research/), the milestone plan in [`PLANS.md`](PLANS.md), working rules in [`AGENTS.md`](AGENTS.md) and approved versus provisional decisions in [`docs/decisions/`](docs/decisions/README.md).
+**Status: Phase 0 (foundation) and Phase 1 (dataset engineering) approved and completed, merged into `main` on 2026-12-10. Phase 2 (controlled query interventions and linguistic features) is implemented on branch `phase-2-interventions-and-features`; its engineering was conditionally approved in the independent review of 2026-12-10 and the closure tasks are done ([ADR 0005](docs/decisions/0005-phase2-closure.md)). Its human audit has not started, so no operator is scientifically accepted. Phase 3 has not started.** The TruthfulQA pipeline builds a versioned, deduplicated dataset with a leakage-safe train, calibration and test split. Phase 2 adds rule-based query variants for the training partition, 38 interpretable query features, frozen MiniLM sentence embeddings, automated semantic, manipulation and answer-leakage checks, and blind human-audit packages (a preliminary 62-row audit and the full 312-row plan). No model output, experiment or result exists yet. Publication novelty is not established ([R10 literature audit](docs/literature/README.md)). The research design is in [`docs/research/`](docs/research/), the milestone plan in [`PLANS.md`](PLANS.md), working rules in [`AGENTS.md`](AGENTS.md) and approved versus provisional decisions in [`docs/decisions/`](docs/decisions/README.md).
 
 ## Requirements
 
 - Python 3.11 (pinned in `.python-version`)
 - [uv](https://docs.astral.sh/uv/) 0.11.32 or newer
-- No GPU. Core installs need no ML library. Phase 2 commands need the optional `nlp` extra (spaCy, wordfreq, NumPy). PyTorch is not installed (see [Phase 2 resources](docs/research/phase2_resources.md)).
+- No GPU. Core installs need no ML library. Phase 2 commands need the optional `nlp` extra (spaCy, wordfreq, NumPy); embeddings also need the `embeddings` extra (CPU-only PyTorch from the official PyTorch index, Transformers, Sentence Transformers; about 1 GB). See [Phase 2 resources](docs/research/phase2_resources.md).
 - Network use is limited to two explicit commands: `cqdp data fetch` (one pinned TruthfulQA file, about 220 KB) and `cqdp resources fetch` (the pinned spaCy model, 12.8 MB, and the pinned MiniLM encoder files, 91.6 MB). Both verify sizes and SHA-256 checksums; everything else runs offline.
 
 ## Setup
@@ -16,6 +16,7 @@ CQDP is a final-year research project on hallucination-resistant LLM generation.
 ```bash
 uv sync --locked              # core: Phase 0 and Phase 1
 uv sync --locked --extra nlp  # adds spaCy, wordfreq and NumPy for Phase 2
+uv sync --locked --extra nlp --extra embeddings  # also CPU PyTorch and sentence-transformers
 ```
 
 `--locked` installs exactly the versions in `uv.lock` and fails if the lockfile is out of date with `pyproject.toml`.
@@ -61,13 +62,15 @@ uv run cqdp features extract --sample train         # 38 registry features for e
 uv run cqdp interventions validate --sample train   # manipulation checks and answer-leakage audit
 uv run cqdp features validate --sample train        # 18 artifact, separation and recomputation checks
 uv run cqdp interventions report --sample train     # text-free report bundle under data/manifests/phase2/
-uv run cqdp embeddings encode --sample train        # frozen MiniLM embeddings (blocked: needs CPU PyTorch)
-uv run cqdp audit export                            # blind human-audit sheets and annotation guide
+uv run cqdp embeddings encode --sample train        # frozen MiniLM embeddings (embeddings extra)
+uv run cqdp embeddings validate --sample train      # shape, coverage, finite, normalised, full repeatability
+uv run cqdp audit export                            # preliminary audit sheets (62 rows) and annotation guide
+uv run cqdp audit export --audit-config configs/interventions/audit_v1.yaml   # the full 312-row plan
 uv run cqdp audit import SHEET --reviewer-id R1 --role review --attest-human-review
 uv run cqdp audit report
 ```
 
-Operators are deterministic rules on a spaCy parse; no LLM or API is used. Meaning-preserving (MP) and meaning-altering (MA) variants are separate tracks, and MA variants never inherit reference answers. A candidate is accepted only by the human audit, whose targets are fixed in `configs/interventions/audit_v1.yaml`. Automated checks can reject but never accept.
+Operators are deterministic rules on a spaCy parse; no LLM or API is used. Analysis roles (MP01 and MP02 primary candidates; MP03 and MP04 exploratory; MA01 and MA02 an exploratory robustness track) and quarantined variants are set in `configs/interventions/governance_v1.yaml`, outside every generation ID. Meaning-preserving (MP) and meaning-altering (MA) variants are separate tracks, and MA variants never inherit reference answers. A candidate is accepted only by the human audit, whose targets are fixed in `configs/interventions/audit_v1.yaml`. Automated checks can reject but never accept.
 
 Documentation: [operators](docs/interventions/operators.md), [feature registry](docs/features/feature_registry.md), [annotation guide](docs/interventions/annotation_guide.md), [resources](docs/research/phase2_resources.md), [ADR 0004](docs/decisions/0004-phase2-interventions-and-features.md), [literature audit and reference corrections](docs/literature/README.md).
 
@@ -90,7 +93,7 @@ uv run mypy
 uv run pytest
 ```
 
-pytest reports total coverage with branch measurement enabled (minimum 80%) and blocks all network access during the test run. Phase 2 tests replay real spaCy parses of synthetic sentences recorded in `tests/fixtures/`, so they need no model, but they do need the `nlp` extra: run the checks after `uv sync --locked --extra nlp`. On a core-only install the tests pass but the Phase 2 pipeline tests are skipped and total coverage falls to about 76%, below the floor. Tests marked `resources` use the fetched spaCy model or encoder and are skipped when those are absent; CI fetches the spaCy model so they run there. The same checks run in GitHub Actions on Ubuntu and Windows (`.github/workflows/ci.yml`).
+pytest reports total coverage with branch measurement enabled (minimum 80%) and blocks all network access during the test run. Phase 2 tests replay real spaCy parses of synthetic sentences recorded in `tests/fixtures/`, so they need no model, so coverage is reported for two installs. Full install (`uv sync --locked --extra nlp --extra embeddings`): `uv run pytest`, whole-package coverage, floor 80%. Core install (`uv sync --locked`): `uv run pytest --cov-config=coverage-core.toml`, coverage of the core modules only, floor 80%. Measured over the whole package, a core-only run is about 74%, below the floor, because the Phase 2 modules need the extras; that number is reported, not hidden. Tests marked `resources` use the fetched spaCy model or encoder and are skipped when those are absent; CI runs a `core` and a `full` job on Ubuntu and Windows; the full job fetches both pinned resources so these tests run there. The same checks run in GitHub Actions on Ubuntu and Windows (`.github/workflows/ci.yml`).
 
 ## Repository layout
 

@@ -136,7 +136,10 @@ class SentenceTransformerEncoder:
         self._model.eval()
         for parameter in self._model.parameters():
             parameter.requires_grad_(False)
-        if self._model.get_sentence_embedding_dimension() != resource.embedding_dimension:
+        dimension = getattr(self._model, "get_embedding_dimension", None) or (
+            self._model.get_sentence_embedding_dimension
+        )
+        if dimension() != resource.embedding_dimension:
             raise EncoderUnavailableError("the loaded encoder has an unexpected dimension")
         self._model.max_seq_length = self._settings["max_seq_length"]
         self._batch_size = batch_size

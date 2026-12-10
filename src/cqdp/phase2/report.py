@@ -19,10 +19,12 @@ from cqdp.data.artifacts import load_manifest, manifest_bytes, write_artifact
 from cqdp.data.references import has_unresolved_references
 from cqdp.features.extract import QueryFeatures, query_key
 from cqdp.features.registry import REGISTRY, REGISTRY_VERSION
+from cqdp.hashing import hash_json
 from cqdp.ids import stable_id
 from cqdp.interventions.manipulation import feature_deltas
 from cqdp.interventions.schema import VariantRecord
 from cqdp.phase2.context import Phase2Context, phase2_volatile
+from cqdp.phase2.embed import EMBEDDINGS_KIND
 from cqdp.phase2.stages import (
     FEATURES_KIND,
     SCOPE_NOTE,
@@ -39,7 +41,7 @@ from cqdp.seeding import derive_seed
 from cqdp.stats import paired_summary
 
 REPORT_KIND = "phase2_report"
-REPORT_SCHEMA = "cqdp-phase2-report-v1"
+REPORT_SCHEMA = "cqdp-phase2-report-v2"
 REDUNDANCY_THRESHOLD = 0.9
 NUMERIC_TYPES = ("int", "float", "bool")
 
@@ -201,6 +203,7 @@ def build_report(ctx: Phase2Context, sample: str) -> dict[str, Any]:
     sources = {i.record.item_id: i.record for i in ctx.training_items}
     o19 = sorted({s.item_id for s in statuses if has_unresolved_references(sources[s.item_id])})
     checks = verify_features(ctx, sample)
+    embeddings = _embeddings_summary(set_dir)
     leakage_by_operator: dict[str, Counter[str]] = {}
     for row in leakage:
         leakage_by_operator.setdefault(row["operator_id"], Counter())[row["finding"]] += 1
@@ -227,6 +230,10 @@ def build_report(ctx: Phase2Context, sample: str) -> dict[str, Any]:
                 "id": validation_dir.name,
                 "content_hash": validation_manifest["content_hash"],
             },
+            "governance_hash": ctx.governance_hash,
+            "embeddings": [
+                {"id": e["id"], "content_hash": e["content_hash"]} for e in embeddings["artifacts"]
+            ],
         },
         "versions": {
             **set_manifest["deterministic"]["versions"],
@@ -250,12 +257,73 @@ def build_report(ctx: Phase2Context, sample: str) -> dict[str, Any]:
             "statistics_original_queries": feature_statistics(original_rows),
             "redundancy_original_queries": correlations(original_rows),
         },
+        "governance": _governance_summary(ctx, statuses),
+        "embeddings": embeddings,
         "verification": [{"name": c.name, "passed": c.passed, "detail": c.detail} for c in checks],
         "human_audit": {
             "status": "not_started",
             "human_validated": 0,
             "note": "No human annotations exist; precision and agreement are not reported.",
         },
+    }
+
+
+def _embeddings_summary(set_dir: Path) -> dict[str, Any]:
+    """Verified embedding artifacts of this intervention set (no encoder is loaded)."""
+    root = set_dir / "embeddings"
+    artifacts = []
+    if root.is_dir():
+        for child in sorted(root.iterdir()):
+            if child.name.startswith(".") or not child.is_dir():
+                continue
+            manifest = load_manifest(child, EMBEDDINGS_KIND)
+            det = manifest["deterministic"]
+            encoder = det["encoder"]
+            artifacts.append(
+                {
+                    "id": child.name,
+                    "content_hash": manifest["content_hash"],
+                    "encoder_id": encoder["encoder_id"],
+                    "repo_id": encoder["repo_id"],
+                    "revision": encoder["revision"],
+                    "dimension": encoder["dimension"],
+                    "normalize_l2": encoder["normalize_l2"],
+                    "pooling": encoder["pooling"],
+                    "max_seq_length": encoder["max_seq_length"],
+                    "shape": det["storage"]["shape"],
+                    "queries": det["counts"]["queries"],
+                    "truncated": det["counts"]["truncated"],
+                    "max_token_length": det["counts"]["max_token_length"],
+                }
+            )
+    return {"status": "present" if artifacts else "not_run", "artifacts": artifacts}
+
+
+def _governance_summary(ctx: Phase2Context, statuses: Sequence[Any]) -> dict[str, Any]:
+    governance = ctx.governance
+    quarantined = governance.quarantined
+    present = {s.variant_id for s in statuses if s.variant_id is not None}
+    usable: dict[str, int] = {}
+    for s in statuses:
+        if s.validation_state == "automated_checks_passed" and s.variant_id not in quarantined:
+            usable[s.operator_id] = usable.get(s.operator_id, 0) + 1
+    return {
+        "hash": ctx.governance_hash,
+        "note": "Analysis roles and quarantine do not change generation; they are outside "
+        "the intervention set ID.",
+        "roles": {
+            op.spec.operator_id: governance.role(op.spec.operator_id) for op in ctx.operators
+        },
+        "quarantined": [
+            {
+                "variant_id": q.variant_id,
+                "operator_id": q.operator_id,
+                "reason": q.reason,
+                "in_this_sample": q.variant_id in present,
+            }
+            for q in governance.quarantine
+        ],
+        "automated_pass_not_quarantined": dict(sorted(usable.items())),
     }
 
 
@@ -270,14 +338,41 @@ def _markdown(report: dict[str, Any]) -> str:
         "",
         "## Operators",
         "",
-        "| Operator | Track | Eligible | Semantic pass | Automated pass | Automated fail |",
-        "|---|---|---|---|---|---|",
+        "| Operator | Track | Analysis role | Eligible | Semantic pass | Automated pass | "
+        "Automated fail | Not quarantined |",
+        "|---|---|---|---|---|---|---|---|",
     ]
+    governance = report["governance"]
     for op, c in report["validation"].items():
         lines.append(
-            f"| {op} | {c['track']} | {c['eligible']}/{c['source_items']} | "
+            f"| {op} | {c['track']} | {governance['roles'].get(op, '')} | "
+            f"{c['eligible']}/{c['source_items']} | "
             f"{c['semantic_checks_passed']} | {c['automated_checks_passed']} | "
-            f"{c['automated_checks_failed']} |"
+            f"{c['automated_checks_failed']} | "
+            f"{governance['automated_pass_not_quarantined'].get(op, 0)} |"
+        )
+    quarantined = [q for q in governance["quarantined"] if q["in_this_sample"]]
+    lines += [
+        "",
+        f"Quarantined pending human adjudication: {len(quarantined)} "
+        + (
+            "("
+            + ", ".join(f"{q['variant_id']} {q['operator_id']} {q['reason']}" for q in quarantined)
+            + ")"
+            if quarantined
+            else ""
+        ),
+        "",
+        "## Frozen embeddings",
+        "",
+    ]
+    if not report["embeddings"]["artifacts"]:
+        lines.append("Not run for this sample.")
+    for e in report["embeddings"]["artifacts"]:
+        lines.append(
+            f"- {e['id']}: {e['repo_id']}@{e['revision'][:12]}, shape {e['shape']}, "
+            f"pooling {'+'.join(e['pooling'])}, L2-normalised {e['normalize_l2']}, "
+            f"truncated {e['truncated']} of {e['queries']} (max {e['max_token_length']} tokens)"
         )
     lines += ["", "## Manipulation (targets, automated-pass candidates)", ""]
     for op, subsets in report["manipulation"].items():
@@ -304,9 +399,7 @@ def write_reports(ctx: Phase2Context, sample: str) -> tuple[Path, str]:
         "phase2_report.json": manifest_bytes(report),
         "phase2_report.md": _markdown(report).encode(),
     }
-    report_id = stable_id(
-        "p2r", REPORT_SCHEMA, report["inputs"]["validation"]["content_hash"], sample
-    )
+    report_id = stable_id("p2r", REPORT_SCHEMA, hash_json(report["inputs"]), sample)
     directory = ctx.manifests_root() / report_id
     deterministic = {"scope": SCOPE_NOTE, "sample": sample, "inputs": report["inputs"]}
     _, status = write_artifact(

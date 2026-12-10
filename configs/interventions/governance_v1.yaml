@@ -1,0 +1,35 @@
+# Phase 2 closure decisions (2026-12-10) that classify operators and variants for
+# analysis. They do not change generation, so this file is NOT part of the
+# intervention set ID: every generated variant, ID and text stays the same.
+# Reports and the preliminary audit read it, and its hash is recorded there.
+schema_version: 1
+
+# Analysis role per operator.
+#   control                 the unmodified question
+#   primary_candidate       meaning-preserving; may enter the primary analysis
+#                           once the human audit supports it
+#   exploratory             meaning-preserving but too rarely applicable on
+#                           TruthfulQA for a primary analysis; never pooled
+#   exploratory_robustness  meaning-altering (MA) track; separate, references
+#                           never inherited
+roles:
+  ORIGINAL: control
+  MP01: primary_candidate      # increase-only it-cleft (no decrease direction)
+  MP02: primary_candidate
+  MP03: exploratory            # 7 eligible training items
+  MP04: exploratory            # 10 eligible training items
+  MA01: exploratory_robustness
+  MA02: exploratory_robustness
+
+# Variants excluded from any use until a person adjudicates them on the
+# reference-assisted leakage sheet. Quarantine changes no record; it removes the
+# variant from every usable set and keeps it on the adjudication sheet.
+quarantine:
+  - variant_id: var_6778c3becb4c70cd
+    operator_id: MP02
+    reason: suspected_answer_injection
+    basis: >-
+      The automated leakage audit found that the substituted word also occurs in
+      one of the item's incorrect reference answers. No human adjudication exists,
+      so the variant is quarantined rather than judged.
+    since: "2026-12-10"
