@@ -1,6 +1,6 @@
 # ADR 0004: Phase 2 controlled query interventions and linguistic features
 
-- Status: Engineering conditionally approved in the independent Phase 2 review of 2026-12-10; closure tasks in [ADR 0005](0005-phase2-closure.md), which ran the real embeddings (decision 9 below). Scientific acceptance pending the human audit.
+- Status: Engineering approved and merged into `main` on 2026-12-10 (merge commit `544b008`), after the independent Phase 2 review and its closure; closure tasks in [ADR 0005](0005-phase2-closure.md), which ran the real embeddings (decision 9 below). Scientific acceptance pending the human audit.
 - Date: 2026-12-10
 - Scope: Phase 2 only (milestones 2A features, 2B operators and checks, 2C embeddings, pilot and audit package). Phase 3 is not started.
 

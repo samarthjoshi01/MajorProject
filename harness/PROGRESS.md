@@ -534,3 +534,25 @@ The merge approval required that quarantine and operator roles be enforced by do
 ### Next step
 
 CI on the new head, then the owner's confirmation to merge it, since it differs from the reviewed head `dc158ff`.
+
+## 2026-12-10 · Phase 2 merged into `main`
+
+The independent review of the closure report approved the Phase 2 engineering for merging; scientific acceptance stays pending. Because the loader-enforcement change moved the head from the reviewed `dc158ff` to `9f4015f`, the project owner approved merging `9f4015f` once all four CI jobs passed.
+
+### Merge
+
+- CI on `9f4015f` (runs 48535354313 and 48535362633): all four jobs successful. Core Ubuntu 508 passed, 16 skipped, 97.58%; core Windows 507 passed, 17 skipped, 97.22%; full Ubuntu 530 passed, 93.44%; full Windows 529 passed, 1 skipped, 93.32%.
+- Pull request 2 mergeable state `clean`; merged with a regular merge commit pinned to `9f4015f`.
+- **Merge commit: `544b00898709337730306a4b8b73756aeaea91fc`** (parents `437e885`, `9f4015f`). Repository verified private before and after; no force-push, no history rewrite.
+- CI on `main` at `544b008` (run 48536354353): all four jobs successful, with the same counts as above.
+
+### Post-merge state
+
+- All Phase 1 dataset and split artifacts and all Phase 2 intervention, feature, validation, embedding, report and audit artifacts are preserved unchanged (content-addressed under the data root; text-free manifests in `data/manifests/`).
+- O22 closed (confirmed). O23 (LLM-assisted review) deferred until needed. New O24: human annotation and Phase 2 scientific acceptance, pending. O19 safeguards unchanged.
+- Decision log section 1c updated to "engineering approved and merged"; ADR 0004 and 0005 statuses and README updated.
+- Phase 3 handoff: [`harness/PHASE3_HANDOFF.md`](PHASE3_HANDOFF.md).
+
+### Next step
+
+Phase 3 is not started and needs explicit authorisation, including decisions O5 to O9 and O14 (model, hardware, backend, prompt, generation limits, tracking).

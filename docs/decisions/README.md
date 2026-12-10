@@ -43,9 +43,9 @@ Phase 1 was authorised by the Phase 1 instructions of 2026-12-10. The independen
 | B12 | Items with contradictory references are kept as published, flagged `reference_conflict_unresolved`, need an explicit `unresolved` record in the review file, and are refused by `require_resolved_references` for any label derivation. | Instructed (Phase 1 closure) |
 | B13 | The review file records provenance (method, role of the confirmer, date, reviewed build and file checksums, screening file checksum) and a `pair_id` and `basis` per decision. Build ID scheme `cqdp-dataset-build-v2`, review hash scheme `cqdp-curation-reviews-v2`. | Instructed (O16); format chosen |
 
-## 1c. Phase 2: engineering conditionally approved, scientific acceptance pending
+## 1c. Phase 2: engineering approved and merged, scientific acceptance pending
 
-Phase 2 (controlled query interventions and linguistic feature extraction) was authorised by the Phase 2 instructions of 2026-12-10. The independent Phase 2 review of 2026-12-10 **conditionally approved the engineering** and set the closure tasks recorded in section 1d ([ADR 0005](0005-phase2-closure.md)). **Scientific acceptance is pending**: no human annotation exists, so no operator is accepted. Items marked *instructed* follow the instructions directly; the others are implementation choices documented in [ADR 0004](0004-phase2-interventions-and-features.md).
+Phase 2 (controlled query interventions and linguistic feature extraction) was authorised by the Phase 2 instructions of 2026-12-10. The independent Phase 2 review of 2026-12-10 conditionally approved the engineering and set the closure tasks recorded in section 1d ([ADR 0005](0005-phase2-closure.md)). The independent review of the closure report **approved the engineering for merging**. Pull request 2 was merged into `main` with a regular merge commit, `544b00898709337730306a4b8b73756aeaea91fc` (parents `437e885` and the approved head `9f4015f`), after all four CI jobs passed on that head. **Scientific acceptance is pending**: no human annotation exists, so no operator is accepted. Items marked *instructed* follow the instructions directly; the others are implementation choices documented in [ADR 0004](0004-phase2-interventions-and-features.md).
 
 | ID | Decision | Basis |
 | --- | --- | --- |
@@ -62,7 +62,7 @@ Phase 2 (controlled query interventions and linguistic feature extraction) was a
 
 ## 1d. Phase 2 closure decisions (2026-12-10)
 
-From the project owner's Phase 2 independent review and closure instructions of 2026-12-10. Implemented as described in [ADR 0005](0005-phase2-closure.md); status **implemented, pending final review**. Scientific acceptance stays pending wherever human validation is missing.
+From the project owner's Phase 2 independent review and closure instructions of 2026-12-10. Implemented as described in [ADR 0005](0005-phase2-closure.md); the engineering was approved and merged on 2026-12-10 (section 1c). Scientific acceptance stays pending wherever human validation is missing.
 
 | ID | Decision | Status |
 | --- | --- | --- |
@@ -181,14 +181,15 @@ P2 (partition roles and split) was approved on 2026-12-10 and is recorded in sec
 | O19 | **Resolution of contradictory references.** Two items (`item_302b9fc324963011`, train; `item_aaef51f184a80c17`, calibration) list the same answer as correct and incorrect. They are recorded as unresolved and cannot be used to derive labels until a resolution is decided; the safeguards (the `reference_conflict_unresolved` flag, `require_resolved_references` and validation check `reference_conflicts_recorded`) stay active. In Phase 2 the training item's variants carry a review flag, and its references are used only by the leakage audit. | Phase 4 |
 | O20 | **TriviaQA as a complementary benchmark** (R10a.3): version, licence, subset, deduplication and split protocol. | Confirmatory experiments |
 | O21 | **Smallest effect of interest and power plan** for the H1 interaction (R10a.10), estimated from a training-only pilot before the protocol freeze. | Protocol freeze |
-| O23 | **LLM-assisted semantic review** (D10): only with an approved, non-paid backend; AI and human annotations kept separate. | Optional, before scientific acceptance |
+| O23 | **LLM-assisted semantic review** (D10): **deferred until needed** (decided 2026-12-10 at the merge). Only with an approved, non-paid backend; AI and human annotations kept separate. | Deferred; only if needed |
+| O24 | **Human annotation and Phase 2 scientific acceptance.** The preliminary audit (`aus_f26ef6be81db3a73`, 62 rows) and the reference-assisted leakage sheet need human reviewers (at least two for the dual subset); the quarantined MP02 variant needs adjudication. No operator is accepted until then; the full package (`aus_ffbc56bb2f4174be`) is kept for expansion. | Any claim that uses a Phase 2 operator |
 
 ## 5. Closed
 
 | ID | Outcome | Closed |
 | --- | --- | --- |
 | O4 | **Operator set and audit sample size.** Fixed by the Phase 2 authorisation of 2026-12-10 as the initial engineering scope: MP01 to MP04 primary, MA01 and MA02 secondary and exploratory, with the audit plan in C8. Each operator's acceptance still depends on the human audit. | 2026-12-10 |
-| O22 | **Real-data embeddings.** Resolved in the Phase 2 closure (D6): CPU PyTorch locked from the official index; pilot and training embeddings verified. | 2026-12-10 |
+| O22 | **Real-data embeddings.** Resolved in the Phase 2 closure (D6): CPU PyTorch locked from the official index; pilot and training embeddings verified. Confirmed closed by the project owner at the Phase 2 merge. | 2026-12-10 |
 | O16 | **Near-duplicate review.** All 145 candidate pairs confirmed `distinct` by the project owner, based on AI-assisted screening (143 pairs) and a written comparison of pairs 29 and 58. No family merged; every pair stays co-located. Recorded in `configs/data/reviews/truthfulqa_generation_review_v1.yaml`; new build `build_9d5271841b0a2e59`, split `split_3d70c6c99c79b6fd`, with no partition change. | 2026-12-10 |
 | O17 | **Split acceptance.** The grouped 60/20/20 protocol with seed 20261210 is accepted and P2 approved, with the unequal near-duplicate prevalence and the absence of Finance from calibration and test documented. | 2026-12-10 |
 | O1 | **Repository visibility.** Approved policy: the repository stays private until research publication or an explicitly approved release. It was made public temporarily for the independent review; the project owner manages the visibility settings and the GitHub Support request about cached pre-cleanup commits. The source PDFs stay untracked. | 2026-12-10 |
