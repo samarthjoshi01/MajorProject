@@ -1,0 +1,25 @@
+# CQDP — repository instructions for Codex
+
+## Mission
+Build a reproducible research pipeline for Controlled Query-Conditioned Decoding Policies for Hallucination-Resistant Large Language Model Generation. Study query × decoding interactions before claiming that a controller improves reliability. Keep the generator LLM frozen.
+
+## Context and authority
+Read `docs/research/PROJECT_SPEC.md` and the relevant section of `PLANS.md` for each task. The original research proposal and university synopsis in `docs/source/` are the source of research intent; the viva guide is explanatory, not a binding experimental protocol. `docs/research/EXPERIMENT_PROTOCOL.md` is a draft, not an approved preregistration. If instructions conflict or a scientific decision is unresolved, document it and request approval before implementing the affected experiment. Do not silently change hypotheses, metrics, datasets or evaluation budgets.
+
+## Workflow
+- Work only on the requested phase. Inspect existing files, plan changes, implement the smallest coherent slice, run appropriate tests and record evidence. Do not jump to later phases or build a UI before the research pipeline is validated.
+- Update `harness/PROGRESS.md` with files changed, commands actually run, results, blockers, decisions and the next step. Distinguish completed work from proposed work.
+- Do not launch paid jobs, large downloads or full GPU sweeps without explicit approval. Keep credentials out of source and logs. Do not publish or push without approval.
+- Keep code modular, typed where useful, and testable; use small functions, explicit configs, informative errors and dependency locking. No hard-coded local absolute paths.
+
+## Research integrity
+- Never invent data, metrics, plots, citations, benchmark results or successful test runs. Label synthetic fixtures and demo values clearly.
+- Split by base query family before generating variants or fitting models; keep held-out test families and external datasets out of tuning/calibration. Check duplicates across splits.
+- Validate semantic preservation; answer match alone is insufficient. Record transformation IDs, rejected variants and audit status. Treat genuine answerability changes as a separate experiment.
+- Keep the same frozen model revision, prompt template, generation limits, precision and hardware/runtime conditions for matched comparisons where possible. Record seeds and actual settings. Greedy uses sampling disabled, not temperature=0 sampling. For stochastic sweeps record repetitions.
+- Log exact model/dataset revisions, evaluator version, prompt, decoding config, generated answer, token counts, latency and outcome labels. Distinguish incorrect answers, unsupported claims, and abstentions.
+- Do not equate low temperature, model confidence or agreement with factual truth. Do not imply a predicted risk threshold guarantees individual factuality. Evaluate calibration and realized risk at the aggregate level.
+- Compare strong fixed and feasible adaptive baselines at matched budgets, including controller/verification overhead. Report negative results, uncertainty, coverage, and quality.
+
+## Verification
+Use CPU-friendly mocked/unit tests and a small real-generation smoke test when resources allow. A phase is complete only when its acceptance criteria are satisfied or unresolved blockers are explicitly recorded. Never claim GPU or live model tests ran if only mocks ran.
