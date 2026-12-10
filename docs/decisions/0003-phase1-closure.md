@@ -1,6 +1,6 @@
 # ADR 0003: Phase 1 closure corrections
 
-- Status: Accepted (Phase 1 closure tasks of 2026-12-10)
+- Status: Accepted (Phase 1 closure tasks of 2026-12-10); closure approved on 2026-12-10, merged into `main`
 - Date: 2026-12-10
 - Scope: targeted corrections after the independent Phase 1 review; the pipeline is not rebuilt
 

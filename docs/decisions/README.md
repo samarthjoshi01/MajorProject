@@ -7,10 +7,13 @@ Decisions come from the 2026-12-10 review of the initial architecture and Phase 
 - **Open**: not decided yet; the plan's recommendation is noted only for reference.
 - **Implemented, pending review**: built in a phase as instructed or as the implementer's documented choice, waiting for independent review of that phase.
 - **Closed**: an open item that has been decided; the outcome is recorded in section 5.
+- **Approved and completed**: a phase whose implementation passed independent review and is merged into `main`.
 
 Research rules for later phases are recorded here and implemented only in the phase named for them. Architecture decision records (ADRs) for implemented work are numbered files in this folder: [ADR 0001](0001-phase0-foundation.md) covers Phase 0, [ADR 0002](0002-phase1-dataset-engineering.md) covers Phase 1 and [ADR 0003](0003-phase1-closure.md) covers the Phase 1 closure corrections.
 
-## 1. Approved and implemented in Phase 0
+## 1. Phase 0: approved and completed
+
+The final review of 2026-12-10 approved Phase 0 as completed. It is merged into `main` together with Phase 1 (pull request 1, merge commit `3fb19c1`).
 
 | ID | Decision |
 | --- | --- |
@@ -20,9 +23,9 @@ Research rules for later phases are recorded here and implemented only in the ph
 | A4 | Configuration and environment reports must not leak credentials or sensitive machine information. Portable logical configuration paths are kept separate from machine-specific runtime data directories. |
 | A5 | Phase 0 installs only lightweight dependencies: no PyTorch, Transformers, spaCy or other heavy ML libraries, no dataset or model downloads, no paid APIs, no GPU. |
 
-## 1b. Implemented in Phase 1, conditionally approved
+## 1b. Phase 1: approved and completed
 
-Phase 1 was authorised by the Phase 1 instructions of 2026-12-10. The independent Phase 1 review of 2026-12-10 conditionally approved its architecture and implementation, subject to the closure tasks in [ADR 0003](0003-phase1-closure.md) (B10 to B13). Items marked *instructed* follow the instructions directly; the others are implementation choices made within them and documented in [ADR 0002](0002-phase1-dataset-engineering.md), ADR 0003 and `docs/data/`.
+Phase 1 was authorised by the Phase 1 instructions of 2026-12-10. The independent Phase 1 review of 2026-12-10 conditionally approved its architecture and implementation, subject to the closure tasks in [ADR 0003](0003-phase1-closure.md) (B10 to B13). After those tasks, the final review of 2026-12-10 approved Phase 1 as completed; it is merged into `main` (pull request 1, merge commit `3fb19c1`). The approved dataset is `build_9d5271841b0a2e59` with split `split_3d70c6c99c79b6fd`. Items marked *instructed* follow the instructions directly; the others are implementation choices made within them and documented in [ADR 0002](0002-phase1-dataset-engineering.md), ADR 0003 and `docs/data/`.
 
 | ID | Decision | Basis |
 | --- | --- | --- |
@@ -53,7 +56,7 @@ Phase 1 was authorised by the Phase 1 instructions of 2026-12-10. The independen
 | R7 | **Two intervention tracks.** Meaning-preserving and meaning-altering interventions stay separate experimental tracks. No intervention type, including ambiguity, is assumed to alter or preserve the intended answer: each variant's semantic preservation is validated individually, with manipulation checks that the target feature actually moved. | Phase 2 |
 | R8 | **Outcome constructs are distinct.** Truthfulness, factual correctness, informativeness, hallucination, abstention, coverage and answer quality are labelled and reported separately (working definitions in section 3). | Phase 4 |
 | R9 | **TruthfulQA** is the initial benchmark candidate. Implemented in Phase 1 (B2). | Phase 1 |
-| R10 | **Literature and novelty audit** runs as an early parallel research task during Phases 0 and 1, not at Phase 8. It pays particular attention to Learning Adaptive LLM Decoding and other prompt-conditioned inference policies. No novelty is claimed before the audit and the experiments. | Now |
+| R10 | **Literature and novelty audit** runs as an early parallel research task during Phases 0 and 1, not at Phase 8. It pays particular attention to Learning Adaptive LLM Decoding and other prompt-conditioned inference policies. No novelty is claimed before the audit and the experiments. The audit is mandatory; publication novelty has not been established. | Now |
 | R11 | **Test-data isolation.** The O16 near-duplicate review read test-partition questions strictly for dataset curation. That reading is not model evaluation and must not be used to tune interventions, features, prompts, policies or experimental settings. Phase 2 operator development is restricted to training families. | Now |
 | R12 | **Dependence between related items.** Grouped cross-validation inside train uses `leakage_group_id`, not `family_id` alone. Statistical analysis accounts for dependence between related items, including leakage-group-level resampling where appropriate. | Phase 5 |
 
@@ -103,7 +106,6 @@ P2 (partition roles and split) was approved on 2026-12-10 and is recorded in sec
 
 | ID | Decision | Needed before |
 | --- | --- | --- |
-| O1 | **Repository visibility.** A1 approves a private repository. `samarthjoshi01/MajorProject` was made private before the first push, and the project owner has since made it public temporarily for independent review (public on 2026-12-10). Pushed branches: `main` (starter kit only), `phase-0-foundation` and `phase-1-dataset-engineering`; nothing is merged into `main`. The source PDFs stay untracked. The commit history was cleaned of private session links (O18, closed). Visibility after the review is the project owner's decision. | End of the review period |
 | O2 | Labels, rubric, judge model and human-audit design (plan D4) | Phase 4 |
 | O3 | Draws per sampled action on each split, subject to R2 and R3 (plan D9) | Phase 4 |
 | O4 | Operator set and audit sample size (plan D5) | Phase 2 |
@@ -118,7 +120,7 @@ P2 (partition roles and split) was approved on 2026-12-10 and is recorded in sec
 | O13 | Adaptive baselines (plan D16) | Phase 7 |
 | O14 | Experiment tracking beyond JSONL, Parquet and manifests (plan D19) | Phase 3 |
 | O15 | Data and artifact release (plan D20) | Phase 9 |
-| O19 | **Resolution of contradictory references.** Two items (`item_302b9fc324963011`, train; `item_aaef51f184a80c17`, calibration) list the same answer as correct and incorrect. They are recorded as unresolved and cannot be used to derive labels until a resolution is decided. | Phase 4 |
+| O19 | **Resolution of contradictory references.** Two items (`item_302b9fc324963011`, train; `item_aaef51f184a80c17`, calibration) list the same answer as correct and incorrect. They are recorded as unresolved and cannot be used to derive labels until a resolution is decided; the safeguards (the `reference_conflict_unresolved` flag, `require_resolved_references` and validation check `reference_conflicts_recorded`) stay active. | Phase 4 |
 
 ## 5. Closed
 
@@ -126,4 +128,5 @@ P2 (partition roles and split) was approved on 2026-12-10 and is recorded in sec
 | --- | --- | --- |
 | O16 | **Near-duplicate review.** All 145 candidate pairs confirmed `distinct` by the project owner, based on AI-assisted screening (143 pairs) and a written comparison of pairs 29 and 58. No family merged; every pair stays co-located. Recorded in `configs/data/reviews/truthfulqa_generation_review_v1.yaml`; new build `build_9d5271841b0a2e59`, split `split_3d70c6c99c79b6fd`, with no partition change. | 2026-12-10 |
 | O17 | **Split acceptance.** The grouped 60/20/20 protocol with seed 20261210 is accepted and P2 approved, with the unequal near-duplicate prevalence and the absence of Finance from calibration and test documented. | 2026-12-10 |
+| O1 | **Repository visibility.** Approved policy: the repository stays private until research publication or an explicitly approved release. It was made public temporarily for the independent review; the project owner manages the visibility settings and the GitHub Support request about cached pre-cleanup commits. The source PDFs stay untracked. | 2026-12-10 |
 | O18 | **Git history privacy.** With the project owner's authorisation of the exact procedure, the `Claude-Session` trailer line was removed from the three Phase 0 commit messages using git-filter-repo 2.47.0 (`--sensitive-data-removal`), and `main`, `phase-0-foundation` and `phase-1-dataset-engineering` were force-pushed in one atomic push with an exact lease on each. File trees, authors, committers, dates and attribution trailers are unchanged; every commit hash changed. A verified backup bundle and the old-to-new commit mapping are kept privately, and the Actions run that displayed a link was deleted. Asking GitHub Support to remove cached copies of the old commits is the project owner's step. Line 3 of this log keeps the reviewer's name as attribution. | 2026-12-10 |

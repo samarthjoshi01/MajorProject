@@ -1,6 +1,6 @@
 # ADR 0002: Phase 1 dataset engineering
 
-- Status: Accepted; conditionally approved in the independent Phase 1 review of 2026-12-10, with closure corrections in [ADR 0003](0003-phase1-closure.md)
+- Status: Accepted; conditionally approved in the independent Phase 1 review of 2026-12-10, with closure corrections in [ADR 0003](0003-phase1-closure.md); Phase 1 approved and completed on 2026-12-10, merged into `main`
 - Date: 2026-12-10
 - Scope: Phase 1 only (TruthfulQA ingestion, deduplication, families, leakage groups, split, validation)
 

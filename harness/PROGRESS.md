@@ -289,3 +289,33 @@ O18 needs the project owner's authorisation of the exact rewrite procedure. Afte
 - Old commits stay reachable on GitHub by their hashes until GitHub Support removes cached views; requesting that is the project owner's step (first changed commit `95dd2a9`, 0 pull requests).
 - Repository visibility after the review (O1) is the project owner's decision.
 - A pull request from `phase-1-dataset-engineering` into `main` is opened for review; it is not merged without explicit approval. Phase 2 has not started.
+
+## 2026-12-10 · Phase 0 and Phase 1 approved, completed and merged
+
+- **Approval:** the project owner's final review of 2026-12-10 approved Phase 0 and Phase 1 and authorised the merge of pull request 1, provided the head was still `355ab39`, all CI checks were green, there was no conflict and the history held no private session link. All four held when checked: head `355ab39`, both CI jobs green on it, GitHub reported the pull request mergeable with no conflict (no branch protection or required checks are configured), and 0 claude.ai links in any commit message or tracked file.
+- **Merge:** regular merge commit `3fb19c1f2341647f7fa4927f7c262f842b6c4f31` (parents `d6adff6` and `355ab39`), created locally with the project's commit identity and pushed to `main` as a fast-forward; GitHub recorded pull request 1 as merged by it. The merge tree equals the tree of `355ab39`, so `main` holds the whole approved Phase 0 and Phase 1 implementation.
+- **Branches:** `main` at the merge commit 3fb19c1, followed only by the documentation commit that adds this entry; `phase-0-foundation` e8478b0 and `phase-1-dataset-engineering` 355ab39 are kept unchanged (both contained in `main`). No branch was deleted.
+- **Repository visibility (O1, closed):** the approved policy is to keep the repository private until research publication or an explicitly approved release. The project owner manages the visibility settings and the GitHub Support request; no further history rewrite will be made. The commit mapping and pre-cleanup backup bundle stay private.
+
+### Verification of main (fresh clone of 3fb19c1, empty uv cache and data root)
+
+| Check | Result |
+| --- | --- |
+| `uv sync --locked` | 22 packages; no excluded heavy package installed |
+| Ruff check; format check | Passed; 60 files already formatted |
+| mypy | No issues in 41 source files |
+| pytest | 355 passed; total coverage with branch measurement enabled 97.66% |
+| pytest with networking disabled (`unshare -n`) | 355 passed |
+| Real pipeline | `build_9d5271841b0a2e59` (content `d5801e0814d7f5d3a2bcb5511b728d9e85d0e44c2a82384fe2932508c6d601d1`), `split_3d70c6c99c79b6fd` (content `39cea6a54a0cadec4317de2812b919f50e92b40c8d13bba8f396cbc7b44cf791`), validate 19/19; second pass unchanged |
+| Partition assignments | `assignments.jsonl` SHA-256 `f2ff1c2f...0410`, identical to the approved split; all 817 items keep their partition (train 491, calibration 165, test 161; 0 changes against `split_57cc6a478e8eaf5d` as well) |
+
+| CI run | Commit | Ubuntu | Windows |
+| --- | --- | --- | --- |
+| 48510262552 | `3fb19c1` (`main`) | success: 355 passed, 97.66% | success: 354 passed, 1 skipped, 97.30% |
+
+### Outstanding for Phase 2
+
+- R10 literature and novelty audit is mandatory; publication novelty has not been established.
+- R11: Phase 2 operator development uses training families only.
+- O19 (two contradictory references) stays open until Phase 4; its safeguards stay active.
+- Phase 2 starts in a separate development thread from the latest approved `main`; nothing of Phase 2 was implemented here.

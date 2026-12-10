@@ -1,6 +1,6 @@
 # ADR 0001: Phase 0 foundation
 
-- Status: Accepted (implementation of approved decisions A1 to A5, see [README](README.md))
+- Status: Accepted (implementation of approved decisions A1 to A5, see [README](README.md)); Phase 0 approved and completed on 2026-12-10, merged into `main`
 - Date: 2026-12-10
 - Scope: Phase 0 only
 

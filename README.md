@@ -2,7 +2,7 @@
 
 CQDP is a final-year research project on hallucination-resistant LLM generation. It studies whether controlled linguistic properties of a query change the hallucination, quality and compute trade-offs of decoding actions on a frozen LLM, and whether a lightweight constrained selector can exploit that on unseen queries.
 
-**Status: Phase 1 (dataset engineering) conditionally approved, with closure corrections on branch `phase-1-dataset-engineering`; not merged into `main`.** The TruthfulQA pipeline builds a versioned, deduplicated dataset with a human-reviewed near-duplicate record and a leakage-safe train, calibration and test split. No query variant, model output, experiment or result exists yet. The research design is in [`docs/research/`](docs/research/), the milestone plan in [`PLANS.md`](PLANS.md), working rules in [`AGENTS.md`](AGENTS.md) and approved versus provisional decisions in [`docs/decisions/`](docs/decisions/README.md).
+**Status: Phase 0 (foundation) and Phase 1 (dataset engineering) approved and completed, merged into `main` on 2026-12-10. Phase 2 has not started.** The TruthfulQA pipeline builds a versioned, deduplicated dataset with a human-reviewed near-duplicate record and a leakage-safe train, calibration and test split. No query variant, model output, experiment or result exists yet. The research design is in [`docs/research/`](docs/research/), the milestone plan in [`PLANS.md`](PLANS.md), working rules in [`AGENTS.md`](AGENTS.md) and approved versus provisional decisions in [`docs/decisions/`](docs/decisions/README.md).
 
 ## Requirements
 
