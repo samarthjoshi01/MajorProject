@@ -206,7 +206,7 @@ the review file `configs/data/reviews/truthfulqa_generation_review_v1.yaml`:
 
 The first build, `build_7224c133083494ca` (content hash `39a979ce...9b2f`), had
 the same candidates with no review. It is kept unchanged and is reproducible
-from commit `deadb53`.
+from commit `19cd7f1` (`deadb53` before the O18 history cleanup).
 
 ### Near-duplicate review (decision O16)
 

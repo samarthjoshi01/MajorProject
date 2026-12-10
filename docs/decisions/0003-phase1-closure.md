@@ -63,10 +63,13 @@ contradictory references, and test-data isolation.
 
 - Earlier artifacts (`build_7224c133083494ca`, `split_57cc6a478e8eaf5d` and its
   report bundle) remain valid, verifiable and unchanged; they are reproducible
-  from commit `deadb53`, not from later code.
+  from commit `19cd7f1` (`deadb53` before the O18 history cleanup), not from
+  later code.
 - A future `same_question` decision, or a resolution of a contradictory
   reference, needs a new review-file version, which creates a new build and
   split with new IDs.
-- The history rewrite for O18 is planned but not executed; it changes every
-  commit hash, so commit references in docs and manifests must then be read
-  through the private old-to-new mapping.
+- The O18 history cleanup ran on 2026-12-10 after the project owner's
+  authorisation. It changed every commit hash but no file, so commit hashes
+  recorded before it (earlier PROGRESS entries, the `git` fields of report
+  manifests) are pre-rewrite identifiers, read through the private
+  old-to-new mapping.

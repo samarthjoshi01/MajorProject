@@ -2,7 +2,7 @@
 
 The three original documents below are the primary sources of research intent (proposal and synopsis) and background (viva guide). They sit in this folder on the working machine but are **not tracked by Git** (`docs/source/*.pdf` is in `.gitignore`).
 
-Reason: the remote configured for this project is a public GitHub repository, and the starter kit says not to distribute the university documents publicly without checking permissions. Once the repository is private, remove the `docs/source/*.pdf` line from `.gitignore` and commit them.
+Reason: the starter kit says not to distribute the university documents publicly without checking permissions, and the project owner decided on 2026-12-10 not to commit them (decision O1). They stay untracked whatever the repository's visibility.
 
 | File | Pages | SHA-256 |
 | --- | --- | --- |

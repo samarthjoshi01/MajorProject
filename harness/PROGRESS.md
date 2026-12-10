@@ -252,3 +252,40 @@ O16 and O17 closed; P2 approved; R11 (test-data isolation) and R12 (grouped CV b
 ### Blockers and next step
 
 O18 needs the project owner's authorisation of the exact rewrite procedure. After that, a pull request from `phase-1-dataset-engineering` into `main` can be prepared for review. Phase 2 waits for separate authorisation.
+
+## 2026-12-10 · O18 history cleanup
+
+- **Goal and scope:** remove the private Claude session links from the commit messages of the public repository, as authorised by the project owner on 2026-12-10 for the exact procedure in the private cleanup plan. No file content changed.
+- **Procedure:** fresh mirror clone; refused to continue unless `main`, `phase-0-foundation` and `phase-1-dataset-engineering` matched the verified private backup bundle; git-filter-repo 2.47.0 with `--sensitive-data-removal` and a message callback that removes only the `Claude-Session` trailer line; one atomic push of the three branches with an exact lease on each. Git printed "push negotiation failed; proceeding anyway" before the push; all three updates were accepted and `git ls-remote` showed the expected tips.
+- **Result:** 0 session links in any commit message (3 before); all 10 `Co-Authored-By` trailers kept; all 10 commits keep their tree, author, committer and dates. New tips: `main` d6adff6, `phase-0-foundation` e8478b0, `phase-1-dataset-engineering` 9622fa3. The executed commit map equals the rehearsal map and is kept privately with the backup bundle. Actions run 48487520499, which displayed a link, was deleted.
+- **Commit hashes:** every commit hash changed. Hashes quoted in the entries above and in the `git` fields of the tracked report manifests are pre-rewrite identifiers; for example the closure entry's tested commit `cf1742a` is now `597770d`, with the same tree. Living references to `deadb53` in the docs now name `19cd7f1`.
+- **Workspace:** local branches were reset to the rewritten remote (trees unchanged) and the old objects pruned; the untracked source PDFs stayed in place.
+
+### Verification on a fresh clone of 9622fa3
+
+| Check | Result |
+| --- | --- |
+| Tip trees against the backup bundle | Identical for all three branches |
+| Session links in all commit messages | 0 |
+| `uv sync --locked` (empty uv cache) | 22 packages; no excluded heavy package installed |
+| Ruff check; format check | Passed; 60 files already formatted (one more than at cf1742a because the tracked report bundle added a Markdown file) |
+| mypy | No issues in 41 source files |
+| pytest | 355 passed; total coverage with branch measurement enabled 97.66% |
+| pytest with networking disabled (`unshare -n`) | 355 passed |
+| Real pipeline in an empty data root | `build_9d5271841b0a2e59` (content `d5801e08...01d1`), `split_3d70c6c99c79b6fd` (content `39cea6a5...f791`), validate 19/19; second pass unchanged; offline fetch reused the raw file |
+| Report bundle against the one from cf1742a | Differs only in `created_at` and the `git` commit fields |
+
+### CI
+
+| Commit | Run | Ubuntu | Windows |
+| --- | --- | --- | --- |
+| 9622fa3 (`phase-1-dataset-engineering`) | 48507764041 | success: 355 passed, 97.66% | success: 354 passed, 1 skipped, 97.30% |
+| e8478b0 (`phase-0-foundation`) | 48507762417 | success: 120 passed, 99.35% | success: 119 passed, 1 skipped, 96.77% |
+
+`main` holds the starter kit only and has no workflow, so no CI ran for d6adff6.
+
+### Remaining
+
+- Old commits stay reachable on GitHub by their hashes until GitHub Support removes cached views; requesting that is the project owner's step (first changed commit `95dd2a9`, 0 pull requests).
+- Repository visibility after the review (O1) is the project owner's decision.
+- A pull request from `phase-1-dataset-engineering` into `main` is opened for review; it is not merged without explicit approval. Phase 2 has not started.

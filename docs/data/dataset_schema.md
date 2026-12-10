@@ -175,7 +175,7 @@ adjudications and the `reference_conflict_unresolved` flag, and the review
 hash moved from `cqdp-near-duplicate-reviews-v1` to `cqdp-curation-reviews-v2`
 because the review file gained fields. Builds made before that, such as
 `build_7224c133083494ca`, remain valid and verifiable; they are reproducible
-from commit `deadb53`.
+from commit `19cd7f1` (`deadb53` before the O18 history cleanup).
 
 ## Artifacts and manifests
 

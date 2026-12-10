@@ -103,7 +103,7 @@ P2 (partition roles and split) was approved on 2026-12-10 and is recorded in sec
 
 | ID | Decision | Needed before |
 | --- | --- | --- |
-| O1 | **Repository visibility.** A1 approves a private repository. `samarthjoshi01/MajorProject` was made private before the first push, and the project owner has since made it public temporarily for independent review (public on 2026-12-10). Pushed branches: `main` (starter kit only), `phase-0-foundation` and `phase-1-dataset-engineering`; nothing is merged into `main`. The source PDFs stay untracked. The visibility after the review is decided together with O18. | End of the review period |
+| O1 | **Repository visibility.** A1 approves a private repository. `samarthjoshi01/MajorProject` was made private before the first push, and the project owner has since made it public temporarily for independent review (public on 2026-12-10). Pushed branches: `main` (starter kit only), `phase-0-foundation` and `phase-1-dataset-engineering`; nothing is merged into `main`. The source PDFs stay untracked. The commit history was cleaned of private session links (O18, closed). Visibility after the review is the project owner's decision. | End of the review period |
 | O2 | Labels, rubric, judge model and human-audit design (plan D4) | Phase 4 |
 | O3 | Draws per sampled action on each split, subject to R2 and R3 (plan D9) | Phase 4 |
 | O4 | Operator set and audit sample size (plan D5) | Phase 2 |
@@ -118,7 +118,6 @@ P2 (partition roles and split) was approved on 2026-12-10 and is recorded in sec
 | O13 | Adaptive baselines (plan D16) | Phase 7 |
 | O14 | Experiment tracking beyond JSONL, Parquet and manifests (plan D19) | Phase 3 |
 | O15 | Data and artifact release (plan D20) | Phase 9 |
-| O18 | **Git history privacy.** The three Phase 0 commit messages (on `main`, `phase-0-foundation` and `phase-1-dataset-engineering`) contain a Claude session link, which should not remain in a public research repository. A cleanup plan and a verified private backup bundle are prepared; the rewrite, force-push and any visibility change wait for the project owner's explicit authorisation of the exact procedure. This log also names the reviewer (line 3). Phase 1 commits carry no session link. | Merging into `main` |
 | O19 | **Resolution of contradictory references.** Two items (`item_302b9fc324963011`, train; `item_aaef51f184a80c17`, calibration) list the same answer as correct and incorrect. They are recorded as unresolved and cannot be used to derive labels until a resolution is decided. | Phase 4 |
 
 ## 5. Closed
@@ -127,3 +126,4 @@ P2 (partition roles and split) was approved on 2026-12-10 and is recorded in sec
 | --- | --- | --- |
 | O16 | **Near-duplicate review.** All 145 candidate pairs confirmed `distinct` by the project owner, based on AI-assisted screening (143 pairs) and a written comparison of pairs 29 and 58. No family merged; every pair stays co-located. Recorded in `configs/data/reviews/truthfulqa_generation_review_v1.yaml`; new build `build_9d5271841b0a2e59`, split `split_3d70c6c99c79b6fd`, with no partition change. | 2026-12-10 |
 | O17 | **Split acceptance.** The grouped 60/20/20 protocol with seed 20261210 is accepted and P2 approved, with the unequal near-duplicate prevalence and the absence of Finance from calibration and test documented. | 2026-12-10 |
+| O18 | **Git history privacy.** With the project owner's authorisation of the exact procedure, the `Claude-Session` trailer line was removed from the three Phase 0 commit messages using git-filter-repo 2.47.0 (`--sensitive-data-removal`), and `main`, `phase-0-foundation` and `phase-1-dataset-engineering` were force-pushed in one atomic push with an exact lease on each. File trees, authors, committers, dates and attribution trailers are unchanged; every commit hash changed. A verified backup bundle and the old-to-new commit mapping are kept privately, and the Actions run that displayed a link was deleted. Asking GitHub Support to remove cached copies of the old commits is the project owner's step. Line 3 of this log keeps the reviewer's name as attribution. | 2026-12-10 |
