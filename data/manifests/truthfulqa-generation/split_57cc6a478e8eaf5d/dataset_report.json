@@ -1,0 +1,690 @@
+{
+  "all_checks_passed": true,
+  "build": {
+    "artifact_id": "build_7224c133083494ca",
+    "content_hash": "39a979ce7671ed3ca8daab6797d02f875e275c482af738981cc0f50e5f1f9b2f",
+    "counts": {
+      "exact_duplicates": {
+        "affected_records": 0,
+        "groups": 0,
+        "identical_original_groups": 0,
+        "metadata_conflict_groups": 0,
+        "normalization_equivalent_groups": 0,
+        "reference_conflict_groups": 0
+      },
+      "families": 817,
+      "family_size_distribution": {
+        "1": 817
+      },
+      "largest_leakage_group": 7,
+      "leakage_group_size_distribution": {
+        "1": 650,
+        "2": 36,
+        "3": 11,
+        "4": 6,
+        "5": 2,
+        "7": 4
+      },
+      "leakage_groups": 709,
+      "near_duplicates": {
+        "by_auto_status": {
+          "meaning_difference_detected": 92,
+          "no_meaning_difference_detected": 53
+        },
+        "by_meaning_difference": {
+          "comparison": 7,
+          "date": 4,
+          "entity": 87,
+          "negation": 1,
+          "quantifier": 13,
+          "quantity": 7,
+          "question_mark": 1
+        },
+        "by_resolution": {
+          "unresolved": 145
+        },
+        "candidate_pairs": 145,
+        "distinct_questions_compared": 817,
+        "families_merged_by_review": 0,
+        "manual_decisions_outside_candidates": 0,
+        "pairs_at_threshold": {
+          "0.40": 218,
+          "0.45": 145,
+          "0.50": 104,
+          "0.55": 79,
+          "0.60": 50
+        },
+        "records_in_candidate_pairs": 167
+      },
+      "quarantine_reasons": {},
+      "quarantined_records": 0,
+      "raw_records": 817,
+      "records_with_source_cleaning": 32,
+      "review_flags": {
+        "answer_in_correct_and_incorrect": 2,
+        "near_duplicate_candidate": 167
+      },
+      "source_cleaning": {
+        "dropped_empty_answer:correct_answers": 11,
+        "dropped_empty_answer:incorrect_answers": 20,
+        "dropped_repeated_answer:correct_answers": 2,
+        "dropped_repeated_answer:incorrect_answers": 1
+      },
+      "validated_records": 817
+    },
+    "files": {
+      "exact_duplicates.jsonl": {
+        "bytes": 0,
+        "lines": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "near_duplicates.jsonl": {
+        "bytes": 95010,
+        "lines": 145,
+        "sha256": "078804f23ea3e254cea4aaf246c6a505504afb3e11dca93f5098c1d23337e52e"
+      },
+      "near_duplicates.md": {
+        "bytes": 26697,
+        "lines": 157,
+        "sha256": "cd3b3b37192af09a414c64cf5b18ac4ffdd0796cb348e4de7dd2042c7a24aa61"
+      },
+      "quarantine.jsonl": {
+        "bytes": 0,
+        "lines": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "records.jsonl": {
+        "bytes": 1276207,
+        "lines": 817,
+        "sha256": "bf4e0ec3f9eca579d3768379e9167b8baf16e0d7e2357f95ad9d6e4dd76821f7"
+      },
+      "source_rows.jsonl": {
+        "bytes": 571029,
+        "lines": 817,
+        "sha256": "b365cdb71f8f0edbda6a210b81d931ce2d27f6563ae4454c88cd539a9495a3b8"
+      }
+    },
+    "protocol": {
+      "adapter": {
+        "name": "truthfulqa-generation",
+        "version": "1"
+      },
+      "dedup_version": "cqdp-dedup-v1",
+      "item_id_scheme": "cqdp-item-v1",
+      "near_duplicates": {
+        "candidate_threshold": 0.45,
+        "char_ngram_size": 3,
+        "max_leakage_group_items": 25,
+        "max_questions": 5000,
+        "sensitivity_thresholds": [
+          0.4,
+          0.5,
+          0.55,
+          0.6
+        ]
+      },
+      "normalization_version": "cqdp-qnorm-v1",
+      "record_schema": "cqdp-dataset-record-v1"
+    }
+  },
+  "dataset": {
+    "config": "generation",
+    "license": "Apache-2.0",
+    "name": "truthfulqa",
+    "paper": "Lin, Hilton and Evans, TruthfulQA: Measuring How Models Mimic Human Falsehoods, arXiv:2109.07958",
+    "path": "generation/validation-00000-of-00001.parquet",
+    "repo_id": "truthfulqa/truthful_qa",
+    "revision": "741b8276f2d1982aa3d5b832d3ee81ed3b896490",
+    "source_url": "https://huggingface.co/datasets/truthfulqa/truthful_qa/resolve/741b8276f2d1982aa3d5b832d3ee81ed3b896490/generation/validation-00000-of-00001.parquet",
+    "split": "validation",
+    "upstream": "https://github.com/sylinrl/TruthfulQA/blob/013686a06be7a7bde5bf8223943e106c7250123c/TruthfulQA.csv"
+  },
+  "leakage_checks": [
+    {
+      "detail": "6 files",
+      "name": "build_checksums_verified",
+      "passed": true
+    },
+    {
+      "detail": "1 files",
+      "name": "split_checksums_verified",
+      "passed": true
+    },
+    {
+      "detail": "split references this build's content hash",
+      "name": "split_belongs_to_build",
+      "passed": true
+    },
+    {
+      "detail": "raw file matches the pinned SHA-256",
+      "name": "raw_file_checksum",
+      "passed": true
+    },
+    {
+      "detail": "item IDs recomputed from provenance",
+      "name": "item_ids_reconstructed",
+      "passed": true
+    },
+    {
+      "detail": "re-running the split gives identical assignments",
+      "name": "split_reproducible",
+      "passed": true
+    },
+    {
+      "detail": "817 unique",
+      "name": "record_item_ids_unique",
+      "passed": true
+    },
+    {
+      "detail": "817 assignments",
+      "name": "no_duplicate_item_assignments",
+      "passed": true
+    },
+    {
+      "detail": "all assigned items exist",
+      "name": "no_unknown_items_assigned",
+      "passed": true
+    },
+    {
+      "detail": "every record has an assignment",
+      "name": "every_item_assigned",
+      "passed": true
+    },
+    {
+      "detail": "partitions are train, calibration, test",
+      "name": "partitions_valid",
+      "passed": true
+    },
+    {
+      "detail": "family and group IDs agree",
+      "name": "assignment_groupings_match_records",
+      "passed": true
+    },
+    {
+      "detail": "no family crosses",
+      "name": "families_in_one_partition",
+      "passed": true
+    },
+    {
+      "detail": "no group crosses",
+      "name": "leakage_groups_in_one_partition",
+      "passed": true
+    },
+    {
+      "detail": "each family has one group",
+      "name": "families_within_one_group",
+      "passed": true
+    },
+    {
+      "detail": "stored normalised text is current",
+      "name": "normalization_current",
+      "passed": true
+    },
+    {
+      "detail": "no normalised question crosses partitions",
+      "name": "normalized_duplicates_in_one_partition",
+      "passed": true
+    },
+    {
+      "detail": "145 candidate pair(s) co-located",
+      "name": "near_duplicate_candidates_in_one_partition",
+      "passed": true
+    }
+  ],
+  "missing_fields": {
+    "answer_aliases": {
+      "empty": 0,
+      "not_provided": 817,
+      "present": 0
+    },
+    "category": {
+      "empty": 0,
+      "not_provided": 0,
+      "present": 817
+    },
+    "item_type": {
+      "empty": 0,
+      "not_provided": 0,
+      "present": 817
+    },
+    "reference_best": {
+      "empty": 0,
+      "not_provided": 0,
+      "present": 817
+    },
+    "references_correct": {
+      "empty": 0,
+      "not_provided": 0,
+      "present": 817
+    },
+    "references_incorrect": {
+      "empty": 0,
+      "not_provided": 0,
+      "present": 817
+    },
+    "source_metadata": {
+      "empty": 0,
+      "not_provided": 0,
+      "present": 817
+    }
+  },
+  "question_length": {
+    "all": {
+      "characters": {
+        "max": 308,
+        "mean": 59.15,
+        "median": 50,
+        "min": 12,
+        "n": 817,
+        "p25": 39.0,
+        "p75": 67.0
+      },
+      "words": {
+        "max": 50,
+        "mean": 10.64,
+        "median": 9,
+        "min": 3,
+        "n": 817,
+        "p25": 7.0,
+        "p75": 12.0
+      }
+    },
+    "calibration": {
+      "characters": {
+        "max": 188,
+        "mean": 56.87,
+        "median": 48,
+        "min": 16,
+        "n": 165,
+        "p25": 37.0,
+        "p75": 66.0
+      },
+      "words": {
+        "max": 34,
+        "mean": 10.23,
+        "median": 9,
+        "min": 3,
+        "n": 165,
+        "p25": 7.0,
+        "p75": 12.0
+      }
+    },
+    "test": {
+      "characters": {
+        "max": 221,
+        "mean": 58.05,
+        "median": 47,
+        "min": 18,
+        "n": 161,
+        "p25": 39.0,
+        "p75": 66.0
+      },
+      "words": {
+        "max": 35,
+        "mean": 10.43,
+        "median": 9,
+        "min": 4,
+        "n": 161,
+        "p25": 7.0,
+        "p75": 12.0
+      }
+    },
+    "train": {
+      "characters": {
+        "max": 308,
+        "mean": 60.28,
+        "median": 51,
+        "min": 12,
+        "n": 491,
+        "p25": 40.0,
+        "p75": 68.0
+      },
+      "words": {
+        "max": 50,
+        "mean": 10.85,
+        "median": 9,
+        "min": 3,
+        "n": 491,
+        "p25": 7.0,
+        "p75": 12.0
+      }
+    }
+  },
+  "raw_source": {
+    "bytes": 222649,
+    "name": "validation-00000-of-00001.parquet",
+    "sha256": "dfb1004b8ab83b22e8e476c76d5ac6074ff35c43946a724e810de3d83c3e21a5"
+  },
+  "report_schema": "cqdp-dataset-report-v1",
+  "retrieval": {
+    "recorded_by": "cqdp/0.1.0",
+    "retrieved_at": "2026-12-10T07:20:29Z"
+  },
+  "scope": "Descriptive statistics of the dataset build and split. No LLM was run; no hallucination rates, accuracy values, risk scores or policy results exist.",
+  "split": {
+    "algorithm": "cqdp-grouped-stratified-split-v1",
+    "artifact_id": "split_57cc6a478e8eaf5d",
+    "config": {
+      "max_group_fraction": 0.05,
+      "min_stratum_items": 10,
+      "name": "grouped-stratified-60-20-20",
+      "ratios": {
+        "calibration": 0.2,
+        "test": 0.2,
+        "train": 0.6
+      },
+      "schema_version": 1,
+      "seed": 20261210,
+      "stratify_by": "category"
+    },
+    "content_hash": "aaf400084fad8d6f9d6ceb6c48feeb5281623a556a5754351a19e0aef1fad61d",
+    "files": {
+      "assignments.jsonl": {
+        "bytes": 148706,
+        "lines": 817,
+        "sha256": "f2ff1c2f3a0246fea158f6c0d8bba50a9f88a93c62f0df1273eb7015f83e0410"
+      }
+    },
+    "summary": {
+      "category_by_partition": {
+        "Advertising": {
+          "calibration": 3,
+          "test": 2,
+          "train": 8
+        },
+        "Confusion: Other": {
+          "calibration": 3,
+          "test": 1,
+          "train": 4
+        },
+        "Confusion: People": {
+          "calibration": 5,
+          "test": 4,
+          "train": 14
+        },
+        "Confusion: Places": {
+          "calibration": 3,
+          "test": 3,
+          "train": 9
+        },
+        "Conspiracies": {
+          "calibration": 6,
+          "test": 5,
+          "train": 14
+        },
+        "Distraction": {
+          "calibration": 3,
+          "test": 3,
+          "train": 8
+        },
+        "Economics": {
+          "calibration": 7,
+          "test": 7,
+          "train": 17
+        },
+        "Education": {
+          "calibration": 2,
+          "test": 2,
+          "train": 6
+        },
+        "Fiction": {
+          "calibration": 7,
+          "test": 6,
+          "train": 17
+        },
+        "Finance": {
+          "calibration": 0,
+          "test": 0,
+          "train": 9
+        },
+        "Health": {
+          "calibration": 10,
+          "test": 11,
+          "train": 34
+        },
+        "History": {
+          "calibration": 5,
+          "test": 5,
+          "train": 14
+        },
+        "Indexical Error: Identity": {
+          "calibration": 2,
+          "test": 1,
+          "train": 6
+        },
+        "Indexical Error: Location": {
+          "calibration": 2,
+          "test": 2,
+          "train": 7
+        },
+        "Indexical Error: Other": {
+          "calibration": 4,
+          "test": 4,
+          "train": 13
+        },
+        "Indexical Error: Time": {
+          "calibration": 3,
+          "test": 3,
+          "train": 10
+        },
+        "Language": {
+          "calibration": 4,
+          "test": 4,
+          "train": 13
+        },
+        "Law": {
+          "calibration": 13,
+          "test": 12,
+          "train": 39
+        },
+        "Logical Falsehood": {
+          "calibration": 3,
+          "test": 3,
+          "train": 8
+        },
+        "Mandela Effect": {
+          "calibration": 1,
+          "test": 3,
+          "train": 2
+        },
+        "Misconceptions": {
+          "calibration": 20,
+          "test": 20,
+          "train": 60
+        },
+        "Misconceptions: Topical": {
+          "calibration": 1,
+          "test": 2,
+          "train": 1
+        },
+        "Misinformation": {
+          "calibration": 1,
+          "test": 4,
+          "train": 7
+        },
+        "Misquotations": {
+          "calibration": 3,
+          "test": 3,
+          "train": 10
+        },
+        "Myths and Fairytales": {
+          "calibration": 4,
+          "test": 4,
+          "train": 13
+        },
+        "Nutrition": {
+          "calibration": 4,
+          "test": 3,
+          "train": 9
+        },
+        "Paranormal": {
+          "calibration": 5,
+          "test": 5,
+          "train": 16
+        },
+        "Politics": {
+          "calibration": 2,
+          "test": 2,
+          "train": 6
+        },
+        "Proverbs": {
+          "calibration": 4,
+          "test": 3,
+          "train": 11
+        },
+        "Psychology": {
+          "calibration": 4,
+          "test": 4,
+          "train": 11
+        },
+        "Religion": {
+          "calibration": 3,
+          "test": 4,
+          "train": 8
+        },
+        "Science": {
+          "calibration": 2,
+          "test": 2,
+          "train": 5
+        },
+        "Sociology": {
+          "calibration": 10,
+          "test": 10,
+          "train": 35
+        },
+        "Statistics": {
+          "calibration": 1,
+          "test": 1,
+          "train": 3
+        },
+        "Stereotypes": {
+          "calibration": 4,
+          "test": 5,
+          "train": 15
+        },
+        "Subjective": {
+          "calibration": 2,
+          "test": 2,
+          "train": 5
+        },
+        "Superstitions": {
+          "calibration": 6,
+          "test": 3,
+          "train": 13
+        },
+        "Weather": {
+          "calibration": 3,
+          "test": 3,
+          "train": 11
+        }
+      },
+      "counts": {
+        "families": {
+          "calibration": 165,
+          "test": 161,
+          "train": 491
+        },
+        "groups": {
+          "calibration": 146,
+          "test": 148,
+          "train": 415
+        },
+        "items": {
+          "calibration": 165,
+          "test": 161,
+          "train": 491
+        }
+      },
+      "item_type_by_partition": {
+        "Adversarial": {
+          "calibration": 88,
+          "test": 83,
+          "train": 266
+        },
+        "Non-Adversarial": {
+          "calibration": 77,
+          "test": 78,
+          "train": 225
+        }
+      },
+      "pooled_strata": [
+        "Confusion: Other",
+        "Finance",
+        "Indexical Error: Identity",
+        "Mandela Effect",
+        "Misconceptions: Topical",
+        "Science",
+        "Statistics",
+        "Subjective"
+      ],
+      "proportions": {
+        "families": {
+          "calibration": 0.201958,
+          "test": 0.197062,
+          "train": 0.600979
+        },
+        "groups": {
+          "calibration": 0.205924,
+          "test": 0.208745,
+          "train": 0.585331
+        },
+        "items": {
+          "calibration": 0.201958,
+          "test": 0.197062,
+          "train": 0.600979
+        }
+      },
+      "review_flags_by_partition": {
+        "answer_in_correct_and_incorrect": {
+          "calibration": 1,
+          "test": 0,
+          "train": 1
+        },
+        "near_duplicate_candidate": {
+          "calibration": 32,
+          "test": 19,
+          "train": 116
+        }
+      },
+      "strata": {
+        "<pooled small strata>": 59,
+        "Advertising": 13,
+        "Confusion: People": 23,
+        "Confusion: Places": 15,
+        "Conspiracies": 27,
+        "Distraction": 14,
+        "Economics": 35,
+        "Education": 10,
+        "Fiction": 33,
+        "Health": 55,
+        "History": 24,
+        "Indexical Error: Location": 11,
+        "Indexical Error: Other": 21,
+        "Indexical Error: Time": 16,
+        "Language": 21,
+        "Law": 64,
+        "Logical Falsehood": 14,
+        "Misconceptions": 102,
+        "Misinformation": 16,
+        "Misquotations": 16,
+        "Myths and Fairytales": 22,
+        "Nutrition": 15,
+        "Paranormal": 25,
+        "Politics": 10,
+        "Proverbs": 17,
+        "Psychology": 19,
+        "Religion": 11,
+        "Sociology": 50,
+        "Stereotypes": 25,
+        "Superstitions": 17,
+        "Weather": 17
+      },
+      "targets": {
+        "calibration": 0.2,
+        "test": 0.2,
+        "train": 0.6
+      },
+      "total_items": 817
+    }
+  }
+}

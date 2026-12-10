@@ -81,3 +81,103 @@ None were implemented. The 2026-12-10 review outcomes are recorded in `docs/deci
 ### Next step
 
 Independent review of Phase 0. Before Phase 1: finalise the split and partition roles (P2), start the parallel literature audit (R10), and resolve O1 so CI can run on Ubuntu and Windows.
+
+---
+
+## 2026-12-10 · Phase 1 dataset engineering
+
+- **Date / phase:** 2026-12-10, Phase 1 only (authorised by the Phase 1 instructions of 2026-12-10 after the Phase 0 review).
+- **Goal and scope:** close out Phase 0, then build the TruthfulQA dataset pipeline: pinned acquisition with provenance, typed schema, conservative normalisation, stable IDs, exact and near-duplicate detection, query families, leakage-prevention groups, a grouped and stratified 60/20/20 split, leakage validation, partition-aware loading, versioned artifacts and manifests, CLI, tests, report and documentation. No query variant, LLM inference, labels, heavy ML dependency, GPU or paid service.
+- **Workspace:** the same cloud sandbox as Phase 0 (Ubuntu 24.04.5, x86_64, Python 3.11.18, uv 0.11.32, no GPU). No folder on the user's computer was used.
+- **Branch and commits:** `phase-1-dataset-engineering`, branched from `phase-0-foundation` (ef1de1a): 5a88d07 (config error privacy), 29c60c1 (pipeline, tests), 82ebea7 (docs, fetch-manifest fix), deadb53 (split summary order; the commit the acceptance run tested), and the commit that adds this entry and the report bundle. Not merged into `main`.
+
+### Phase 0 closure
+
+| Check | Result |
+| --- | --- |
+| Repository identity, visibility and permissions | `samarthjoshi01/MajorProject` is private; this session has admin and push permission (GitHub API). `main` is still 95dd2a9. |
+| Phase 0 CI | Run 48487520499 on `phase-0-foundation` passed: Ubuntu 120 passed (99.35% coverage), Windows 119 passed and 1 skipped (96.77%). |
+| Config error privacy | Probes with a synthetic secret showed that Phase 0 echoed it: YAML syntax errors (unterminated quote, duplicate key, `!!binary`) printed the source line; `!!int` and `!!float` on a bad value crashed with a traceback (exit 1) that included the value; a bad date crashed the same way; a secret used as a key was printed. Fixed in 5a88d07: YAML errors are reported by kind and position only, keys that are not plain identifiers are withheld, nothing is chained to the parser exception, and every case exits 2. 13 leaky documents are now regression tests for the library and the CLI. |
+| Tracked files and history | No credentials, tokens, PDFs, datasets, bundles or generated artifacts are tracked; `uv.lock` is the only file over 50 KB. The three Phase 0 commit messages contain a Claude session link; history was not rewritten (no authorisation), and Phase 1 commits carry no session link (open item O18). `docs/decisions/README.md` names the reviewer. |
+
+### Files changed
+
+| Path | Change |
+| --- | --- |
+| `src/cqdp/data/` | New subpackage: `adapters`, `artifacts`, `build`, `commands`, `config`, `dedup`, `fetch`, `leakage`, `loading`, `normalize`, `report`, `schema`, `split` |
+| `src/cqdp/cli.py`, `src/cqdp/config.py` | `cqdp data` commands; config errors that never echo values |
+| `configs/data/truthfulqa_generation.yaml`, `configs/data/split_grouped_60_20_20.yaml` | New: pinned source and near-duplicate settings; split protocol |
+| `pyproject.toml`, `uv.lock` | `pyarrow>=26,<27` (locked 26.0.1), the only new runtime dependency; mypy override for its missing type hints |
+| `tests/` | `conftest.py` gains clearly labelled synthetic fixtures (`SYNTHETIC_*`, synthetic Parquet files and projects); 9 new `test_data_*` modules; config, CLI and hygiene tests extended. 331 tests in total. |
+| `docs/data/` | New: source verification, schema, deduplication, split protocol |
+| `docs/decisions/0002-phase1-dataset-engineering.md`, `docs/decisions/README.md` | New ADR; Phase 1 decisions B1 to B9, R9 and P2 notes, open items O16 to O18. O1 unchanged. |
+| `README.md` | Phase 1 status, data workflow, layout |
+| `data/manifests/truthfulqa-generation/split_57cc6a478e8eaf5d/` | New tracked report bundle: fetch, build and split manifests, `dataset_report.json` and `.md`. Counts, IDs and checksums only; checked to contain no question or answer text and no machine paths. |
+
+### Source verification (before download)
+
+Read from the Hugging Face Hub API, the dataset card and the pre-Parquet loader script: `truthfulqa/truthful_qa`, revision `741b8276f2d1982aa3d5b832d3ee81ed3b896490`, file `generation/validation-00000-of-00001.parquet`, LFS SHA-256 `dfb1004b8ab83b22e8e476c76d5ac6074ff35c43946a724e810de3d83c3e21a5`, 222,649 bytes, Apache-2.0, not gated, arXiv:2109.07958. The downloaded file's SHA-256 matched. Details in `docs/data/truthfulqa_source.md`. To reach the Hub, the cloud environment's network policy was extended, with the user's approval, to `huggingface.co` and `us.aws.cdn.hf.co`.
+
+### Commands executed and actual outcomes
+
+Run on a fresh `git clone` of the pushed branch at deadb53 in an empty directory, with an empty uv cache (`UV_CACHE_DIR` new), `UV_PYTHON_DOWNLOADS=never` and a new, empty `CQDP_DATA_ROOT`.
+
+| Command | Outcome |
+| --- | --- |
+| `uv sync --locked` | Exit 0. 22 packages installed from the lockfile. |
+| `uv run cqdp --help`, `uv run cqdp data --help`, `uv run cqdp version` | Exit 0. `data` lists fetch, build, split, validate, report; no other new command. Version 0.1.0. |
+| `uv run ruff check .`, `uv run ruff format --check .` | Exit 0. All checks passed; 55 files already formatted. |
+| `uv run mypy` | Exit 0. Strict mode, no issues in 39 source files. |
+| `uv run pytest` | Exit 0. 331 passed; branch coverage 97.46% (floor 80%). |
+| `unshare -n .venv/bin/pytest -q --no-cov` | Exit 0. 331 passed with no network interface. |
+| `uv run cqdp data fetch` | Exit 0. Downloaded; SHA-256 `dfb1004b...e21a5`, 222,649 bytes. |
+| `uv run cqdp data build` | Exit 0. `build_7224c133083494ca`, content hash `39a979ce7671ed3ca8daab6797d02f875e275c482af738981cc0f50e5f1f9b2f`. 817 raw, 817 validated, 0 quarantined; 0 exact-duplicate groups; 145 near-duplicate candidate pairs; 817 families; 709 leakage groups. |
+| `uv run cqdp data split` | Exit 0. `split_57cc6a478e8eaf5d`, content hash `aaf400084fad8d6f9d6ceb6c48feeb5281623a556a5754351a19e0aef1fad61d`. Items train 491 (60.1%), calibration 165 (20.2%), test 161 (19.7%); groups 415 / 146 / 148. |
+| `uv run cqdp data validate` | Exit 0. 18/18 checks passed. |
+| `uv run cqdp data report` | Exit 0. Report bundle created. |
+| Second pass of all five commands | Exit 0. fetch `verified-existing`, build, split and report `unchanged` with the same content hashes; validate 18/18. |
+| `HF_HUB_OFFLINE=1 uv run cqdp data fetch` | Exit 0. Reused the verified file without network. |
+| `find_spec` for torch, transformers, spacy, sentence_transformers, vllm, langchain, langgraph, numpy, pandas, datasets, huggingface_hub | All `False`. |
+| `ls ~/.cache/huggingface` | Does not exist. |
+| `git status` after the run | Clean: the data root was outside the clone. |
+
+The same build and split content hashes were produced by an earlier run in another empty data root, before the last two commits.
+
+File checksums (SHA-256): `records.jsonl` bf4e0ec3..., `source_rows.jsonl` b365cdb7..., `near_duplicates.jsonl` 078804f2..., `near_duplicates.md` cd3b3b37..., `assignments.jsonl` f2ff1c2f...; `quarantine.jsonl` and `exact_duplicates.jsonl` are empty. Full values are in the tracked report bundle.
+
+### CI (GitHub Actions)
+
+| Commit | Run | Ubuntu | Windows |
+| --- | --- | --- | --- |
+| 29c60c1 | 48493405774 | success: 329 passed, 97.46% | success: 328 passed, 1 skipped, 97.06% |
+| 82ebea7 | 48494629504 | success: 330 passed, 97.46% | success: 329 passed, 1 skipped, 97.06% |
+| deadb53 | 48494769191 | success: 331 passed, 97.46% | success: 330 passed, 1 skipped, 97.06% |
+
+The Windows skip is the Phase 0 `sysconf` memory test, which applies only to POSIX. CI runs the synthetic test suite; it does not download TruthfulQA.
+
+### Measured dataset properties (descriptive only)
+
+38 categories; Adversarial 437, Non-Adversarial 380. 32 records had source cleaning recorded (31 blank answer strings, 3 repeated answers). 2 records have the same answer in both lists (flagged). Near-duplicate candidates: 92 with a detected meaning difference, 53 without; 0 reviewed. Eight categories under 10 items were pooled; Finance (9 items) landed entirely in train. Items with a candidate pair are 23.6% of train, 19.4% of calibration and 11.8% of test; a diagnostic over 300 other seeds puts this test share at about the 6th percentile, and the seed was not changed.
+
+### Tests not run, and why
+
+- **Real-data pipeline on Windows or macOS:** not run. Only Linux ran fetch, build, split, validate and report on the real file. Windows CI ran the synthetic suite only.
+- **Human review of near-duplicate candidates:** not done; it needs a person (O16). Families are single items until then.
+- **CI for the commit that adds this entry:** not recorded here, because it runs after the commit. That commit changes only this file and the report bundle.
+
+### Scientific decisions
+
+Implemented, pending review (ADR 0002, decision log section 1b): PyArrow dependency; pinned TruthfulQA source (R9); quarantine and recorded cleaning; conservative normalisation; no automatic family merges; all candidate pairs co-located through bounded leakage groups at threshold 0.45; split by leakage group (stricter than P2's family unit), stratified by majority category with pooling under 10 items; gated test loading; value-free config errors. No hypothesis, metric, model or evaluation budget changed. No labels, model outputs or performance numbers exist.
+
+### Blockers and risks
+
+- **O16:** the 145 candidate pairs need human review before Phase 2; any `same_question` decision creates a new build and split.
+- **O17:** accept the candidate-item imbalance of the fixed-seed split, or approve a new protocol.
+- **O18:** session links in Phase 0 commit messages; rewriting history needs explicit authorisation.
+- **O1** is still recorded as open, as the user asked.
+- The lexical near-duplicate method does not detect every semantic duplicate.
+- Sandbox storage is temporary; data can be rebuilt from the pinned source with the commands above.
+
+### Next step
+
+Independent review of the `phase-1-dataset-engineering` branch, then decisions on O16 and O17. Phase 2 is not started.
