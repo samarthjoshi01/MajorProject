@@ -81,6 +81,19 @@ def test_rerunning_every_stage_is_idempotent(
         assert capsys.readouterr().out.startswith("unchanged:")
 
 
+def test_split_summary_is_printed_in_partition_order_on_every_run(
+    project: SyntheticProject, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert main(_args(project, "build")) == EXIT_OK
+    outputs = []
+    for _ in range(2):
+        capsys.readouterr()
+        assert main(_args(project, "split")) == EXIT_OK
+        outputs.append(capsys.readouterr().out.splitlines()[2:])
+    assert outputs[0] == outputs[1]
+    assert all(line.split(": ")[1].startswith("train ") for line in outputs[0])
+
+
 def test_validate_fails_on_a_tampered_split(
     project: SyntheticProject, capsys: pytest.CaptureFixture[str]
 ) -> None:

@@ -26,6 +26,7 @@ from cqdp.data.fetch import FETCH_MANIFEST, FetchError, fetch_source, raw_file_p
 from cqdp.data.leakage import Check, LeakageError, check_split
 from cqdp.data.loading import load_build, load_candidate_pairs, load_split
 from cqdp.data.report import build_report, write_report_bundle
+from cqdp.data.schema import PARTITIONS
 from cqdp.data.split import (
     SplitInfeasibleError,
     assign_partitions,
@@ -155,8 +156,8 @@ def _split(ctx: _Context) -> int:
     print(f"content_hash: {result.manifest['content_hash']}")
     for level in ("items", "families", "groups"):
         parts = ", ".join(
-            f"{p} {n} ({summary['proportions'][level][p]:.1%})"
-            for p, n in summary["counts"][level].items()
+            f"{p} {summary['counts'][level][p]} ({summary['proportions'][level][p]:.1%})"
+            for p in PARTITIONS
         )
         print(f"{level}: {parts}")
     return EXIT_OK
