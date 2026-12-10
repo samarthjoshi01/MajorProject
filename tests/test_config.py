@@ -147,7 +147,7 @@ def test_top_level_must_be_a_mapping(data: Any) -> None:
 
 def test_duplicate_yaml_keys_are_rejected(tmp_path: Path) -> None:
     path = _write(tmp_path, "schema_version: 1\nproject_name: cqdp\nseed: 1\nseed: 2\n")
-    with pytest.raises(ConfigError, match="duplicate key 'seed'"):
+    with pytest.raises(ConfigError, match="duplicate key seed at line 4"):
         load_config(path)
 
 
@@ -179,6 +179,83 @@ def test_non_utf8_file_is_reported(tmp_path: Path) -> None:
     path.write_bytes("project_name: caf\xe9\n".encode("latin-1"))
     with pytest.raises(ConfigError, match="cannot read file"):
         load_config(path)
+
+
+# --- error paths never reveal values (Phase 1 closure of the Phase 0 audit) ------------
+
+SECRET = "sk-SYNTHETIC-test-secret-0123456789"
+_VALID_HEAD = "schema_version: 1\nproject_name: cqdp\nseed: 1\n"
+
+# Each document is malformed or invalid in a different way and contains SECRET.
+_LEAKY_DOCUMENTS = {
+    "unterminated_quote": f'schema_version: 1\napi_key: "{SECRET}\n',
+    "duplicate_key": f"schema_version: 1\napi_key: {SECRET}\napi_key: {SECRET}2\n",
+    "tab_indentation": f"schema_version: 1\ntoken: {SECRET}\n\tbad: 1\n",
+    "bad_binary_tag": f"schema_version: 1\ntoken: !!binary {SECRET}%%\n",
+    "int_tag": f"schema_version: 1\nseed: !!int {SECRET}\n",
+    "float_tag": f"schema_version: 1\nseed: !!float {SECRET}\n",
+    "bad_date": f"schema_version: 1\nwhen: 2024-13-45\npassword: {SECRET}\n",
+    "python_tag": f"schema_version: 1\nseed: !!python/name:os.system {SECRET}\n",
+    "unclosed_flow": f"schema_version: 1\npaths: {{data_dir: {SECRET}\n",
+    "secret_as_key": f"{_VALID_HEAD}{SECRET}: 1\n",
+    "secret_as_value": f"schema_version: 1\nproject_name: {SECRET}\nseed: {SECRET}\n",
+    "secret_in_path": f"{_VALID_HEAD}paths: {{data_dir: /{SECRET}}}\n",
+    "secret_in_nested_key": f"{_VALID_HEAD}paths: {{{SECRET}: x}}\n",
+}
+
+
+@pytest.mark.parametrize("name", sorted(_LEAKY_DOCUMENTS))
+def test_config_errors_never_reveal_secret_values(tmp_path: Path, name: str) -> None:
+    path = _write(tmp_path, _LEAKY_DOCUMENTS[name])
+    with pytest.raises(ConfigError) as excinfo:
+        load_config(path)
+    error = excinfo.value
+    assert SECRET not in str(error)
+    assert SECRET[3:20] not in str(error)
+    # The original exception is not chained, so a traceback cannot show it either.
+    assert error.__cause__ is None
+    assert error.__context__ is None
+
+
+@pytest.mark.parametrize("name", sorted(_LEAKY_DOCUMENTS))
+def test_cli_config_errors_never_reveal_secret_values(
+    tmp_path: Path, name: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from cqdp.cli import EXIT_INVALID_INPUT, main
+
+    path = _write(tmp_path, _LEAKY_DOCUMENTS[name])
+    assert main(["config", "validate", str(path)]) == EXIT_INVALID_INPUT
+    captured = capsys.readouterr()
+    assert SECRET not in captured.out + captured.err
+    assert "Traceback" not in captured.err
+
+
+def test_yaml_errors_report_position(tmp_path: Path) -> None:
+    path = _write(tmp_path, _LEAKY_DOCUMENTS["unterminated_quote"])
+    with pytest.raises(ConfigError, match=r"YAML syntax error at line \d+, column \d+"):
+        load_config(path)
+
+
+def test_constructor_value_errors_are_config_errors(tmp_path: Path) -> None:
+    path = _write(tmp_path, _LEAKY_DOCUMENTS["int_tag"])
+    with pytest.raises(ConfigError, match=r"could not be constructed \(ValueError\)"):
+        load_config(path)
+
+
+def test_unusual_keys_are_withheld_but_plain_keys_are_named() -> None:
+    with pytest.raises(ConfigError) as excinfo:
+        parse_config(_with(**{"api_key": "x", "Bearer abc": "y"}))
+    message = str(excinfo.value)
+    assert "api_key: Extra inputs are not permitted" in message
+    assert "<key withheld>: Extra inputs are not permitted" in message
+    assert "Bearer" not in message
+
+
+def test_validation_errors_are_not_chained() -> None:
+    with pytest.raises(ConfigError) as excinfo:
+        parse_config(_with(seed=SECRET))
+    assert excinfo.value.__context__ is None
+    assert excinfo.value.__cause__ is None
 
 
 # --- runtime paths are separate from logical configuration ----------------------------
