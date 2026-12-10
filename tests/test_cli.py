@@ -42,14 +42,37 @@ def test_top_level_help_lists_only_implemented_commands(capsys: pytest.CaptureFi
     with pytest.raises(SystemExit):
         main(["--help"])
     out = capsys.readouterr().out
-    for command in ("version", "env", "config", "data"):
+    # Phase 2 legitimately adds resources, features, interventions, embeddings and audit.
+    for command in (
+        "version",
+        "env",
+        "config",
+        "data",
+        "resources",
+        "features",
+        "interventions",
+        "embeddings",
+        "audit",
+    ):
         assert command in out
-    for future in ("generate", "evaluate", "variants", "features", "policy"):
+    for future in ("evaluate", "variants", "policy", "decode", "sweep", "surrogate", "controller"):
         assert future not in out
 
 
 @pytest.mark.parametrize(
-    "argv", [[], ["unknown"], ["config"], ["config", "validate"], ["data"], ["data", "variants"]]
+    "argv",
+    [
+        [],
+        ["unknown"],
+        ["config"],
+        ["config", "validate"],
+        ["data"],
+        ["data", "variants"],
+        ["interventions"],
+        ["audit", "approve"],
+        ["features", "extract", "--sample", "test"],
+        ["interventions", "generate", "--allow-final-test"],
+    ],
 )
 def test_usage_errors_exit_two(argv: list[str], capsys: pytest.CaptureFixture[str]) -> None:
     with pytest.raises(SystemExit) as excinfo:

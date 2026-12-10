@@ -10,7 +10,38 @@ from pathlib import Path
 
 import pytest
 
-HEAVY_MODULES = ("torch", "transformers", "spacy", "vllm", "accelerate", "numpy", "sklearn")
+HEAVY_MODULES = (
+    "torch",
+    "transformers",
+    "spacy",
+    "vllm",
+    "accelerate",
+    "numpy",
+    "sklearn",
+    "sentence_transformers",
+    "wordfreq",
+    "thinc",
+    "scipy",
+)
+# Packages that must never appear in the lockfile (GPU stacks, generative serving,
+# agent frameworks, vector databases).
+FORBIDDEN_LOCKED = (
+    "nvidia-",
+    "triton",
+    "vllm",
+    "langchain",
+    "langgraph",
+    "chromadb",
+    "faiss",
+    "pinecone",
+    "weaviate",
+    "qdrant",
+    "openai",
+    "anthropic",
+    "accelerate",
+    "bitsandbytes",
+    "xformers",
+)
 
 # Built from pieces so this file does not match its own patterns.
 _ABSOLUTE_PATH_PATTERNS = [
@@ -24,14 +55,20 @@ _SCANNED_FILES = ("pyproject.toml", "README.md", ".gitignore", ".gitattributes")
 
 
 def test_importing_cqdp_loads_no_heavy_libraries(project_root: Path) -> None:
+    # Phase 2 scope change: every cqdp module (including the Phase 2 packages) is
+    # imported. PyArrow, a Phase 1 core dependency, imports NumPy by itself when NumPy
+    # is installed (it is, with the nlp extra), so modules PyArrow loads are the
+    # baseline; cqdp itself must load nothing heavy on top of it.
     code = (
         "import sys\n"
-        "import cqdp, cqdp.cli, cqdp.config, cqdp.envinfo, cqdp.hashing, cqdp.ids, cqdp.seeding\n"
-        "import pkgutil, importlib, cqdp.data\n"
-        "for m in pkgutil.iter_modules(cqdp.data.__path__):\n"
-        "    importlib.import_module(f'cqdp.data.{m.name}')\n"
+        "import pyarrow, pyarrow.parquet\n"
+        "baseline = set(sys.modules)\n"
+        "import pkgutil, importlib, cqdp\n"
+        "for m in pkgutil.walk_packages(cqdp.__path__, 'cqdp.'):\n"
+        "    importlib.import_module(m.name)\n"
+        "import cqdp.envinfo\n"
         "cqdp.envinfo.collect_environment()\n"
-        f"print(sorted(m for m in {HEAVY_MODULES!r} if m in sys.modules))\n"
+        f"print(sorted(m for m in {HEAVY_MODULES!r} if m in sys.modules and m not in baseline))\n"
     )
     completed = subprocess.run(
         [sys.executable, "-c", code],
@@ -88,3 +125,30 @@ def test_text_files_use_lf_line_endings(project_root: Path) -> None:
         if b"\r\n" in path.read_bytes()
     ]
     assert crlf == []
+
+
+def test_lockfile_has_no_gpu_generative_or_agent_packages(project_root: Path) -> None:
+    names = re.findall(
+        r'^name = "([^"]+)"', (project_root / "uv.lock").read_text(encoding="utf-8"), re.M
+    )
+    offenders = [n for n in names if n.startswith(FORBIDDEN_LOCKED)]
+    assert offenders == []
+
+
+def test_core_dependencies_stay_lightweight(project_root: Path) -> None:
+    import tomllib
+
+    project = tomllib.loads((project_root / "pyproject.toml").read_text(encoding="utf-8"))[
+        "project"
+    ]
+    core = sorted(re.split(r"[<>=!~ ]", d, maxsplit=1)[0].lower() for d in project["dependencies"])
+    assert core == ["pyarrow", "pydantic", "pyyaml"]
+    extras = project.get("optional-dependencies", {})
+    assert set(extras) <= {"nlp", "embeddings"}
+    assert sorted(
+        re.split(r"[<>=!~ ]", d, maxsplit=1)[0].lower() for d in extras.get("nlp", [])
+    ) == [
+        "numpy",
+        "spacy",
+        "wordfreq",
+    ]

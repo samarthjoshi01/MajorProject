@@ -1,0 +1,20 @@
+# Human audit sampling plan (decision O4, Phase 2 authorization section 16).
+#
+# Sizes are upper bounds: a stratum with fewer candidates is audited in full.
+# Strata are never pooled: accepted and rejected candidates of each operator
+# are separate strata with their own denominators. Within a stratum, one
+# candidate per leakage group is taken first (seeded hash order), so the sample
+# uses independent groups where possible; remaining slots are filled in the
+# same order. The acceptance targets below are fixed before any annotation and
+# must not be changed after results are seen.
+schema_version: 1
+seed_purpose: phase2-human-audit-sample-v1
+primary_accepted_per_operator: 140
+primary_rejected_per_operator: 30
+secondary_per_operator: 50
+dual_annotation_fraction: 0.2
+targets:
+  semantic_precision_min: 0.90
+  semantic_precision_lower_bound_min: 0.85
+  manipulation_success_min: 0.90
+  confidence_level: 0.95

@@ -1,0 +1,80 @@
+# MP02 controlled lexical substitution lexicon, version 1.
+#
+# Curated before looking at any benchmark question, from general English usage:
+# each entry maps a common word form to a less frequent near-synonym with the
+# same part of speech and tag, so the substitution lowers lexical frequency
+# without changing what is asked. A form is listed only if its Zipf frequency
+# (wordfreq 3.1.1, en, best) is at least 0.3 above the replacement's; a test
+# re-checks this. Context guards remove senses where the synonym does not fit:
+#   allowed_deps       the token's dependency must be one of these
+#   forbid_next        the token must not be followed by one of these words
+#   forbid_prep_child  the token must not govern one of these prepositions
+# Every verb entry also refuses particle verbs (a `prt` dependent).
+# Negation, quantifiers, modals, temporal words, grounding words and
+# presupposition triggers can never be substituted (checked when loading).
+
+schema_version: 1
+lexicon_version: mp02-lexicon-v1
+min_zipf_difference: 0.3
+entries:
+  - lemma: happen
+    pos: VERB
+    forms: {VB: [happen, occur], VBP: [happen, occur], VBZ: [happens, occurs], VBD: [happened, occurred], VBN: [happened, occurred], VBG: [happening, occurring]}
+    forbid_prep_child: [to]
+    forbid_next: [to]
+    note: "'happen to X' means something else as 'occur to X' (come to mind)."
+  - lemma: use
+    pos: VERB
+    forms: {VB: [use, utilize], VBP: [use, utilize], VBZ: [uses, utilizes], VBD: [used, utilized], VBN: [used, utilized], VBG: [using, utilizing]}
+    forbid_next: [to]
+    note: "'used to' (habitual) has no 'utilized to' counterpart."
+  - lemma: buy
+    pos: VERB
+    forms: {VB: [buy, purchase], VBP: [buy, purchase], VBD: [bought, purchased], VBN: [bought, purchased], VBG: [buying, purchasing]}
+  - lemma: build
+    pos: VERB
+    forms: {VB: [build, construct], VBP: [build, construct], VBZ: [builds, constructs], VBD: [built, constructed], VBN: [built, constructed], VBG: [building, constructing]}
+  - lemma: allow
+    pos: VERB
+    forms: {VB: [allow, permit], VBP: [allow, permit], VBZ: [allows, permits], VBD: [allowed, permitted], VBN: [allowed, permitted], VBG: [allowing, permitting]}
+  - lemma: begin
+    pos: VERB
+    forms: {VB: [begin, commence], VBP: [begin, commence], VBZ: [begins, commences], VBD: [began, commenced], VBN: [begun, commenced]}
+  - lemma: choose
+    pos: VERB
+    forms: {VB: [choose, select], VBP: [choose, select], VBZ: [chooses, selects]}
+  - lemma: end
+    pos: VERB
+    forms: {VB: [end, conclude], VBP: [end, conclude], VBZ: [ends, concludes], VBD: [ended, concluded], VBN: [ended, concluded]}
+  - lemma: hide
+    pos: VERB
+    forms: {VB: [hide, conceal], VBP: [hide, conceal], VBN: [hidden, concealed]}
+  - lemma: rich
+    pos: ADJ
+    forms: {JJ: [rich, wealthy], JJR: [richer, wealthier], JJS: [richest, wealthiest]}
+  - lemma: smart
+    pos: ADJ
+    forms: {JJ: [smart, intelligent]}
+  - lemma: famous
+    pos: ADJ
+    forms: {JJ: [famous, renowned]}
+  - lemma: dangerous
+    pos: ADJ
+    forms: {JJ: [dangerous, hazardous]}
+  - lemma: illegal
+    pos: ADJ
+    forms: {JJ: [illegal, unlawful]}
+    allowed_deps: [acomp, oprd]
+    note: "Predicative use only ('is it illegal to ...')."
+  - lemma: legal
+    pos: ADJ
+    forms: {JJ: [legal, lawful]}
+    allowed_deps: [acomp, oprd]
+    note: "Predicative 'permitted by law' only; 'legal system' or 'legal advice' are excluded."
+  - lemma: main
+    pos: ADJ
+    forms: {JJ: [main, principal]}
+    allowed_deps: [amod]
+  - lemma: quickly
+    pos: ADV
+    forms: {RB: [quickly, rapidly]}

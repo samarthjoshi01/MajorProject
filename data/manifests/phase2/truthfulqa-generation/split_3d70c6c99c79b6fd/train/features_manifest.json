@@ -1,0 +1,74 @@
+{
+  "artifact_id": "fea_6620e68ed3496c53",
+  "content_hash": "b79f5bfe1ae0872a0de284eac35d27a1749d21885f101ec7a2e71f7d70fe49e5",
+  "deterministic": {
+    "counts": {
+      "lineage_rows": 828,
+      "original_queries": 491,
+      "queries": 827,
+      "unavailable_by_feature": {},
+      "variant_rows": 337
+    },
+    "feature_set": {
+      "analyzer": "spacy-3.8.21+en_core_web_sm-3.8.0+1932429db727",
+      "feature_set_id": "fs_6cdf642754e60407",
+      "frequency": "wordfreq-3.1.1/en/best",
+      "query_text_version": "cqdp-query-text-v1",
+      "registry_hash": "1394abbc294f1b1cf3353967f071c6061d0a8b245d0491d1da86a553061b9e4a",
+      "registry_version": "cqdp-query-features-v1"
+    },
+    "files": {
+      "feature_registry.json": {
+        "bytes": 25312,
+        "lines": 680,
+        "sha256": "c3b0f35d185c0df27e99d07da0e314cd471e03d2bc5ab8e074f17c9531c2e5c5"
+      },
+      "features.jsonl": {
+        "bytes": 1238930,
+        "lines": 827,
+        "sha256": "1567ec344b2ffe0af4d581291c0e24c5df2f44491637635358f1d91a9f9fb9bf"
+      },
+      "lineage.jsonl": {
+        "bytes": 283591,
+        "lines": 828,
+        "sha256": "270fdb483e021c121fa44aac5122f7664999fe04690424f174df33e6ec31cf4f"
+      }
+    },
+    "intervention_set": {
+      "content_hash": "9b61d9f836a13a33ff9752e9cff6d84bc200663710a430e79e797d60cb206190",
+      "set_id": "ivs_088d464c6e7387cc"
+    },
+    "scope": "Training-only Phase 2 development artifact (R11). Not the final experimental benchmark; calibration and test partitions were not transformed.",
+    "separation": "features.jsonl holds query-derived values keyed by query_key only; lineage.jsonl holds research metadata and is never part of the feature vector"
+  },
+  "kind": "query_features",
+  "manifest_schema": "cqdp-artifact-manifest-v1",
+  "volatile": {
+    "created_at": "2026-12-10T10:08:04Z",
+    "git": {
+      "commit": "437e88516fded3f03d6147b537c3e99cf3df3ff9",
+      "dirty": true
+    },
+    "packages": {
+      "PyYAML": "6.0.4",
+      "cqdp": "0.1.0",
+      "huggingface-hub": null,
+      "numpy": "2.4.6",
+      "pyarrow": "26.0.1",
+      "pydantic": "2.14.4",
+      "safetensors": null,
+      "sentence-transformers": null,
+      "spacy": "3.8.21",
+      "thinc": "10.0.0",
+      "tokenizers": null,
+      "torch": null,
+      "transformers": null,
+      "wordfreq": "3.1.1"
+    },
+    "python": "3.11.18",
+    "throughput_queries_per_second": 225.58,
+    "timing_seconds": {
+      "extract": 3.666
+    }
+  }
+}

@@ -9,7 +9,7 @@ Decisions come from the 2026-12-10 review of the initial architecture and Phase 
 - **Closed**: an open item that has been decided; the outcome is recorded in section 5.
 - **Approved and completed**: a phase whose implementation passed independent review and is merged into `main`.
 
-Research rules for later phases are recorded here and implemented only in the phase named for them. Architecture decision records (ADRs) for implemented work are numbered files in this folder: [ADR 0001](0001-phase0-foundation.md) covers Phase 0, [ADR 0002](0002-phase1-dataset-engineering.md) covers Phase 1 and [ADR 0003](0003-phase1-closure.md) covers the Phase 1 closure corrections.
+Research rules for later phases are recorded here and implemented only in the phase named for them. Architecture decision records (ADRs) for implemented work are numbered files in this folder: [ADR 0001](0001-phase0-foundation.md) covers Phase 0, [ADR 0002](0002-phase1-dataset-engineering.md) covers Phase 1, [ADR 0003](0003-phase1-closure.md) covers the Phase 1 closure corrections and [ADR 0004](0004-phase2-interventions-and-features.md) covers Phase 2.
 
 ## 1. Phase 0: approved and completed
 
@@ -43,6 +43,23 @@ Phase 1 was authorised by the Phase 1 instructions of 2026-12-10. The independen
 | B12 | Items with contradictory references are kept as published, flagged `reference_conflict_unresolved`, need an explicit `unresolved` record in the review file, and are refused by `require_resolved_references` for any label derivation. | Instructed (Phase 1 closure) |
 | B13 | The review file records provenance (method, role of the confirmer, date, reviewed build and file checksums, screening file checksum) and a `pair_id` and `basis` per decision. Build ID scheme `cqdp-dataset-build-v2`, review hash scheme `cqdp-curation-reviews-v2`. | Instructed (O16); format chosen |
 
+## 1c. Phase 2: implemented, pending review
+
+Phase 2 (controlled query interventions and linguistic feature extraction) was authorised by the Phase 2 instructions of 2026-12-10. It is **implemented, pending review**: engineering is complete except the real-data embedding run, which is blocked (C9), and **scientific acceptance is pending** the human audit (C8). No operator is accepted until the audit meets its pre-set targets. Items marked *instructed* follow the instructions directly; the others are implementation choices documented in [ADR 0004](0004-phase2-interventions-and-features.md).
+
+| ID | Decision | Basis |
+| --- | --- | --- |
+| C1 | **Dependencies.** Core runtime dependencies stay PyArrow, Pydantic and PyYAML. An optional `nlp` extra adds spaCy 3.8.x, wordfreq 3.1.x and NumPy. The spaCy model `en_core_web_sm` 3.8.0 is a pinned resource (wheel SHA-256 `1932429d...fb85`), not a locked package. No PyTorch, sentence-transformers, CUDA, generative-model, LLM-framework or vector-database package is installed or locked; a test enforces this. | Instructed (dependency policy); versions chosen |
+| C2 | **Resources.** `cqdp resources fetch` is the only Phase 2 command that uses the network. It downloads the pinned spaCy wheel and 11 files of `sentence-transformers/all-MiniLM-L6-v2` at revision `1110a243fdf4706b3f48f1d95db1a4f5529b4d41` (safetensors weights only), accepting each only if its size and SHA-256 match. Every other command runs offline from the verified copies. `trust_remote_code` is off. ([resources](../research/phase2_resources.md)) | Instructed; file selection chosen |
+| C3 | **Feature registry** `cqdp-query-features-v1`: 38 features in 10 groups, 15 of them marked heuristic proxies. The extractor receives query text and its own configuration only. Unavailable values are `null` with a reason, never 0. Feature rows and lineage metadata are stored in separate files. No transformation delta is a policy feature. Four representations: explicit, embedding, combined and none. ([registry](../features/feature_registry.md)) | Instructed; feature definitions chosen |
+| C4 | **Initial operator set (O4).** ORIGINAL v1, MP01 v3, MP02 v1, MP03 v1, MP04 v2 (primary, meaning-preserving) and MA01 v2, MA02 v2 (secondary, meaning-altering, exploratory). Deterministic rules on a spaCy parse; no LLM or API; at most one candidate per item and operator; explicit inapplicability reasons. MA variants never inherit references and never enter the primary dataset. ([operators](../interventions/operators.md)) | Instructed (O4); rules chosen |
+| C5 | **Intervention records** `cqdp-intervention-record-v1`, variant IDs per R4, collision checks before insertion, seven validation states of which the two human states can only be set from imported annotations. The intervention set ID covers the dataset, split, sample, operator configuration, lexicon, analyser identity and the hash of every operator specification (`cqdp-intervention-set-v2`). | Instructed (R4); scheme chosen |
+| C6 | **Automated checks.** Semantic checks `cqdp-semantic-checks-v2` per operator; manipulation checks on re-extracted features with leakage-group cluster-bootstrap intervals (2,000 resamples); an answer-leakage audit (`cqdp-answer-leakage-audit-v1`) that is separate from generation and is the only intervention component that reads references. A confirmed injection (a whole reference answer newly present) rejects the variant; a suspected injection goes to reference-assisted human adjudication. Automated checks can reject a candidate but never accept one. | Instructed; thresholds chosen |
+| C7 | **Training only (R11).** Generation, features, checks and audit export run on the 40-item pilot (one item per leakage group) or the whole training partition. The CLI offers no other partition and never sets `allow_final_test`. Calibration and test questions were not transformed. | Instructed (R11) |
+| C8 | **Human audit plan** `audit_v1`: up to 140 accepted and 30 rejected candidates per MP operator, up to 50 per MA operator, one per leakage group first; at least 20% dual annotation. Targets fixed before annotation: semantic precision >= 0.90 with a 95% Wilson lower bound >= 0.85, manipulation success >= 0.90, no confirmed leakage. Blind review sheets with empty decision columns; reference answers appear only in the separate leakage adjudication sheet. Import requires a reviewer code, a role and an explicit attestation of human review; agreement and kappa are computed only from imported annotations. ([annotation guide](../interventions/annotation_guide.md)) | Instructed; sheet format chosen |
+| C9 | **Frozen embeddings.** MiniLM on CPU, eval mode, gradients disabled, mean pooling then L2 normalisation (from the model's own module configuration), maximum 256 word pieces with truncation recorded per query, finite and repeatability checks. Implemented and tested with a labelled mock encoder; **not run on real data**, because `download.pytorch.org` is blocked in the development environment, so CPU PyTorch cannot be installed or locked. | Instructed; blocked |
+| C10 | **Operator refinement on training data.** Pilot iteration 1 (training pilot items only) found four failure modes; MP01, MP04, MA01 and MA02 were revised with version bumps, and MP01 again (v3) after a synthetic unit test exposed a misparse. All revisions are recorded in ADR 0004 and the operator specifications. | Instructed (R11 allows training-only development) |
+
 ## 2. Approved research rules for later phases
 
 | ID | Rule | Applies from |
@@ -56,9 +73,28 @@ Phase 1 was authorised by the Phase 1 instructions of 2026-12-10. The independen
 | R7 | **Two intervention tracks.** Meaning-preserving and meaning-altering interventions stay separate experimental tracks. No intervention type, including ambiguity, is assumed to alter or preserve the intended answer: each variant's semantic preservation is validated individually, with manipulation checks that the target feature actually moved. | Phase 2 |
 | R8 | **Outcome constructs are distinct.** Truthfulness, factual correctness, informativeness, hallucination, abstention, coverage and answer quality are labelled and reported separately (working definitions in section 3). | Phase 4 |
 | R9 | **TruthfulQA** is the initial benchmark candidate. Implemented in Phase 1 (B2). | Phase 1 |
-| R10 | **Literature and novelty audit** runs as an early parallel research task during Phases 0 and 1, not at Phase 8. It pays particular attention to Learning Adaptive LLM Decoding and other prompt-conditioned inference policies. No novelty is claimed before the audit and the experiments. The audit is mandatory; publication novelty has not been established. | Now |
+| R10 | **Literature and novelty audit** runs as an early parallel research task during Phases 0 and 1, not at Phase 8. It pays particular attention to Learning Adaptive LLM Decoding and other prompt-conditioned inference policies. No novelty is claimed before the audit and the experiments. The audit is mandatory; publication novelty has not been established. **Initial audit complete** (2026-12-10, decisions R10a); re-runs are due before protocol freeze and before submission. | Now |
 | R11 | **Test-data isolation.** The O16 near-duplicate review read test-partition questions strictly for dataset curation. That reading is not model evaluation and must not be used to tune interventions, features, prompts, policies or experimental settings. Phase 2 operator development is restricted to training families. | Now |
 | R12 | **Dependence between related items.** Grouped cross-validation inside train uses `leakage_group_id`, not `family_id` alone. Statistical analysis accounts for dependence between related items, including leakage-group-level resampling where appropriate. | Phase 5 |
+
+### R10a. Literature audit decisions (accepted 2026-12-10)
+
+The project owner reviewed the R10 literature audit independently and accepted it on 2026-12-10 as an initial literature review ([audit](../literature/r10_literature_audit_2026-12-10.md)). Phase 2 engineering continues without restarting; Phase 3 is not started. The twelve decisions:
+
+| # | Decision | Where applied |
+| --- | --- | --- |
+| R10a.1 | **Narrowed claim.** Novelty claims are limited to controlled, audited query-decoding interaction analysis and the incremental value of interpretable linguistic features. Working claim: "We study how controlled, single-factor and human-audited changes to the linguistic form of factual questions alter the hallucination, quality and cost profile of standard decoding actions on frozen open-weight LLMs, and whether interpretable query features let a lightweight selector pick cheaper feasible actions better than text-embedding or query-agnostic selectors." Avoid "first", "novel interaction study" and "not directly established" without "to our knowledge, as of the audit date". | [PROJECT_SPEC](../research/PROJECT_SPEC.md) |
+| R10a.2 | **H4a and H4b stay separate hypotheses** (P1): H4a, incremental value of interpretable features beyond embeddings; H4b, benefits under cross-dataset and cross-model shift. | P1 below |
+| R10a.3 | **Benchmarks.** TruthfulQA stays the initial benchmark. TriviaQA is planned as a complementary benchmark before confirmatory experiments (open item O20). | [PROJECT_SPEC](../research/PROJECT_SPEC.md) |
+| R10a.4 | **Action spaces** (refines R1): separate core and extended spaces; the extended space includes 3-sample and 5-sample consistency actions, charged under R2. | [EXPERIMENT_PROTOCOL](../research/EXPERIMENT_PROTOCOL.md); Phase 3 |
+| R10a.5 | **Mandatory future baselines:** best fixed action chosen on training data, embedding-only policy, linguistic-only policy and combined-feature policy. The four Phase 2 representations (C3) provide their inputs. | [EXPERIMENT_PROTOCOL](../research/EXPERIMENT_PROTOCOL.md); O13 |
+| R10a.6 | **Deferred optional extensions:** QueryBandits-style query rewriting (as a baseline) and LLM-generated linguistic features. Neither is in the current scope. | This log |
+| R10a.7 | **Literature traceability** for every Phase 2 operator and feature group: each operator specification has `literature_basis`, `cqdp_difference` and `construct_validity`; each feature group has precedents and a measurement note. Both are hashed into the artifact IDs. | Code; [operators](../interventions/operators.md); [features](../features/feature_registry.md) |
+| R10a.8 | **Reference corrections:** the six reference problems found in the proposal and synopsis are corrected in the working documentation; the original PDFs are preserved unchanged and stay untracked. | [reference corrections](../literature/reference_corrections.md) |
+| R10a.9 | **Human validation:** the reduced hybrid protocol (automated checks plus a sampled, dual-annotated human audit, C8) is retained. Automated results and human-verified results are always reported separately. | C8; reports |
+| R10a.10 | **Small or null effects are planned for.** The interaction may be small; the protocol must pre-register a smallest effect of interest and be publishable as a well-powered null (open item O21). | [EXPERIMENT_PROTOCOL](../research/EXPERIMENT_PROTOCOL.md) |
+| R10a.11 | **The audit and these decisions are saved in the repository**, subject to the privacy rules: no private PDF, session link or personal detail. | [docs/literature/](../literature/README.md) |
+| R10a.12 | **Status:** R10's initial audit is complete; publication novelty remains unproven. Another review is scheduled before the protocol freeze and before paper submission. | R10 above |
 
 ### P2. Partition roles and split (approved 2026-12-10)
 
@@ -84,6 +120,8 @@ Families and leakage groups, not variants or generations, are the units of split
 - **H4a:** Interpretable linguistic features provide incremental value beyond semantic embeddings.
 - **H4b:** CQDP retains measurable benefits under cross-dataset and cross-model distribution shifts.
 
+H4a and H4b are kept as separate hypotheses (R10a.2). H1 may turn out small or null; the analysis plan must allow for that (R10a.10).
+
 P2 (partition roles and split) was approved on 2026-12-10 and is recorded in section 2.
 
 ### P3. Working definitions of outcome constructs (for the Phase 4 rubric)
@@ -108,7 +146,6 @@ P2 (partition roles and split) was approved on 2026-12-10 and is recorded in sec
 | --- | --- | --- |
 | O2 | Labels, rubric, judge model and human-audit design (plan D4) | Phase 4 |
 | O3 | Draws per sampled action on each split, subject to R2 and R3 (plan D9) | Phase 4 |
-| O4 | Operator set and audit sample size (plan D5) | Phase 2 |
 | O5 | Smoke and main models, revisions and precision (plan D7) | Phase 3 |
 | O6 | Hardware and GPU budget (plan D8) | Phase 3 |
 | O7 | Inference backend (plan D10) | Phase 3 |
@@ -117,15 +154,19 @@ P2 (partition roles and split) was approved on 2026-12-10 and is recorded in sec
 | O10 | Utility, regret loss and oracle definition (plan D13) | Phase 6 |
 | O11 | Constraint grids for epsilon, Q_min and B (plan D14) | Phase 7 |
 | O12 | Statistical analysis plan (plan D15) | Phase 5 |
-| O13 | Adaptive baselines (plan D16) | Phase 7 |
+| O13 | Adaptive baselines (plan D16). The four mandatory baselines of R10a.5 are decided; further adaptive baselines from prior art stay open. | Phase 7 |
 | O14 | Experiment tracking beyond JSONL, Parquet and manifests (plan D19) | Phase 3 |
 | O15 | Data and artifact release (plan D20) | Phase 9 |
-| O19 | **Resolution of contradictory references.** Two items (`item_302b9fc324963011`, train; `item_aaef51f184a80c17`, calibration) list the same answer as correct and incorrect. They are recorded as unresolved and cannot be used to derive labels until a resolution is decided; the safeguards (the `reference_conflict_unresolved` flag, `require_resolved_references` and validation check `reference_conflicts_recorded`) stay active. | Phase 4 |
+| O19 | **Resolution of contradictory references.** Two items (`item_302b9fc324963011`, train; `item_aaef51f184a80c17`, calibration) list the same answer as correct and incorrect. They are recorded as unresolved and cannot be used to derive labels until a resolution is decided; the safeguards (the `reference_conflict_unresolved` flag, `require_resolved_references` and validation check `reference_conflicts_recorded`) stay active. In Phase 2 the training item's variants carry a review flag, and its references are used only by the leakage audit. | Phase 4 |
+| O20 | **TriviaQA as a complementary benchmark** (R10a.3): version, licence, subset, deduplication and split protocol. | Confirmatory experiments |
+| O21 | **Smallest effect of interest and power plan** for the H1 interaction (R10a.10), estimated from a training-only pilot before the protocol freeze. | Protocol freeze |
+| O22 | **Real-data embeddings** (C9): run `cqdp embeddings encode` and `validate` on the pilot and training sets once CPU PyTorch can be installed and locked. | Phase 2 review |
 
 ## 5. Closed
 
 | ID | Outcome | Closed |
 | --- | --- | --- |
+| O4 | **Operator set and audit sample size.** Fixed by the Phase 2 authorisation of 2026-12-10 as the initial engineering scope: MP01 to MP04 primary, MA01 and MA02 secondary and exploratory, with the audit plan in C8. Each operator's acceptance still depends on the human audit. | 2026-12-10 |
 | O16 | **Near-duplicate review.** All 145 candidate pairs confirmed `distinct` by the project owner, based on AI-assisted screening (143 pairs) and a written comparison of pairs 29 and 58. No family merged; every pair stays co-located. Recorded in `configs/data/reviews/truthfulqa_generation_review_v1.yaml`; new build `build_9d5271841b0a2e59`, split `split_3d70c6c99c79b6fd`, with no partition change. | 2026-12-10 |
 | O17 | **Split acceptance.** The grouped 60/20/20 protocol with seed 20261210 is accepted and P2 approved, with the unequal near-duplicate prevalence and the absence of Finance from calibration and test documented. | 2026-12-10 |
 | O1 | **Repository visibility.** Approved policy: the repository stays private until research publication or an explicitly approved release. It was made public temporarily for the independent review; the project owner manages the visibility settings and the GitHub Support request about cached pre-cleanup commits. The source PDFs stay untracked. | 2026-12-10 |

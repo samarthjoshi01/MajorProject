@@ -28,7 +28,8 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest]
     env:
-      # Phase 0 must never download models or datasets.
+      # Nothing downloads models or datasets except the explicit fetch step below,
+      # which overrides this flag for itself only. pytest also blocks the network.
       HF_HUB_OFFLINE: "1"
       HF_DATASETS_OFFLINE: "1"
       TRANSFORMERS_OFFLINE: "1"
@@ -42,8 +43,16 @@ jobs:
           python-version: "3.11"
           enable-cache: true
 
-      - name: Install from lockfile
-        run: uv sync --locked
+      - name: Install from lockfile (with the nlp extra)
+        run: uv sync --locked --extra nlp
+
+      - name: Data root outside the checkout
+        run: echo "CQDP_DATA_ROOT=$RUNNER_TEMP/cqdp-data" >> "$GITHUB_ENV"
+
+      - name: Fetch the pinned spaCy model (size and SHA-256 verified)
+        env:
+          HF_HUB_OFFLINE: "0"
+        run: uv run cqdp resources fetch --only spacy
 
       - name: CLI smoke checks
         run: |
@@ -52,6 +61,11 @@ jobs:
           uv run cqdp env
           uv run cqdp config validate configs/base.yaml
           uv run cqdp config hash configs/base.yaml
+          uv run cqdp resources --help
+          uv run cqdp features --help
+          uv run cqdp interventions --help
+          uv run cqdp embeddings --help
+          uv run cqdp audit --help
 
       - name: Ruff lint
         run: uv run ruff check .

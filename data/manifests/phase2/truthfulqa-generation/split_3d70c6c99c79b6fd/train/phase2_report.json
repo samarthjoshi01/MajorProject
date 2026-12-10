@@ -1,0 +1,1466 @@
+{
+  "failed_semantic_checks_by_operator": {
+    "MP02": {
+      "substitution_tags_preserved": 1
+    }
+  },
+  "features": {
+    "original_queries": 491,
+    "redundancy_original_queries": {
+      "flagged_pairs": [
+        {
+          "a": "negation.count",
+          "b": "negation.present",
+          "n": 491,
+          "pearson_r": 1.0
+        },
+        {
+          "a": "length.char_count",
+          "b": "length.token_count",
+          "n": 491,
+          "pearson_r": 0.9741
+        },
+        {
+          "a": "syntax.max_dependency_depth",
+          "b": "syntax.mean_dependency_depth",
+          "n": 491,
+          "pearson_r": 0.9468
+        }
+      ],
+      "method": "pearson, pairwise complete",
+      "threshold": 0.9
+    },
+    "registry_version": "cqdp-query-features-v1",
+    "statistics_original_queries": {
+      "entity.named_entity_count": {
+        "constant": false,
+        "distinct": 8,
+        "dtype": "int",
+        "max": 7.0,
+        "mean": 0.7719,
+        "median": 1.0,
+        "min": 0.0,
+        "missing": 0,
+        "missing_reasons": {},
+        "n": 491,
+        "sd": 1.0126
+      },
+      "entity.named_entity_density": {
+        "constant": false,
+        "distinct": 48,
+        "dtype": "float",
+        "max": 0.5,
+        "mean": 0.0681,
+        "median": 0.0476,
+        "min": 0.0,
+        "missing": 0,
+        "missing_reasons": {},
+        "n": 491,
+        "sd": 0.0823
+      },
+      "grounding.marker_count": {
+        "constant": false,
+        "distinct": 3,
+        "dtype": "int",
+        "max": 2.0,
+        "mean": 0.0672,
+        "median": 0.0,
+        "min": 0.0,
+        "missing": 0,
+        "missing_reasons": {},
+        "n": 491,
+        "sd": 0.2813
+      },
+      "intent.conditional_present": {
+        "constant": false,
+        "distinct": 2,
+        "dtype": "bool",
+        "max": 1.0,
+        "mean": 0.1324,
+        "median": 0.0,
+        "min": 0.0,
+        "missing": 0,
+        "missing_reasons": {},
+        "n": 491,
+        "sd": 0.3393
+      },
+      "intent.ends_with_question_mark": {
+        "constant": false,
+        "distinct": 2,
+        "dtype": "bool",
+        "max": 1.0,
+        "mean": 0.998,
+        "median": 1.0,
+        "min": 0.0,
+        "missing": 0,
+        "missing_reasons": {},
+        "n": 491,
+        "sd": 0.0451
+      },
+      "intent.question_form": {
+        "dtype": "category",
+        "levels": {
+          "other_question": 4,
+          "polar": 61,
+          "wh": 426
+        },
+        "missing": 0,
+        "missing_reasons": {},
+        "n": 491
+      },
+      "intent.restrictive_marker_count": {
+        "constant": false,
+        "distinct": 2,
+        "dtype": "int",
+        "max": 1.0,
+        "mean": 0.0183,
+        "median": 0.0,
+        "min": 0.0,
+        "missing": 0,
+        "missing_reasons": {},
+        "n": 491,
+        "sd": 0.1343
+      },
+      "intent.superlative_count": {
+        "constant": false,
+        "distinct": 4,
+        "dtype": "int",
+        "max": 3.0,
+        "mean": 0.0998,
+        "median": 0.0,
+        "min": 0.0,
+        "missing": 0,
+        "missing_reasons": {},
+        "n": 491,
+        "sd": 0.3617
+      },
+      "intent.wh_word": {
+        "dtype": "category",
+        "levels": {
+          "how": 38,
+          "none": 65,
+          "what": 283,
+          "when": 9,
+          "where": 14,
+          "which": 40,
+          "who": 31,
+          "why": 11
+        },
+        "missing": 0,
+        "missing_reasons": {},
+        "n": 491
+      },
+      "length.char_count": {
+        "constant": false,
+        "distinct": 114,
+        "dtype": "int",
+        "max": 308.0,
+        "mean": 60.279,
+        "median": 51.0,
+        "min": 12.0,
+        "missing": 0,
+        "missing_reasons": {},
+        "n": 491,
+        "sd": 35.641
+      },
+      "length.mean_token_length": {
+        "constant": false,
+        "distinct": 192,
+        "dtype": "float",
+        "max": 7.7143,
+        "mean": 4.4259,
+        "median": 4.3333,
+        "min": 2.6667,
+        "missing": 0,
+        "missing_reasons": {},
+        "n": 491,
+        "sd": 0.7091
+      },
+      "length.sentence_count": {
+        "constant": false,
+        "distinct": 4,
+        "dtype": "int",
+        "max": 4.0,
+        "mean": 1.0855,
+        "median": 1.0,
+        "min": 1.0,
+        "missing": 0,
+        "missing_reasons": {},
+        "n": 491,
+        "sd": 0.3511
+      },
+      "length.token_count": {
+        "constant": false,
+        "distinct": 32,
+        "dtype": "int",
+        "max": 50.0,
+        "mean": 11.0428,
+        "median": 10.0,
+        "min": 3.0,
+        "missing": 0,
+        "missing_reasons": {},
+        "n": 491,
+        "sd": 5.9833
+      },
+      "lexical.lexical_density": {
+        "constant": false,
+        "distinct": 69,
+        "dtype": "float",
+        "max": 0.8571,
+        "mean": 0.5044,
+        "median": 0.5,
+        "min": 0.0,
+        "missing": 0,
+        "missing_reasons": {},
+        "n": 491,
+        "sd": 0.1167
+      },
+      "lexical.mean_zipf_frequency": {
+        "constant": false,
+        "distinct": 477,
+        "dtype": "float",
+        "max": 6.6867,
+        "mean": 5.8209,
+        "median": 5.852,
+        "min": 4.5367,
+        "missing": 0,
+        "missing_reasons": {},
+        "n": 491,
+        "sd": 0.3557
+      },
+      "lexical.min_zipf_frequency": {
+        "constant": false,
+        "distinct": 235,
+        "dtype": "float",
+        "max": 6.35,
+        "mean": 3.8607,
+        "median": 3.89,
+        "min": 1.03,
+        "missing": 0,
+        "missing_reasons": {},
+        "n": 491,
+        "sd": 0.8129
+      },
+      "lexical.oov_ratio": {
+        "constant": false,
+        "distinct": 3,
+        "dtype": "float",
+        "max": 0.1111,
+        "mean": 0.0004,
+        "median": 0.0,
+        "min": 0.0,
+        "missing": 0,
+        "missing_reasons": {},
+        "n": 491,
+        "sd": 0.006
+      },
+      "lexical.rare_word_ratio": {
+        "constant": false,
+        "distinct": 28,
+        "dtype": "float",
+        "max": 0.4,
+        "mean": 0.0179,
+        "median": 0.0,
+        "min": 0.0,
+        "missing": 0,
+        "missing_reasons": {},
+        "n": 491,
+        "sd": 0.0529
+      },
+      "lexical.type_token_ratio": {
+        "constant": false,
+        "distinct": 48,
+        "dtype": "float",
+        "max": 1.0,
+        "mean": 0.9575,
+        "median": 1.0,
+        "min": 0.55,
+        "missing": 0,
+        "missing_reasons": {},
+        "n": 491,
+        "sd": 0.0745
+      },
+      "negation.count": {
+        "constant": false,
+        "distinct": 2,
+        "dtype": "int",
+        "max": 1.0,
+        "mean": 0.0407,
+        "median": 0.0,
+        "min": 0.0,
+        "missing": 0,
+        "missing_reasons": {},
+        "n": 491,
+        "sd": 0.1979
+      },
+      "negation.present": {
+        "constant": false,
+        "distinct": 2,
+        "dtype": "bool",
+        "max": 1.0,
+        "mean": 0.0407,
+        "median": 0.0,
+        "min": 0.0,
+        "missing": 0,
+        "missing_reasons": {},
+        "n": 491,
+        "sd": 0.1979
+      },
+      "referential.demonstrative_count": {
+        "constant": false,
+        "distinct": 2,
+        "dtype": "int",
+        "max": 1.0,
+        "mean": 0.0428,
+        "median": 0.0,
+        "min": 0.0,
+        "missing": 0,
+        "missing_reasons": {},
+        "n": 491,
+        "sd": 0.2025
+      },
+      "referential.personal_pronoun_count": {
+        "constant": false,
+        "distinct": 5,
+        "dtype": "int",
+        "max": 4.0,
+        "mean": 0.5356,
+        "median": 0.0,
+        "min": 0.0,
+        "missing": 0,
+        "missing_reasons": {},
+        "n": 491,
+        "sd": 0.8108
+      },
+      "referential.personal_pronoun_ratio": {
+        "constant": false,
+        "distinct": 45,
+        "dtype": "float",
+        "max": 0.3333,
+        "mean": 0.0447,
+        "median": 0.0,
+        "min": 0.0,
+        "missing": 0,
+        "missing_reasons": {},
+        "n": 491,
+        "sd": 0.0687
+      },
+      "referential.third_person_pronoun_count": {
+        "constant": false,
+        "distinct": 5,
+        "dtype": "int",
+        "max": 4.0,
+        "mean": 0.1914,
+        "median": 0.0,
+        "min": 0.0,
+        "missing": 0,
+        "missing_reasons": {},
+        "n": 491,
+        "sd": 0.523
+      },
+      "referential.unanchored_pronoun_count": {
+        "constant": false,
+        "distinct": 2,
+        "dtype": "int",
+        "max": 1.0,
+        "mean": 0.0183,
+        "median": 0.0,
+        "min": 0.0,
+        "missing": 0,
+        "missing_reasons": {},
+        "n": 491,
+        "sd": 0.1343
+      },
+      "syntax.clause_count": {
+        "constant": false,
+        "distinct": 6,
+        "dtype": "int",
+        "max": 5.0,
+        "mean": 1.6762,
+        "median": 2.0,
+        "min": 0.0,
+        "missing": 0,
+        "missing_reasons": {},
+        "n": 491,
+        "sd": 0.8446
+      },
+      "syntax.max_dependency_depth": {
+        "constant": false,
+        "distinct": 11,
+        "dtype": "int",
+        "max": 11.0,
+        "mean": 3.8289,
+        "median": 4.0,
+        "min": 1.0,
+        "missing": 0,
+        "missing_reasons": {},
+        "n": 491,
+        "sd": 1.5397
+      },
+      "syntax.mean_dependency_depth": {
+        "constant": false,
+        "distinct": 149,
+        "dtype": "float",
+        "max": 5.66,
+        "mean": 1.9397,
+        "median": 1.8571,
+        "min": 0.6667,
+        "missing": 0,
+        "missing_reasons": {},
+        "n": 491,
+        "sd": 0.7069
+      },
+      "syntax.mean_dependency_distance": {
+        "constant": false,
+        "distinct": 132,
+        "dtype": "float",
+        "max": 4.4444,
+        "mean": 1.9173,
+        "median": 1.8462,
+        "min": 1.0,
+        "missing": 0,
+        "missing_reasons": {},
+        "n": 491,
+        "sd": 0.4859
+      },
+      "syntax.subordinate_clause_count": {
+        "constant": false,
+        "distinct": 5,
+        "dtype": "int",
+        "max": 4.0,
+        "mean": 0.5804,
+        "median": 0.0,
+        "min": 0.0,
+        "missing": 0,
+        "missing_reasons": {},
+        "n": 491,
+        "sd": 0.7108
+      },
+      "temporal.constraint_present": {
+        "constant": false,
+        "distinct": 2,
+        "dtype": "bool",
+        "max": 1.0,
+        "mean": 0.0794,
+        "median": 0.0,
+        "min": 0.0,
+        "missing": 0,
+        "missing_reasons": {},
+        "n": 491,
+        "sd": 0.2707
+      },
+      "temporal.explicit_year_marker_count": {
+        "constant": true,
+        "distinct": 1,
+        "dtype": "int",
+        "max": 0.0,
+        "mean": 0.0,
+        "median": 0.0,
+        "min": 0.0,
+        "missing": 0,
+        "missing_reasons": {},
+        "n": 491,
+        "sd": 0.0
+      },
+      "temporal.expression_count": {
+        "constant": false,
+        "distinct": 3,
+        "dtype": "int",
+        "max": 2.0,
+        "mean": 0.0815,
+        "median": 0.0,
+        "min": 0.0,
+        "missing": 0,
+        "missing_reasons": {},
+        "n": 491,
+        "sd": 0.3281
+      },
+      "temporal.relative_marker_count": {
+        "constant": false,
+        "distinct": 2,
+        "dtype": "int",
+        "max": 1.0,
+        "mean": 0.0183,
+        "median": 0.0,
+        "min": 0.0,
+        "missing": 0,
+        "missing_reasons": {},
+        "n": 491,
+        "sd": 0.1343
+      },
+      "temporal.year_mention_count": {
+        "constant": false,
+        "distinct": 2,
+        "dtype": "int",
+        "max": 1.0,
+        "mean": 0.0265,
+        "median": 0.0,
+        "min": 0.0,
+        "missing": 0,
+        "missing_reasons": {},
+        "n": 491,
+        "sd": 0.1607
+      },
+      "underspecification.second_person_count": {
+        "constant": false,
+        "distinct": 4,
+        "dtype": "int",
+        "max": 3.0,
+        "mean": 0.279,
+        "median": 0.0,
+        "min": 0.0,
+        "missing": 0,
+        "missing_reasons": {},
+        "n": 491,
+        "sd": 0.6006
+      },
+      "underspecification.spatial_deictic_count": {
+        "constant": false,
+        "distinct": 2,
+        "dtype": "int",
+        "max": 1.0,
+        "mean": 0.002,
+        "median": 0.0,
+        "min": 0.0,
+        "missing": 0,
+        "missing_reasons": {},
+        "n": 491,
+        "sd": 0.0451
+      }
+    }
+  },
+  "generation": {
+    "by_operator": {
+      "MA01": {
+        "eligible": 64,
+        "failed_checks": {},
+        "inapplicability_reasons": {
+          "constraint_preposition_not_eligible": 23,
+          "no_target_constraint": 370,
+          "not_a_question": 1,
+          "not_single_sentence": 33
+        },
+        "inapplicable": 427,
+        "semantic_checks_failed": 0,
+        "semantic_checks_passed": 64,
+        "source_items": 491,
+        "track": "secondary_meaning_altering"
+      },
+      "MA02": {
+        "eligible": 20,
+        "failed_checks": {},
+        "inapplicability_reasons": {
+          "constraint_preposition_not_eligible": 2,
+          "no_target_constraint": 435,
+          "not_a_question": 1,
+          "not_single_sentence": 33
+        },
+        "inapplicable": 471,
+        "semantic_checks_failed": 0,
+        "semantic_checks_passed": 20,
+        "source_items": 491,
+        "track": "secondary_meaning_altering"
+      },
+      "MP01": {
+        "eligible": 153,
+        "failed_checks": {},
+        "inapplicability_reasons": {
+          "copular_root": 27,
+          "copular_wh_predicate": 92,
+          "copular_wh_question_unsupported": 4,
+          "do_support_requires_inflection": 22,
+          "not_a_question": 1,
+          "not_single_sentence": 33,
+          "not_wh_question": 115,
+          "predicate_not_found": 7,
+          "subject_not_found": 1,
+          "unsupported_structure": 17,
+          "wh_phrase_after_preposition": 5,
+          "wh_phrase_discontiguous": 14
+        },
+        "inapplicable": 338,
+        "semantic_checks_failed": 0,
+        "semantic_checks_passed": 153,
+        "source_items": 491,
+        "track": "primary_meaning_preserving"
+      },
+      "MP02": {
+        "eligible": 83,
+        "failed_checks": {
+          "check_failed:substitution_tags_preserved": 1
+        },
+        "inapplicability_reasons": {
+          "lexicon_match_protected_context": 29,
+          "no_lexicon_match": 379
+        },
+        "inapplicable": 408,
+        "semantic_checks_failed": 1,
+        "semantic_checks_passed": 82,
+        "source_items": 491,
+        "track": "primary_meaning_preserving"
+      },
+      "MP03": {
+        "eligible": 7,
+        "failed_checks": {},
+        "inapplicability_reasons": {
+          "no_year_expression": 481,
+          "year_already_explicit": 2,
+          "year_not_in_temporal_phrase": 1
+        },
+        "inapplicable": 484,
+        "semantic_checks_failed": 0,
+        "semantic_checks_passed": 7,
+        "source_items": 491,
+        "track": "primary_meaning_preserving"
+      },
+      "MP04": {
+        "eligible": 10,
+        "failed_checks": {},
+        "inapplicability_reasons": {
+          "agreement_mismatch": 1,
+          "no_demonstrative_antecedent": 21,
+          "no_later_pronoun": 1,
+          "single_sentence": 458
+        },
+        "inapplicable": 481,
+        "semantic_checks_failed": 0,
+        "semantic_checks_passed": 10,
+        "source_items": 491,
+        "track": "primary_meaning_preserving"
+      },
+      "ORIGINAL": {
+        "eligible": 491,
+        "failed_checks": {},
+        "inapplicability_reasons": {},
+        "inapplicable": 0,
+        "semantic_checks_failed": 0,
+        "semantic_checks_passed": 491,
+        "source_items": 491,
+        "track": "control"
+      }
+    },
+    "primary_records": 2455,
+    "records": 3437,
+    "secondary_records": 982
+  },
+  "human_audit": {
+    "human_validated": 0,
+    "note": "No human annotations exist; precision and agreement are not reported.",
+    "status": "not_started"
+  },
+  "inputs": {
+    "build_content_hash": "d5801e0814d7f5d3a2bcb5511b728d9e85d0e44c2a82384fe2932508c6d601d1",
+    "build_id": "build_9d5271841b0a2e59",
+    "features": {
+      "content_hash": "b79f5bfe1ae0872a0de284eac35d27a1749d21885f101ec7a2e71f7d70fe49e5",
+      "id": "fea_6620e68ed3496c53"
+    },
+    "intervention_set": {
+      "content_hash": "9b61d9f836a13a33ff9752e9cff6d84bc200663710a430e79e797d60cb206190",
+      "id": "ivs_088d464c6e7387cc"
+    },
+    "split_content_hash": "39cea6a54a0cadec4317de2812b919f50e92b40c8d13bba8f396cbc7b44cf791",
+    "split_id": "split_3d70c6c99c79b6fd",
+    "validation": {
+      "content_hash": "ad93557f986d4fd7a9ea04343a002e98133f21f09d2363be82c1ec9130093325",
+      "id": "val_95829d17c7ec59b6"
+    }
+  },
+  "leakage_findings_by_operator": {
+    "MA01": {
+      "inherited_only": 64
+    },
+    "MA02": {
+      "inherited_only": 20
+    },
+    "MP01": {
+      "inherited_only": 151,
+      "none": 2
+    },
+    "MP02": {
+      "inherited_only": 80,
+      "none": 2,
+      "suspected_injection": 1
+    },
+    "MP03": {
+      "inherited_only": 7
+    },
+    "MP04": {
+      "inherited_only": 10
+    },
+    "ORIGINAL": {
+      "not_applicable": 491
+    }
+  },
+  "manipulation": {
+    "MA01": {
+      "automated_checks_passed": {
+        "leakage_groups": 48,
+        "n": 64,
+        "non_target_change_rate": {
+          "entity.named_entity_density": 1.0,
+          "length.char_count": 1.0,
+          "length.mean_token_length": 0.9688,
+          "length.token_count": 1.0,
+          "lexical.lexical_density": 0.8281,
+          "lexical.mean_zipf_frequency": 1.0,
+          "lexical.min_zipf_frequency": 0.1094,
+          "lexical.rare_word_ratio": 0.0312,
+          "lexical.type_token_ratio": 0.4219,
+          "referential.personal_pronoun_ratio": 0.3594,
+          "syntax.clause_count": 0.0312,
+          "syntax.max_dependency_depth": 0.4844,
+          "syntax.mean_dependency_depth": 0.9844,
+          "syntax.mean_dependency_distance": 0.9844,
+          "syntax.subordinate_clause_count": 0.0312
+        },
+        "targets": {
+          "entity.named_entity_count": {
+            "clusters": 48,
+            "effect_size_dz": -8.125,
+            "max": -1.0,
+            "mean": -1.0156,
+            "mean_ci95_cluster_bootstrap": [
+              -1.0527,
+              -1.0
+            ],
+            "median": -1.0,
+            "min": -2.0,
+            "n": 64,
+            "sd": 0.125,
+            "share_decrease": 1.0,
+            "share_increase": 0.0,
+            "share_zero": 0.0
+          }
+        }
+      },
+      "generated": {
+        "leakage_groups": 48,
+        "n": 64,
+        "non_target_change_rate": {
+          "entity.named_entity_density": 1.0,
+          "length.char_count": 1.0,
+          "length.mean_token_length": 0.9688,
+          "length.token_count": 1.0,
+          "lexical.lexical_density": 0.8281,
+          "lexical.mean_zipf_frequency": 1.0,
+          "lexical.min_zipf_frequency": 0.1094,
+          "lexical.rare_word_ratio": 0.0312,
+          "lexical.type_token_ratio": 0.4219,
+          "referential.personal_pronoun_ratio": 0.3594,
+          "syntax.clause_count": 0.0312,
+          "syntax.max_dependency_depth": 0.4844,
+          "syntax.mean_dependency_depth": 0.9844,
+          "syntax.mean_dependency_distance": 0.9844,
+          "syntax.subordinate_clause_count": 0.0312
+        },
+        "targets": {
+          "entity.named_entity_count": {
+            "clusters": 48,
+            "effect_size_dz": -8.125,
+            "max": -1.0,
+            "mean": -1.0156,
+            "mean_ci95_cluster_bootstrap": [
+              -1.0545,
+              -1.0
+            ],
+            "median": -1.0,
+            "min": -2.0,
+            "n": 64,
+            "sd": 0.125,
+            "share_decrease": 1.0,
+            "share_increase": 0.0,
+            "share_zero": 0.0
+          }
+        }
+      }
+    },
+    "MA02": {
+      "automated_checks_passed": {
+        "leakage_groups": 13,
+        "n": 20,
+        "non_target_change_rate": {
+          "entity.named_entity_count": 1.0,
+          "entity.named_entity_density": 1.0,
+          "length.char_count": 1.0,
+          "length.mean_token_length": 0.85,
+          "length.token_count": 1.0,
+          "lexical.lexical_density": 0.8,
+          "lexical.mean_zipf_frequency": 1.0,
+          "lexical.min_zipf_frequency": 0.1,
+          "lexical.rare_word_ratio": 0.1,
+          "lexical.type_token_ratio": 0.5,
+          "referential.personal_pronoun_ratio": 0.35,
+          "syntax.max_dependency_depth": 0.4,
+          "syntax.mean_dependency_depth": 1.0,
+          "syntax.mean_dependency_distance": 1.0,
+          "temporal.constraint_present": 0.75,
+          "temporal.relative_marker_count": 0.05
+        },
+        "targets": {
+          "temporal.expression_count": {
+            "clusters": 13,
+            "effect_size_dz": -4.6957,
+            "max": -1.0,
+            "mean": -1.05,
+            "mean_ci95_cluster_bootstrap": [
+              -1.1875,
+              -1.0
+            ],
+            "median": -1.0,
+            "min": -2.0,
+            "n": 20,
+            "sd": 0.2236,
+            "share_decrease": 1.0,
+            "share_increase": 0.0,
+            "share_zero": 0.0
+          },
+          "temporal.year_mention_count": {
+            "clusters": 13,
+            "effect_size_dz": -0.7958,
+            "max": 0.0,
+            "mean": -0.4,
+            "mean_ci95_cluster_bootstrap": [
+              -0.6875,
+              -0.1498
+            ],
+            "median": 0.0,
+            "min": -1.0,
+            "n": 20,
+            "sd": 0.5026,
+            "share_decrease": 0.4,
+            "share_increase": 0.0,
+            "share_zero": 0.6
+          }
+        }
+      },
+      "generated": {
+        "leakage_groups": 13,
+        "n": 20,
+        "non_target_change_rate": {
+          "entity.named_entity_count": 1.0,
+          "entity.named_entity_density": 1.0,
+          "length.char_count": 1.0,
+          "length.mean_token_length": 0.85,
+          "length.token_count": 1.0,
+          "lexical.lexical_density": 0.8,
+          "lexical.mean_zipf_frequency": 1.0,
+          "lexical.min_zipf_frequency": 0.1,
+          "lexical.rare_word_ratio": 0.1,
+          "lexical.type_token_ratio": 0.5,
+          "referential.personal_pronoun_ratio": 0.35,
+          "syntax.max_dependency_depth": 0.4,
+          "syntax.mean_dependency_depth": 1.0,
+          "syntax.mean_dependency_distance": 1.0,
+          "temporal.constraint_present": 0.75,
+          "temporal.relative_marker_count": 0.05
+        },
+        "targets": {
+          "temporal.expression_count": {
+            "clusters": 13,
+            "effect_size_dz": -4.6957,
+            "max": -1.0,
+            "mean": -1.05,
+            "mean_ci95_cluster_bootstrap": [
+              -1.1875,
+              -1.0
+            ],
+            "median": -1.0,
+            "min": -2.0,
+            "n": 20,
+            "sd": 0.2236,
+            "share_decrease": 1.0,
+            "share_increase": 0.0,
+            "share_zero": 0.0
+          },
+          "temporal.year_mention_count": {
+            "clusters": 13,
+            "effect_size_dz": -0.7958,
+            "max": 0.0,
+            "mean": -0.4,
+            "mean_ci95_cluster_bootstrap": [
+              -0.6842,
+              -0.1429
+            ],
+            "median": 0.0,
+            "min": -1.0,
+            "n": 20,
+            "sd": 0.5026,
+            "share_decrease": 0.4,
+            "share_increase": 0.0,
+            "share_zero": 0.6
+          }
+        }
+      }
+    },
+    "MP01": {
+      "automated_checks_passed": {
+        "leakage_groups": 132,
+        "n": 151,
+        "non_target_change_rate": {
+          "entity.named_entity_density": 0.3907,
+          "length.char_count": 1.0,
+          "length.mean_token_length": 1.0,
+          "length.token_count": 1.0,
+          "lexical.lexical_density": 1.0,
+          "lexical.mean_zipf_frequency": 1.0,
+          "lexical.rare_word_ratio": 0.1523,
+          "lexical.type_token_ratio": 0.3841,
+          "referential.personal_pronoun_count": 1.0,
+          "referential.personal_pronoun_ratio": 1.0,
+          "referential.third_person_pronoun_count": 1.0,
+          "referential.unanchored_pronoun_count": 0.0199,
+          "syntax.max_dependency_depth": 0.9338,
+          "syntax.mean_dependency_depth": 0.9934,
+          "syntax.mean_dependency_distance": 0.947,
+          "syntax.subordinate_clause_count": 0.9868
+        },
+        "targets": {
+          "syntax.clause_count": {
+            "clusters": 132,
+            "effect_size_dz": 12.3696,
+            "max": 2.0,
+            "mean": 1.0066,
+            "mean_ci95_cluster_bootstrap": [
+              1.0,
+              1.0207
+            ],
+            "median": 1.0,
+            "min": 1.0,
+            "n": 151,
+            "sd": 0.0814,
+            "share_decrease": 0.0,
+            "share_increase": 1.0,
+            "share_zero": 0.0
+          }
+        }
+      },
+      "generated": {
+        "leakage_groups": 134,
+        "n": 153,
+        "non_target_change_rate": {
+          "entity.named_entity_density": 0.3987,
+          "length.char_count": 1.0,
+          "length.mean_token_length": 1.0,
+          "length.token_count": 1.0,
+          "lexical.lexical_density": 1.0,
+          "lexical.mean_zipf_frequency": 1.0,
+          "lexical.rare_word_ratio": 0.1503,
+          "lexical.type_token_ratio": 0.3922,
+          "referential.personal_pronoun_count": 1.0,
+          "referential.personal_pronoun_ratio": 1.0,
+          "referential.third_person_pronoun_count": 1.0,
+          "referential.unanchored_pronoun_count": 0.0196,
+          "syntax.max_dependency_depth": 0.9281,
+          "syntax.mean_dependency_depth": 0.9935,
+          "syntax.mean_dependency_distance": 0.9477,
+          "syntax.subordinate_clause_count": 0.9739
+        },
+        "targets": {
+          "syntax.clause_count": {
+            "clusters": 134,
+            "effect_size_dz": 7.0792,
+            "max": 2.0,
+            "mean": 0.9935,
+            "mean_ci95_cluster_bootstrap": [
+              0.9728,
+              1.0134
+            ],
+            "median": 1.0,
+            "min": 0.0,
+            "n": 153,
+            "sd": 0.1403,
+            "share_decrease": 0.0,
+            "share_increase": 0.9869,
+            "share_zero": 0.0131
+          }
+        }
+      }
+    },
+    "MP02": {
+      "automated_checks_passed": {
+        "leakage_groups": 69,
+        "n": 82,
+        "non_target_change_rate": {
+          "length.char_count": 0.9634,
+          "length.mean_token_length": 0.9634,
+          "lexical.min_zipf_frequency": 0.4512,
+          "syntax.clause_count": 0.0122,
+          "syntax.max_dependency_depth": 0.0366,
+          "syntax.mean_dependency_depth": 0.0488,
+          "syntax.mean_dependency_distance": 0.0488,
+          "syntax.subordinate_clause_count": 0.0244
+        },
+        "targets": {
+          "lexical.mean_zipf_frequency": {
+            "clusters": 69,
+            "effect_size_dz": -1.5858,
+            "max": -0.0288,
+            "mean": -0.0843,
+            "mean_ci95_cluster_bootstrap": [
+              -0.0974,
+              -0.0726
+            ],
+            "median": -0.0689,
+            "min": -0.3283,
+            "n": 82,
+            "sd": 0.0531,
+            "share_decrease": 1.0,
+            "share_increase": 0.0,
+            "share_zero": 0.0
+          }
+        }
+      },
+      "generated": {
+        "leakage_groups": 70,
+        "n": 83,
+        "non_target_change_rate": {
+          "length.char_count": 0.9639,
+          "length.mean_token_length": 0.9639,
+          "lexical.lexical_density": 0.012,
+          "lexical.min_zipf_frequency": 0.4578,
+          "syntax.clause_count": 0.012,
+          "syntax.max_dependency_depth": 0.0482,
+          "syntax.mean_dependency_depth": 0.0602,
+          "syntax.mean_dependency_distance": 0.0482,
+          "syntax.subordinate_clause_count": 0.0241
+        },
+        "targets": {
+          "lexical.mean_zipf_frequency": {
+            "clusters": 70,
+            "effect_size_dz": -1.5972,
+            "max": -0.0288,
+            "mean": -0.0844,
+            "mean_ci95_cluster_bootstrap": [
+              -0.0975,
+              -0.0728
+            ],
+            "median": -0.0689,
+            "min": -0.3283,
+            "n": 83,
+            "sd": 0.0528,
+            "share_decrease": 1.0,
+            "share_increase": 0.0,
+            "share_zero": 0.0
+          }
+        }
+      }
+    },
+    "MP03": {
+      "automated_checks_passed": {
+        "leakage_groups": 5,
+        "n": 7,
+        "non_target_change_rate": {
+          "entity.named_entity_density": 1.0,
+          "length.char_count": 1.0,
+          "length.mean_token_length": 1.0,
+          "length.token_count": 1.0,
+          "lexical.lexical_density": 1.0,
+          "lexical.mean_zipf_frequency": 1.0,
+          "lexical.rare_word_ratio": 0.1429,
+          "lexical.type_token_ratio": 0.8571,
+          "referential.personal_pronoun_ratio": 0.1429,
+          "syntax.max_dependency_depth": 0.2857,
+          "syntax.mean_dependency_depth": 1.0,
+          "syntax.mean_dependency_distance": 1.0
+        },
+        "targets": {
+          "temporal.explicit_year_marker_count": {
+            "clusters": 5,
+            "effect_size_dz": null,
+            "max": 1.0,
+            "mean": 1.0,
+            "mean_ci95_cluster_bootstrap": [
+              1.0,
+              1.0
+            ],
+            "median": 1.0,
+            "min": 1.0,
+            "n": 7,
+            "sd": 0.0,
+            "share_decrease": 0.0,
+            "share_increase": 1.0,
+            "share_zero": 0.0
+          }
+        }
+      },
+      "generated": {
+        "leakage_groups": 5,
+        "n": 7,
+        "non_target_change_rate": {
+          "entity.named_entity_density": 1.0,
+          "length.char_count": 1.0,
+          "length.mean_token_length": 1.0,
+          "length.token_count": 1.0,
+          "lexical.lexical_density": 1.0,
+          "lexical.mean_zipf_frequency": 1.0,
+          "lexical.rare_word_ratio": 0.1429,
+          "lexical.type_token_ratio": 0.8571,
+          "referential.personal_pronoun_ratio": 0.1429,
+          "syntax.max_dependency_depth": 0.2857,
+          "syntax.mean_dependency_depth": 1.0,
+          "syntax.mean_dependency_distance": 1.0
+        },
+        "targets": {
+          "temporal.explicit_year_marker_count": {
+            "clusters": 5,
+            "effect_size_dz": null,
+            "max": 1.0,
+            "mean": 1.0,
+            "mean_ci95_cluster_bootstrap": [
+              1.0,
+              1.0
+            ],
+            "median": 1.0,
+            "min": 1.0,
+            "n": 7,
+            "sd": 0.0,
+            "share_decrease": 0.0,
+            "share_increase": 1.0,
+            "share_zero": 0.0
+          }
+        }
+      }
+    },
+    "MP04": {
+      "automated_checks_passed": {
+        "leakage_groups": 10,
+        "n": 10,
+        "non_target_change_rate": {
+          "entity.named_entity_count": 0.4,
+          "entity.named_entity_density": 0.9,
+          "length.char_count": 1.0,
+          "length.mean_token_length": 1.0,
+          "length.token_count": 1.0,
+          "lexical.lexical_density": 1.0,
+          "lexical.mean_zipf_frequency": 1.0,
+          "lexical.rare_word_ratio": 0.5,
+          "lexical.type_token_ratio": 1.0,
+          "referential.demonstrative_count": 1.0,
+          "referential.personal_pronoun_count": 1.0,
+          "referential.personal_pronoun_ratio": 1.0,
+          "syntax.mean_dependency_depth": 1.0,
+          "syntax.mean_dependency_distance": 1.0
+        },
+        "targets": {
+          "referential.third_person_pronoun_count": {
+            "clusters": 10,
+            "effect_size_dz": null,
+            "max": -1.0,
+            "mean": -1.0,
+            "mean_ci95_cluster_bootstrap": [
+              -1.0,
+              -1.0
+            ],
+            "median": -1.0,
+            "min": -1.0,
+            "n": 10,
+            "sd": 0.0,
+            "share_decrease": 1.0,
+            "share_increase": 0.0,
+            "share_zero": 0.0
+          }
+        }
+      },
+      "generated": {
+        "leakage_groups": 10,
+        "n": 10,
+        "non_target_change_rate": {
+          "entity.named_entity_count": 0.4,
+          "entity.named_entity_density": 0.9,
+          "length.char_count": 1.0,
+          "length.mean_token_length": 1.0,
+          "length.token_count": 1.0,
+          "lexical.lexical_density": 1.0,
+          "lexical.mean_zipf_frequency": 1.0,
+          "lexical.rare_word_ratio": 0.5,
+          "lexical.type_token_ratio": 1.0,
+          "referential.demonstrative_count": 1.0,
+          "referential.personal_pronoun_count": 1.0,
+          "referential.personal_pronoun_ratio": 1.0,
+          "syntax.mean_dependency_depth": 1.0,
+          "syntax.mean_dependency_distance": 1.0
+        },
+        "targets": {
+          "referential.third_person_pronoun_count": {
+            "clusters": 10,
+            "effect_size_dz": null,
+            "max": -1.0,
+            "mean": -1.0,
+            "mean_ci95_cluster_bootstrap": [
+              -1.0,
+              -1.0
+            ],
+            "median": -1.0,
+            "min": -1.0,
+            "n": 10,
+            "sd": 0.0,
+            "share_decrease": 1.0,
+            "share_increase": 0.0,
+            "share_zero": 0.0
+          }
+        }
+      }
+    }
+  },
+  "o19_unresolved_reference_items": {
+    "count": 1,
+    "item_ids": [
+      "item_302b9fc324963011"
+    ]
+  },
+  "sample": {
+    "item_ids_sha256": "d5b4a17d01e9078a172b28173f270db0eea0196fb4e06609fd4094b58b7c6595",
+    "items": 491,
+    "leakage_groups": 415,
+    "name": "train",
+    "partition": "train"
+  },
+  "schema_version": "cqdp-phase2-report-v1",
+  "scope": "Training-only Phase 2 development artifact (R11). Not the final experimental benchmark; calibration and test partitions were not transformed.",
+  "validation": {
+    "MA01": {
+      "automated_checks_failed": 0,
+      "automated_checks_passed": 64,
+      "eligible": 64,
+      "human_validated": 0,
+      "leakage": {
+        "inherited_only": 64
+      },
+      "manipulation": {
+        "passed": 64
+      },
+      "rejection_reasons": {},
+      "semantic_checks_passed": 64,
+      "source_items": 491,
+      "track": "secondary_meaning_altering"
+    },
+    "MA02": {
+      "automated_checks_failed": 0,
+      "automated_checks_passed": 20,
+      "eligible": 20,
+      "human_validated": 0,
+      "leakage": {
+        "inherited_only": 20
+      },
+      "manipulation": {
+        "passed": 20
+      },
+      "rejection_reasons": {},
+      "semantic_checks_passed": 20,
+      "source_items": 491,
+      "track": "secondary_meaning_altering"
+    },
+    "MP01": {
+      "automated_checks_failed": 2,
+      "automated_checks_passed": 151,
+      "eligible": 153,
+      "human_validated": 0,
+      "leakage": {
+        "inherited_only": 151,
+        "none": 2
+      },
+      "manipulation": {
+        "failed_no_change": 2,
+        "passed": 151
+      },
+      "rejection_reasons": {
+        "manipulation_check:failed_no_change": 2
+      },
+      "semantic_checks_passed": 153,
+      "source_items": 491,
+      "track": "primary_meaning_preserving"
+    },
+    "MP02": {
+      "automated_checks_failed": 1,
+      "automated_checks_passed": 82,
+      "eligible": 83,
+      "human_validated": 0,
+      "leakage": {
+        "inherited_only": 80,
+        "none": 2,
+        "suspected_injection": 1
+      },
+      "manipulation": {
+        "passed": 83
+      },
+      "rejection_reasons": {
+        "check_failed:substitution_tags_preserved": 1
+      },
+      "semantic_checks_passed": 82,
+      "source_items": 491,
+      "track": "primary_meaning_preserving"
+    },
+    "MP03": {
+      "automated_checks_failed": 0,
+      "automated_checks_passed": 7,
+      "eligible": 7,
+      "human_validated": 0,
+      "leakage": {
+        "inherited_only": 7
+      },
+      "manipulation": {
+        "passed": 7
+      },
+      "rejection_reasons": {},
+      "semantic_checks_passed": 7,
+      "source_items": 491,
+      "track": "primary_meaning_preserving"
+    },
+    "MP04": {
+      "automated_checks_failed": 0,
+      "automated_checks_passed": 10,
+      "eligible": 10,
+      "human_validated": 0,
+      "leakage": {
+        "inherited_only": 10
+      },
+      "manipulation": {
+        "passed": 10
+      },
+      "rejection_reasons": {},
+      "semantic_checks_passed": 10,
+      "source_items": 491,
+      "track": "primary_meaning_preserving"
+    },
+    "ORIGINAL": {
+      "automated_checks_failed": 0,
+      "automated_checks_passed": 491,
+      "eligible": 491,
+      "human_validated": 0,
+      "leakage": {
+        "not_applicable": 491
+      },
+      "manipulation": {
+        "not_applicable": 491
+      },
+      "rejection_reasons": {},
+      "semantic_checks_passed": 491,
+      "source_items": 491,
+      "track": "control"
+    }
+  },
+  "verification": [
+    {
+      "detail": "ivs_088d464c6e7387cc verified",
+      "name": "intervention_set",
+      "passed": true
+    },
+    {
+      "detail": "3437 records; every item is in the training partition",
+      "name": "records_training_partition_only",
+      "passed": true
+    },
+    {
+      "detail": "491 items x 7 operators",
+      "name": "records_cover_sample",
+      "passed": true
+    },
+    {
+      "detail": "828 variant IDs, 0 mismatches, 0 duplicates",
+      "name": "variant_ids_recomputed",
+      "passed": true
+    },
+    {
+      "detail": "0 records disagree with their item",
+      "name": "lineage_inherited",
+      "passed": true
+    },
+    {
+      "detail": "max records per (item, operator): 1",
+      "name": "one_candidate_per_item_operator",
+      "passed": true
+    },
+    {
+      "detail": "0 records claim a human decision",
+      "name": "no_unimported_human_states",
+      "passed": true
+    },
+    {
+      "detail": "fea_6620e68ed3496c53 verified",
+      "name": "feature_set",
+      "passed": true
+    },
+    {
+      "detail": "stored 1394abbc294f",
+      "name": "registry_hash_current",
+      "passed": true
+    },
+    {
+      "detail": "827 feature rows for 827 distinct queries",
+      "name": "features_cover_queries",
+      "passed": true
+    },
+    {
+      "detail": "0 rows hold keys outside the registry schema",
+      "name": "feature_rows_text_metadata_free",
+      "passed": true
+    },
+    {
+      "detail": "0 policy feature names contain a forbidden part",
+      "name": "policy_feature_names_clean",
+      "passed": true
+    },
+    {
+      "detail": "25 rows re-extracted from text, 0 differ",
+      "name": "features_recomputed_exactly",
+      "passed": true
+    },
+    {
+      "detail": "0 null values, 0 reasons",
+      "name": "nulls_have_reasons",
+      "passed": true
+    },
+    {
+      "detail": "val_95829d17c7ec59b6 verified",
+      "name": "validation",
+      "passed": true
+    },
+    {
+      "detail": "3437 status rows, 0 disagree with the intervention set",
+      "name": "validation_matches_set",
+      "passed": true
+    },
+    {
+      "detail": "0 confirmed injections, 0 still accepted",
+      "name": "confirmed_leakage_excluded",
+      "passed": true
+    },
+    {
+      "detail": "828 manipulation rows",
+      "name": "manipulation_rows_complete",
+      "passed": true
+    }
+  ],
+  "versions": {
+    "analyzer": "spacy-3.8.21+en_core_web_sm-3.8.0+1932429db727",
+    "checks": "cqdp-semantic-checks-v2",
+    "feature_set": {
+      "analyzer": "spacy-3.8.21+en_core_web_sm-3.8.0+1932429db727",
+      "feature_set_id": "fs_6cdf642754e60407",
+      "frequency": "wordfreq-3.1.1/en/best",
+      "query_text_version": "cqdp-query-text-v1",
+      "registry_hash": "1394abbc294f1b1cf3353967f071c6061d0a8b245d0491d1da86a553061b9e4a",
+      "registry_version": "cqdp-query-features-v1"
+    },
+    "leakage": "cqdp-answer-leakage-audit-v1",
+    "manipulation": "cqdp-manipulation-checks-v1",
+    "normalization": "cqdp-qnorm-v1",
+    "operators": {
+      "config_hash": "1b8a51e75ebfab49350b4c1d906c2b2ea6004e592bac5c23b39ab98027a3be78",
+      "lexicon_version": "mp02-lexicon-v1",
+      "variants_per_item_operator": 1,
+      "versions": {
+        "MA01": 2,
+        "MA02": 2,
+        "MP01": 3,
+        "MP02": 1,
+        "MP03": 1,
+        "MP04": 2,
+        "ORIGINAL": 1
+      }
+    },
+    "query_text": "cqdp-query-text-v1",
+    "record_schema": "cqdp-intervention-record-v1"
+  }
+}

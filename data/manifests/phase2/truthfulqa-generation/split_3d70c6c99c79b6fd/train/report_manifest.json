@@ -1,0 +1,64 @@
+{
+  "artifact_id": "p2r_66c1f716f0d9b51d",
+  "content_hash": "198c7cfbead6ab0bb4d1c9fbed9c34a3b1a458117d71b457f7b0bf7147bc4f38",
+  "deterministic": {
+    "files": {
+      "phase2_report.json": {
+        "bytes": 40347,
+        "lines": 1466,
+        "sha256": "ae8bc8f0904c40515c36b9f856e1df816373678a22a12f7d2eecfa0b61d373fc"
+      },
+      "phase2_report.md": {
+        "bytes": 2855,
+        "lines": 50,
+        "sha256": "30969e1a0d0a5c457d2a3c707f7e3ed983377e300d735c1f6451580197695865"
+      }
+    },
+    "inputs": {
+      "build_content_hash": "d5801e0814d7f5d3a2bcb5511b728d9e85d0e44c2a82384fe2932508c6d601d1",
+      "build_id": "build_9d5271841b0a2e59",
+      "features": {
+        "content_hash": "b79f5bfe1ae0872a0de284eac35d27a1749d21885f101ec7a2e71f7d70fe49e5",
+        "id": "fea_6620e68ed3496c53"
+      },
+      "intervention_set": {
+        "content_hash": "9b61d9f836a13a33ff9752e9cff6d84bc200663710a430e79e797d60cb206190",
+        "id": "ivs_088d464c6e7387cc"
+      },
+      "split_content_hash": "39cea6a54a0cadec4317de2812b919f50e92b40c8d13bba8f396cbc7b44cf791",
+      "split_id": "split_3d70c6c99c79b6fd",
+      "validation": {
+        "content_hash": "ad93557f986d4fd7a9ea04343a002e98133f21f09d2363be82c1ec9130093325",
+        "id": "val_95829d17c7ec59b6"
+      }
+    },
+    "sample": "train",
+    "scope": "Training-only Phase 2 development artifact (R11). Not the final experimental benchmark; calibration and test partitions were not transformed."
+  },
+  "kind": "phase2_report",
+  "manifest_schema": "cqdp-artifact-manifest-v1",
+  "volatile": {
+    "created_at": "2026-12-10T10:08:11Z",
+    "git": {
+      "commit": "437e88516fded3f03d6147b537c3e99cf3df3ff9",
+      "dirty": true
+    },
+    "packages": {
+      "PyYAML": "6.0.4",
+      "cqdp": "0.1.0",
+      "huggingface-hub": null,
+      "numpy": "2.4.6",
+      "pyarrow": "26.0.1",
+      "pydantic": "2.14.4",
+      "safetensors": null,
+      "sentence-transformers": null,
+      "spacy": "3.8.21",
+      "thinc": "10.0.0",
+      "tokenizers": null,
+      "torch": null,
+      "transformers": null,
+      "wordfreq": "3.1.1"
+    },
+    "python": "3.11.18"
+  }
+}
