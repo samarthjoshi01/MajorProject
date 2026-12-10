@@ -1,0 +1,7 @@
+# Normalise text files to LF so content hashes match on Linux, macOS and Windows.
+* text=auto eol=lf
+
+*.pdf binary
+*.png binary
+*.jpg binary
+*.parquet binary

@@ -1,0 +1,62 @@
+[build-system]
+requires = ["uv_build>=0.11.32,<0.12"]
+build-backend = "uv_build"
+
+[project]
+name = "cqdp"
+version = "0.1.0"
+description = "Controlled Query-Conditioned Decoding Policies: a reproducible research pipeline for hallucination-resistant LLM generation"
+readme = "README.md"
+requires-python = ">=3.11,<3.12"
+# Phase 0 runtime dependencies only. Heavy ML libraries (PyTorch, Transformers,
+# spaCy) are added in the phase that first needs them, never before.
+dependencies = [
+    "pydantic>=2.7,<3",
+    "PyYAML>=6.0.1,<7",
+]
+
+[project.scripts]
+cqdp = "cqdp.cli:main"
+
+[dependency-groups]
+dev = [
+    "mypy>=1.10",
+    "pytest>=8.2",
+    "pytest-cov>=5.0",
+    "ruff>=0.6",
+    "types-PyYAML>=6.0",
+]
+
+[tool.uv]
+required-version = ">=0.11.32"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "PT", "PTH"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+files = ["src", "tests"]
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = [
+    "-ra",
+    "--strict-markers",
+    "--strict-config",
+    "--cov=cqdp",
+    "--cov-branch",
+    "--cov-report=term-missing",
+    "--cov-fail-under=80",
+]
+
+[tool.coverage.run]
+source = ["cqdp"]
+branch = true
+omit = ["*/cqdp/__main__.py"]
