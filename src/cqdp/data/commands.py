@@ -18,13 +18,21 @@ from typing import Any
 
 from cqdp.config import ConfigError, load_config, resolve_runtime_paths
 from cqdp.data.adapters import SourceFormatError
-from cqdp.data.artifacts import ArtifactError, file_sha256, git_state, package_versions, utc_now
+from cqdp.data.artifacts import (
+    ArtifactError,
+    file_sha256,
+    git_state,
+    package_versions,
+    read_jsonl,
+    utc_now,
+)
 from cqdp.data.build import build_dataset, build_directory, item_id_for
 from cqdp.data.config import DataConfig, load_data_config, load_reviews, load_split_config
 from cqdp.data.dedup import DeduplicationError
 from cqdp.data.fetch import FETCH_MANIFEST, FetchError, fetch_source, raw_file_path
 from cqdp.data.leakage import Check, LeakageError, check_split
 from cqdp.data.loading import load_build, load_candidate_pairs, load_split
+from cqdp.data.references import ReferenceAdjudicationError, has_unresolved_references
 from cqdp.data.report import build_report, write_report_bundle
 from cqdp.data.schema import PARTITIONS
 from cqdp.data.split import (
@@ -48,6 +56,7 @@ _FAILURES = (
     FetchError,
     SourceFormatError,
     DeduplicationError,
+    ReferenceAdjudicationError,
     SplitInfeasibleError,
     LeakageError,
 )
@@ -202,6 +211,7 @@ def _all_checks(ctx: _Context) -> tuple[list[Check], dict[str, Any]]:
     checks.append(
         Check("split_reproducible", same, "re-running the split gives identical assignments")
     )
+    checks.append(_reference_check(ctx.build_dir, records))
     checks.extend(check_split(records, assignments, load_candidate_pairs(ctx.build_dir)))
     loaded = {
         "build_manifest": build_manifest,
@@ -211,6 +221,22 @@ def _all_checks(ctx: _Context) -> tuple[list[Check], dict[str, Any]]:
         "split_dir": split_dir,
     }
     return checks, loaded
+
+
+def _reference_check(build_dir: Path, records: list[Any]) -> Check:
+    """Every record with contradictory references has an explicit adjudication record."""
+    rows = read_jsonl(build_dir / "reference_adjudications.jsonl")
+    flagged = sorted(r.item_id for r in records if has_unresolved_references(r))
+    listed = sorted(row["item_id"] for row in rows)
+    missing = [row["item_id"] for row in rows if not row["explicitly_recorded"]]
+    passed = flagged == listed and not missing
+    if passed:
+        detail = f"{len(rows)} conflict(s), each with an explicit unresolved record"
+    elif flagged != listed:
+        detail = "flagged records and adjudication rows differ"
+    else:
+        detail = f"{len(missing)} conflict(s) without an explicit record in the review file"
+    return Check("reference_conflicts_recorded", passed, detail)
 
 
 def _validate(ctx: _Context) -> int:

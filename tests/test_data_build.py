@@ -221,3 +221,16 @@ def test_reading_invalid_jsonl_is_reported(tmp_path: Path) -> None:
 def test_git_state_outside_a_repository(tmp_path: Path) -> None:
     state = artifacts.git_state(tmp_path)
     assert set(state) == {"commit", "dirty"}
+
+
+def test_item_identifier_collision_is_detected_before_insertion(
+    synthetic_project: Factory, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import cqdp.data.build as build_module
+
+    project = synthetic_project([synthetic_row(q) for q in SYNTHETIC_QUESTIONS[:3]])
+    # SIMULATED collision: every source record gets the same item ID.
+    monkeypatch.setattr(build_module, "item_id_for", lambda config, key: "item_" + "0" * 16)
+    with pytest.raises(ArtifactError, match="item identifier collision"):
+        _build(project)
+    assert not (project.data_root / "processed").exists()

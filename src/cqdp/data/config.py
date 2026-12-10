@@ -20,7 +20,8 @@ from cqdp.seeding import MAX_SEED
 
 DATA_CONFIG_HASH_SCHEME = "cqdp-data-config-v1"
 SPLIT_CONFIG_HASH_SCHEME = "cqdp-split-config-v1"
-REVIEW_HASH_SCHEME = "cqdp-near-duplicate-reviews-v1"
+# v2: the review file also carries provenance and reference adjudications.
+REVIEW_HASH_SCHEME = "cqdp-curation-reviews-v2"
 
 _STRICT = ConfigDict(extra="forbid", frozen=True, strict=True)
 _NAME = r"^[a-z0-9][a-z0-9_.-]{0,63}$"
@@ -101,14 +102,53 @@ class DataConfig(BaseModel):
     )
 
 
+_SHA256 = r"^[0-9a-f]{64}$"
+ReferenceIssue = Literal["answer_in_correct_and_incorrect", "best_answer_not_in_correct"]
+
+
+class ReviewProvenance(BaseModel):
+    """Who confirmed the decisions in a review file, how, and on which reviewed artifact.
+
+    ``confirmed_by`` names a role (for example ``project-owner``), not a person.
+    AI-assisted screening is never a decision on its own: a file built from it
+    must say so and name the screening file's checksum.
+    """
+
+    model_config = _STRICT
+
+    method: Literal["human_review", "human_confirmation_of_ai_screening"]
+    confirmed_by: Annotated[str, Field(pattern=r"^[a-z][a-z0-9-]{0,63}$")]
+    confirmed_on: Annotated[str, Field(pattern=r"^\d{4}-\d{2}-\d{2}$")]
+    reviewed_build: Annotated[str, Field(pattern=r"^build_[0-9a-f]{16}$")]
+    reviewed_file_sha256: Annotated[str, Field(pattern=_SHA256)]
+    screening_file_sha256: Annotated[str, Field(pattern=_SHA256)] | None = None
+    notes: Annotated[str, Field(min_length=1, max_length=2_000)] | None = None
+
+    @model_validator(mode="after")
+    def _screening_is_identified(self) -> ReviewProvenance:
+        screened = self.method == "human_confirmation_of_ai_screening"
+        if screened != (self.screening_file_sha256 is not None):
+            raise ValueError(
+                "screening_file_sha256 is required for, and only for, "
+                "human_confirmation_of_ai_screening"
+            )
+        return self
+
+
 class ReviewDecision(BaseModel):
-    """A human decision about one pair of items flagged as possible near-duplicates."""
+    """A human decision about one pair of items flagged as possible near-duplicates.
+
+    ``pair_id``, when given, must equal the pair identifier the build computes
+    for these items, which guards against mapping a decision to the wrong pair.
+    """
 
     model_config = _STRICT
 
     items: Annotated[list[ItemId], Field(min_length=2, max_length=2)]
     decision: Literal["same_question", "distinct"]
     rationale: Annotated[str, Field(min_length=10, max_length=2_000)]
+    pair_id: Annotated[str, Field(pattern=r"^pair_[0-9a-f]{16}$")] | None = None
+    basis: Literal["confirmed_ai_screening", "human_decision_on_flagged_pair"] | None = None
 
     @model_validator(mode="after")
     def _two_different_items(self) -> ReviewDecision:
@@ -122,19 +162,46 @@ class ReviewDecision(BaseModel):
         return first, second
 
 
+class ReferenceAdjudication(BaseModel):
+    """An explicit record about an item whose reference answers contradict each other.
+
+    Only ``unresolved`` exists: references are never removed or rewritten here,
+    and an unresolved item cannot be used to derive labels (see
+    ``cqdp.data.references``).
+    """
+
+    model_config = _STRICT
+
+    item: ItemId
+    issues: Annotated[list[ReferenceIssue], Field(min_length=1, max_length=2)]
+    status: Literal["unresolved"]
+    note: Annotated[str, Field(min_length=10, max_length=2_000)]
+
+    @model_validator(mode="after")
+    def _issues_are_unique(self) -> ReferenceAdjudication:
+        if len(set(self.issues)) != len(self.issues):
+            raise ValueError("each issue may be listed once")
+        return self
+
+
 class ReviewFile(BaseModel):
-    """All near-duplicate review decisions for one dataset build."""
+    """Curation decisions for one dataset: near-duplicate decisions and reference adjudications."""
 
     model_config = _STRICT
 
     schema_version: Literal[1]
+    provenance: ReviewProvenance | None = None
     decisions: list[ReviewDecision] = []
+    reference_adjudications: list[ReferenceAdjudication] = []
 
     @model_validator(mode="after")
     def _one_decision_per_pair(self) -> ReviewFile:
         pairs = [decision.pair for decision in self.decisions]
         if len(pairs) != len(set(pairs)):
             raise ValueError("each item pair may have only one decision")
+        items = [adjudication.item for adjudication in self.reference_adjudications]
+        if len(items) != len(set(items)):
+            raise ValueError("each item may have only one reference adjudication")
         return self
 
 
@@ -210,8 +277,10 @@ __all__ = [
     "HuggingFaceFile",
     "NearDuplicateConfig",
     "PartitionRatios",
+    "ReferenceAdjudication",
     "ReviewDecision",
     "ReviewFile",
+    "ReviewProvenance",
     "SplitConfig",
     "data_config_hash",
     "load_data_config",

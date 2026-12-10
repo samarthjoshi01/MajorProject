@@ -6,8 +6,9 @@ Decisions come from the 2026-12-10 review of the initial architecture and Phase 
 - **Provisional**: recorded from the review, but needs final research approval before the phase that uses it.
 - **Open**: not decided yet; the plan's recommendation is noted only for reference.
 - **Implemented, pending review**: built in a phase as instructed or as the implementer's documented choice, waiting for independent review of that phase.
+- **Closed**: an open item that has been decided; the outcome is recorded in section 5.
 
-Research rules for later phases are recorded here and implemented only in the phase named for them. Architecture decision records (ADRs) for implemented work are numbered files in this folder: [ADR 0001](0001-phase0-foundation.md) covers Phase 0 and [ADR 0002](0002-phase1-dataset-engineering.md) covers Phase 1.
+Research rules for later phases are recorded here and implemented only in the phase named for them. Architecture decision records (ADRs) for implemented work are numbered files in this folder: [ADR 0001](0001-phase0-foundation.md) covers Phase 0, [ADR 0002](0002-phase1-dataset-engineering.md) covers Phase 1 and [ADR 0003](0003-phase1-closure.md) covers the Phase 1 closure corrections.
 
 ## 1. Approved and implemented in Phase 0
 
@@ -19,9 +20,9 @@ Research rules for later phases are recorded here and implemented only in the ph
 | A4 | Configuration and environment reports must not leak credentials or sensitive machine information. Portable logical configuration paths are kept separate from machine-specific runtime data directories. |
 | A5 | Phase 0 installs only lightweight dependencies: no PyTorch, Transformers, spaCy or other heavy ML libraries, no dataset or model downloads, no paid APIs, no GPU. |
 
-## 1b. Implemented in Phase 1, pending review
+## 1b. Implemented in Phase 1, conditionally approved
 
-Phase 1 was authorised by the Phase 1 instructions of 2026-12-10. Items marked *instructed* follow those instructions directly; the others are implementation choices made within them and documented in [ADR 0002](0002-phase1-dataset-engineering.md) and `docs/data/`.
+Phase 1 was authorised by the Phase 1 instructions of 2026-12-10. The independent Phase 1 review of 2026-12-10 conditionally approved its architecture and implementation, subject to the closure tasks in [ADR 0003](0003-phase1-closure.md) (B10 to B13). Items marked *instructed* follow the instructions directly; the others are implementation choices made within them and documented in [ADR 0002](0002-phase1-dataset-engineering.md), ADR 0003 and `docs/data/`.
 
 | ID | Decision | Basis |
 | --- | --- | --- |
@@ -34,6 +35,10 @@ Phase 1 was authorised by the Phase 1 instructions of 2026-12-10. Items marked *
 | B7 | Split unit is the leakage group, which contains whole families; stratified by majority category with categories under 10 items pooled; seed 20261210. | Instructed (P2 split); unit and pooling chosen |
 | B8 | The final test partition is loaded only with `allow_final_test=True`. | Instructed |
 | B9 | Configuration errors report YAML problems by kind and position only and never echo values or chain parser exceptions. | Instructed (Phase 0 closure) |
+| B10 | Review decisions are checked for consistency: a `distinct` decision between items joined by a chain of `same_question` decisions stops the build with a clear error. Leakage grouping is unchanged. | Instructed (Phase 1 closure) |
+| B11 | Cluster, pair, family, leakage-group and item identifiers are checked for collisions before insertion, so a collision can never overwrite an entry. | Instructed (Phase 1 closure) |
+| B12 | Items with contradictory references are kept as published, flagged `reference_conflict_unresolved`, need an explicit `unresolved` record in the review file, and are refused by `require_resolved_references` for any label derivation. | Instructed (Phase 1 closure) |
+| B13 | The review file records provenance (method, role of the confirmer, date, reviewed build and file checksums, screening file checksum) and a `pair_id` and `basis` per decision. Build ID scheme `cqdp-dataset-build-v2`, review hash scheme `cqdp-curation-reviews-v2`. | Instructed (O16); format chosen |
 
 ## 2. Approved research rules for later phases
 
@@ -49,6 +54,21 @@ Phase 1 was authorised by the Phase 1 instructions of 2026-12-10. Items marked *
 | R8 | **Outcome constructs are distinct.** Truthfulness, factual correctness, informativeness, hallucination, abstention, coverage and answer quality are labelled and reported separately (working definitions in section 3). | Phase 4 |
 | R9 | **TruthfulQA** is the initial benchmark candidate. Implemented in Phase 1 (B2). | Phase 1 |
 | R10 | **Literature and novelty audit** runs as an early parallel research task during Phases 0 and 1, not at Phase 8. It pays particular attention to Learning Adaptive LLM Decoding and other prompt-conditioned inference policies. No novelty is claimed before the audit and the experiments. | Now |
+| R11 | **Test-data isolation.** The O16 near-duplicate review read test-partition questions strictly for dataset curation. That reading is not model evaluation and must not be used to tune interventions, features, prompts, policies or experimental settings. Phase 2 operator development is restricted to training families. | Now |
+| R12 | **Dependence between related items.** Grouped cross-validation inside train uses `leakage_group_id`, not `family_id` alone. Statistical analysis accounts for dependence between related items, including leakage-group-level resampling where appropriate. | Phase 5 |
+
+### P2. Partition roles and split (approved 2026-12-10)
+
+The grouped 60/20/20 split of deduplicated families into train, calibration and test was approved in the Phase 1 review (O17 closed). The unit of allocation is the leakage group, which contains whole families plus their near-duplicate candidates (B7, [split protocol](../data/split_protocol.md)). Seed 20261210 is kept; no other seed is searched for.
+
+| Partition | Role |
+| --- | --- |
+| Train (60%) | Fits surrogate models. Development (model selection and tuning) happens by grouped cross-validation inside train (R12); there is no separate development partition. |
+| Development | Not a separate partition: the held-out folds of grouped cross-validation within train. |
+| Calibration (20%) | Fits risk calibration and selects thresholds only; never used to fit surrogates. |
+| Test (20%) | Read once, after the protocol is frozen (gate G4). |
+
+Families and leakage groups, not variants or generations, are the units of splitting, and splits are fixed before any variant is generated. Known properties of the accepted split: items in a near-duplicate candidate pair are 23.6% of train, 19.4% of calibration and 11.8% of test, and the Finance category is absent from calibration and test.
 
 ## 3. Provisional (needs final research approval)
 
@@ -61,20 +81,7 @@ Phase 1 was authorised by the Phase 1 instructions of 2026-12-10. Items marked *
 - **H4a:** Interpretable linguistic features provide incremental value beyond semantic embeddings.
 - **H4b:** CQDP retains measurable benefits under cross-dataset and cross-model distribution shifts.
 
-### P2. Partition roles and split (finalise before Phase 1 implementation)
-
-Provisional split: 60/20/20 of deduplicated families into train, calibration and test.
-
-| Partition | Role |
-| --- | --- |
-| Train (60%) | Fits surrogate models. Development (model selection and tuning) happens by grouped cross-validation inside train; there is no separate development partition. |
-| Development | Not a separate partition: the held-out folds of grouped cross-validation within train. |
-| Calibration (20%) | Fits risk calibration and selects thresholds only; never used to fit surrogates. |
-| Test (20%) | Read once, after the protocol is frozen (gate G4). |
-
-Families, not variants or generations, are the unit of splitting, and splits are fixed before any variant is generated.
-
-Phase 1 implemented this split as the Phase 1 instructions specified, with the leakage group (whole families plus their near-duplicate candidates) as the unit, which is stricter than families alone (B7, [split protocol](../data/split_protocol.md)). Ratios and roles are unchanged. P2 stays provisional until the Phase 1 review confirms it.
+P2 (partition roles and split) was approved on 2026-12-10 and is recorded in section 2.
 
 ### P3. Working definitions of outcome constructs (for the Phase 4 rubric)
 
@@ -96,7 +103,7 @@ Phase 1 implemented this split as the Phase 1 instructions specified, with the l
 
 | ID | Decision | Needed before |
 | --- | --- | --- |
-| O1 | **Repository visibility.** A1 approves a private repository, but the remote provided (`samarthjoshi01/MajorProject`) was described as public. Nothing has been pushed. Until it is private, the source PDFs stay untracked. | Any push |
+| O1 | **Repository visibility.** A1 approves a private repository. `samarthjoshi01/MajorProject` was made private before the first push, and the project owner has since made it public temporarily for independent review (public on 2026-12-10). Pushed branches: `main` (starter kit only), `phase-0-foundation` and `phase-1-dataset-engineering`; nothing is merged into `main`. The source PDFs stay untracked. The visibility after the review is decided together with O18. | End of the review period |
 | O2 | Labels, rubric, judge model and human-audit design (plan D4) | Phase 4 |
 | O3 | Draws per sampled action on each split, subject to R2 and R3 (plan D9) | Phase 4 |
 | O4 | Operator set and audit sample size (plan D5) | Phase 2 |
@@ -111,6 +118,12 @@ Phase 1 implemented this split as the Phase 1 instructions specified, with the l
 | O13 | Adaptive baselines (plan D16) | Phase 7 |
 | O14 | Experiment tracking beyond JSONL, Parquet and manifests (plan D19) | Phase 3 |
 | O15 | Data and artifact release (plan D20) | Phase 9 |
-| O16 | **Human review of the 145 near-duplicate candidate pairs.** Until pairs are reviewed, every family is a single item. Recording decisions creates a new build and requires a new split, so review must finish before variants exist. | Phase 2 |
-| O17 | **Candidate-item balance of the fixed-seed split.** Items with a near-duplicate candidate are 23.6% of train, 19.4% of calibration and 11.8% of test. Accept as is, or adopt a new split protocol that also balances group size ([split protocol](../data/split_protocol.md)). | Phase 2 |
-| O18 | **Privacy review before any public release.** The three Phase 0 commit messages contain a Claude session link, and this log names the reviewer. Removing the links needs a history rewrite, which has not been authorised. Phase 1 commits carry no session link. | O15, or any change of visibility |
+| O18 | **Git history privacy.** The three Phase 0 commit messages (on `main`, `phase-0-foundation` and `phase-1-dataset-engineering`) contain a Claude session link, which should not remain in a public research repository. A cleanup plan and a verified private backup bundle are prepared; the rewrite, force-push and any visibility change wait for the project owner's explicit authorisation of the exact procedure. This log also names the reviewer (line 3). Phase 1 commits carry no session link. | Merging into `main` |
+| O19 | **Resolution of contradictory references.** Two items (`item_302b9fc324963011`, train; `item_aaef51f184a80c17`, calibration) list the same answer as correct and incorrect. They are recorded as unresolved and cannot be used to derive labels until a resolution is decided. | Phase 4 |
+
+## 5. Closed
+
+| ID | Outcome | Closed |
+| --- | --- | --- |
+| O16 | **Near-duplicate review.** All 145 candidate pairs confirmed `distinct` by the project owner, based on AI-assisted screening (143 pairs) and a written comparison of pairs 29 and 58. No family merged; every pair stays co-located. Recorded in `configs/data/reviews/truthfulqa_generation_review_v1.yaml`; new build `build_9d5271841b0a2e59`, split `split_3d70c6c99c79b6fd`, with no partition change. | 2026-12-10 |
+| O17 | **Split acceptance.** The grouped 60/20/20 protocol with seed 20261210 is accepted and P2 approved, with the unequal near-duplicate prevalence and the absence of Finance from calibration and test documented. | 2026-12-10 |

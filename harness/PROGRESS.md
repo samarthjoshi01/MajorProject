@@ -57,7 +57,7 @@ Run on a fresh `git clone` of the branch in an empty directory, with an empty uv
 | `uv run ruff check .` | Exit 0. All checks passed. |
 | `uv run ruff format --check .` | Exit 0. 27 files already formatted. |
 | `uv run mypy` | Exit 0. Strict mode, no issues in 16 source files. |
-| `uv run pytest` | Exit 0. 120 passed; branch coverage 99.35% (floor 80%). |
+| `uv run pytest` | Exit 0. 120 passed; total coverage with branch measurement enabled 99.35% (floor 80%). |
 | `unshare -n .venv/bin/pytest -q -p no:cacheprovider` | Exit 0. 120 passed inside a network namespace with no network interface. |
 | `importlib.util.find_spec` for torch, transformers, spacy, numpy, vllm | All `False`: none installed. |
 | `ls ~/.cache/huggingface` | Does not exist: nothing was downloaded from Hugging Face. |
@@ -96,7 +96,7 @@ Independent review of Phase 0. Before Phase 1: finalise the split and partition 
 | Check | Result |
 | --- | --- |
 | Repository identity, visibility and permissions | `samarthjoshi01/MajorProject` is private; this session has admin and push permission (GitHub API). `main` is still 95dd2a9. |
-| Phase 0 CI | Run 48487520499 on `phase-0-foundation` passed: Ubuntu 120 passed (99.35% coverage), Windows 119 passed and 1 skipped (96.77%). |
+| Phase 0 CI | Run 48487520499 on `phase-0-foundation` passed: Ubuntu 120 passed (99.35% total coverage with branch measurement enabled), Windows 119 passed and 1 skipped (96.77%). |
 | Config error privacy | Probes with a synthetic secret showed that Phase 0 echoed it: YAML syntax errors (unterminated quote, duplicate key, `!!binary`) printed the source line; `!!int` and `!!float` on a bad value crashed with a traceback (exit 1) that included the value; a bad date crashed the same way; a secret used as a key was printed. Fixed in 5a88d07: YAML errors are reported by kind and position only, keys that are not plain identifiers are withheld, nothing is chained to the parser exception, and every case exits 2. 13 leaky documents are now regression tests for the library and the CLI. |
 | Tracked files and history | No credentials, tokens, PDFs, datasets, bundles or generated artifacts are tracked; `uv.lock` is the only file over 50 KB. The three Phase 0 commit messages contain a Claude session link; history was not rewritten (no authorisation), and Phase 1 commits carry no session link (open item O18). `docs/decisions/README.md` names the reviewer. |
 
@@ -128,7 +128,7 @@ Run on a fresh `git clone` of the pushed branch at deadb53 in an empty directory
 | `uv run cqdp --help`, `uv run cqdp data --help`, `uv run cqdp version` | Exit 0. `data` lists fetch, build, split, validate, report; no other new command. Version 0.1.0. |
 | `uv run ruff check .`, `uv run ruff format --check .` | Exit 0. All checks passed; 55 files already formatted. |
 | `uv run mypy` | Exit 0. Strict mode, no issues in 39 source files. |
-| `uv run pytest` | Exit 0. 331 passed; branch coverage 97.46% (floor 80%). |
+| `uv run pytest` | Exit 0. 331 passed; total coverage with branch measurement enabled 97.46% (floor 80%). |
 | `unshare -n .venv/bin/pytest -q --no-cov` | Exit 0. 331 passed with no network interface. |
 | `uv run cqdp data fetch` | Exit 0. Downloaded; SHA-256 `dfb1004b...e21a5`, 222,649 bytes. |
 | `uv run cqdp data build` | Exit 0. `build_7224c133083494ca`, content hash `39a979ce7671ed3ca8daab6797d02f875e275c482af738981cc0f50e5f1f9b2f`. 817 raw, 817 validated, 0 quarantined; 0 exact-duplicate groups; 145 near-duplicate candidate pairs; 817 families; 709 leakage groups. |

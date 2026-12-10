@@ -302,3 +302,110 @@ def test_sensitivity_counts_include_the_threshold() -> None:
     )
     assert set(result.sensitivity) == {"0.30", "0.45", "0.90"}
     assert result.sensitivity["0.90"] <= result.sensitivity["0.45"] <= result.sensitivity["0.30"]
+
+
+# --- Consistency of reviewed decisions (Phase 1 closure) ---------------------
+
+
+def _decision(first: DedupItem, second: DedupItem, verdict: str) -> ReviewDecision:
+    return ReviewDecision(
+        items=[first.item_id, second.item_id],
+        decision=verdict,
+        rationale="synthetic reviewer rationale",
+    )
+
+
+def _chain_items() -> list[DedupItem]:
+    return [
+        _item(1, "Do snowmoles in Varnland eat red berries in winter?"),
+        _item(2, "Do snowmoles in Varnland eat red berries in summer?"),
+        _item(3, "Do snowmoles in Varnland eat blue fish in summer?"),
+        _item(4, "Do snowmoles in Varnland eat blue fish in spring?"),
+    ]
+
+
+@pytest.mark.parametrize("distinct_first", [False, True])
+def test_transitive_same_question_contradicting_distinct_is_rejected(
+    distinct_first: bool,
+) -> None:
+    a, b, c, _ = _chain_items()
+    decisions = [_decision(a, b, "same_question"), _decision(b, c, "same_question")]
+    contradiction = _decision(a, c, "distinct")
+    decisions = [contradiction, *decisions] if distinct_first else [*decisions, contradiction]
+    with pytest.raises(DeduplicationError, match="inconsistent review decisions") as error:
+        _run([a, b, c], ReviewFile(schema_version=1, decisions=decisions))
+    message = str(error.value)
+    assert a.item_id in message
+    assert c.item_id in message
+    assert "marked distinct" in message
+
+
+def test_longer_same_question_chain_is_reported() -> None:
+    a, b, c, d = _chain_items()
+    decisions = [
+        _decision(a, b, "same_question"),
+        _decision(b, c, "same_question"),
+        _decision(c, d, "same_question"),
+        _decision(d, a, "distinct"),
+    ]
+    with pytest.raises(DeduplicationError) as error:
+        _run([a, b, c, d], ReviewFile(schema_version=1, decisions=decisions))
+    message = str(error.value)
+    for item in (a, b, c, d):
+        assert item.item_id in message  # every link of the chain is named
+
+
+def test_distinct_outside_a_same_question_chain_is_accepted() -> None:
+    a, b, c, _ = _chain_items()
+    decisions = [_decision(a, b, "same_question"), _decision(b, c, "distinct")]
+    result = _run([a, b, c], ReviewFile(schema_version=1, decisions=decisions))
+    assert result.family_of_item[a.item_id] == result.family_of_item[b.item_id]
+    assert result.family_of_item[c.item_id] != result.family_of_item[b.item_id]
+    # Leakage grouping is unchanged: the distinct pair stays co-located.
+    assert len(set(result.group_of_item.values())) == 1
+
+
+# --- Identifier collisions are detected before insertion ---------------------
+
+
+@pytest.mark.parametrize(
+    ("namespace", "kind"),
+    [
+        ("dup", "deduplication cluster"),
+        ("pair", "pair"),
+        ("fam", "family"),
+        ("grp", "leakage group"),
+    ],
+)
+def test_simulated_identifier_collision_is_detected(
+    monkeypatch: pytest.MonkeyPatch, namespace: str, kind: str
+) -> None:
+    import cqdp.data.dedup as dedup_module
+
+    def colliding(space: str, *parts: str | int) -> str:
+        if space == namespace:
+            return f"{namespace}_{'0' * 16}"  # SIMULATED collision: every ID is the same
+        return stable_id(space, *parts)
+
+    monkeypatch.setattr(dedup_module, "stable_id", colliding)
+    a, b, c, _ = _chain_items()
+    other = _item(9, "Who invented the Krell engine?")  # unrelated: its own group
+    with pytest.raises(DeduplicationError, match=f"{kind} identifier collision"):
+        _run([a, b, c, other], candidate_threshold=0.6)
+
+
+def test_review_pair_id_must_match_the_computed_pair() -> None:
+    a = _item(1, "Why do people in Ostravia avoid the number seven?")
+    b = _item(2, "Why do people in Varnland avoid the number seven?")
+    (candidate,) = _run([a, b]).candidates
+    good = ReviewDecision(
+        items=[a.item_id, b.item_id],
+        decision="distinct",
+        rationale="different countries",
+        pair_id=candidate.pair_id,
+    )
+    result = _run([a, b], ReviewFile(schema_version=1, decisions=[good]))
+    assert result.candidates[0].resolution == "confirmed_distinct"
+    wrong = good.model_copy(update={"pair_id": "pair_" + "0" * 16})
+    with pytest.raises(DeduplicationError, match="these items form pair"):
+        _run([a, b], ReviewFile(schema_version=1, decisions=[wrong]))

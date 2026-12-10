@@ -9,6 +9,8 @@ Outputs, in one atomically published directory under
 * ``exact_duplicates.jsonl``: clusters of two or more items with conflict flags.
 * ``near_duplicates.jsonl``: the machine-readable near-duplicate review artifact.
 * ``near_duplicates.md``: a human-readable summary of the same candidates.
+* ``reference_adjudications.jsonl``: one row per item whose references contradict
+  each other, with its explicit adjudication record (all unresolved).
 * ``manifest.json``: provenance, versions, checksums and counts.
 """
 
@@ -42,11 +44,14 @@ from cqdp.data.dedup import (
 )
 from cqdp.data.fetch import raw_file_path
 from cqdp.data.normalize import NORMALIZATION_VERSION, normalize_question
+from cqdp.data.references import UNRESOLVED_FLAG, adjudication_rows, reference_issues
 from cqdp.data.schema import RECORD_SCHEMA, DatasetRecord, RecordContent, Rejection
 from cqdp.ids import stable_id
 
 BUILD_KIND = "dataset_build"
-BUILD_ID_SCHEME = "cqdp-dataset-build-v1"
+# v2 (Phase 1 closure): builds add reference adjudications and the
+# reference_conflict_unresolved flag, so the same inputs give different content.
+BUILD_ID_SCHEME = "cqdp-dataset-build-v2"
 ITEM_ID_SCHEME = "cqdp-item-v1"
 
 
@@ -127,6 +132,7 @@ def build_dataset(
             raise ArtifactError(f"item identifier collision for {item_id}")
         contents[item_id] = (row.source_record_id, content)
 
+    adjudications = adjudication_rows(contents, reviews)
     items = [
         DedupItem(
             item_id=item_id,
@@ -156,6 +162,7 @@ def build_dataset(
         "exact_duplicates.jsonl": jsonl_bytes(_exact_rows(dedup.clusters)),
         "near_duplicates.jsonl": jsonl_bytes(_candidate_rows(dedup)),
         "near_duplicates.md": _near_duplicate_summary(dedup, config).encode("utf-8"),
+        "reference_adjudications.jsonl": jsonl_bytes(adjudications),
     }
     build_id = build_id_for(config, reviews)
     deterministic = {
@@ -171,8 +178,20 @@ def build_dataset(
         "config_hash": data_config_hash(config),
         "reviews_hash": reviews_hash(reviews),
         "review_decisions": len(reviews.decisions),
+        "review_provenance": (
+            None if reviews.provenance is None else reviews.provenance.model_dump(mode="json")
+        ),
         "inputs": {raw_path.name: {"sha256": pinned.sha256, "bytes": pinned.size_bytes}},
-        "counts": _counts(rows, rejections, records, dedup),
+        "counts": {
+            **_counts(rows, rejections, records, dedup),
+            "reference_conflicts": {
+                "records": len(adjudications),
+                "unresolved": sum(1 for row in adjudications if row["status"] == "unresolved"),
+                "explicitly_recorded": sum(
+                    1 for row in adjudications if row["explicitly_recorded"]
+                ),
+            },
+        },
     }
     volatile = {
         "created_at": utc_now(),
@@ -229,6 +248,8 @@ def _records(
             flags.add("metadata_conflict")
         if cluster.cluster_id in in_candidate:
             flags.add("near_duplicate_candidate")
+        if reference_issues(content.review_flags):
+            flags.add(UNRESOLVED_FLAG)
         records.append(
             DatasetRecord(
                 schema_version=RECORD_SCHEMA,

@@ -98,6 +98,11 @@ def build_report(
             "protocol": build["protocol"],
             "counts": build["counts"],
             "files": build["files"],
+            "review": {
+                "reviews_hash": build["reviews_hash"],
+                "decisions": build["review_decisions"],
+                "provenance": build.get("review_provenance"),
+            },
         },
         "split": {
             "artifact_id": split_manifest["artifact_id"],
@@ -117,6 +122,28 @@ def build_report(
         ],
         "all_checks_passed": all(c.passed for c in checks),
     }
+
+
+def _reference_line(counts: Mapping[str, Any]) -> str:
+    rc = counts.get(
+        "reference_conflicts", {"records": 0, "unresolved": 0, "explicitly_recorded": 0}
+    )
+    return (
+        f"Contradictory references: {rc['records']} records, {rc['unresolved']} unresolved, "
+        f"{rc['explicitly_recorded']} with an explicit adjudication record. Unresolved records "
+        "must not be used to derive labels."
+    )
+
+
+def _review_line(review: Mapping[str, Any]) -> str:
+    provenance = review.get("provenance")
+    if provenance is None:
+        return f"- Review file: {review['decisions']} decisions; no provenance recorded"
+    return (
+        f"- Review file: {review['decisions']} decisions; method `{provenance['method']}`, "
+        f"confirmed by {provenance['confirmed_by']} on {provenance['confirmed_on']} for "
+        f"`{provenance['reviewed_build']}`"
+    )
 
 
 def _pct(value: float) -> str:
@@ -165,6 +192,8 @@ def render_markdown(report: Mapping[str, Any]) -> str:
         f"Source cleaning: {c['source_cleaning'] or 'none'}. "
         f"Review flags: {c['review_flags'] or 'none'}.",
         "",
+        _reference_line(c),
+        "",
         "## Duplicates",
         "",
         f"- Exact duplicate groups: {ex['groups']} ({ex['affected_records']} records); "
@@ -180,6 +209,7 @@ def render_markdown(report: Mapping[str, Any]) -> str:
         f"- Resolution: {nd['by_resolution'] or 'none'}; families merged by review: "
         f"{nd['families_merged_by_review']}",
         f"- Candidate pairs at other thresholds (sensitivity): {nd['pairs_at_threshold']}",
+        _review_line(b["review"]),
         "",
         "## Split",
         "",

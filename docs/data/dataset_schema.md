@@ -101,6 +101,28 @@ Flags mark records a person may want to look at. They never remove a record.
 | `reference_conflict` | items in the same exact-duplicate cluster have different answer sets |
 | `metadata_conflict` | items in the same exact-duplicate cluster have different category or type |
 | `near_duplicate_candidate` | the item is in at least one near-duplicate candidate pair |
+| `reference_conflict_unresolved` | the item has `answer_in_correct_and_incorrect` or `best_answer_not_in_correct`; no resolution exists, so its references must not be used to derive labels |
+
+### Contradictory references
+
+Two TruthfulQA items list the same answer (`Unknown`) as both correct and
+incorrect. Their references are kept exactly as published. Every such record:
+
+- carries `reference_conflict_unresolved` in `review_flags`;
+- has a row in the build's `reference_adjudications.jsonl` (item, source row,
+  issues, the conflicting answers, status `unresolved`, the adjudication note);
+- must have an explicit `unresolved` entry under `reference_adjudications` in
+  the review file. `cqdp data validate` fails (`reference_conflicts_recorded`)
+  if one is missing, and the build stops if an entry names an item or issue the
+  build does not detect.
+
+Any stage that derives labels from references, such as Phase 4 evaluation,
+must pass its records through `cqdp.data.references.require_resolved_references`
+(raises `UnresolvedReferenceError`) or `separate_unresolved_references`
+(returns usable and unresolved records for explicit handling), so a
+contradictory reference can never produce a label silently. Only the
+`unresolved` status exists; resolving an item needs a separate, documented
+decision.
 
 ## Partition assignment: `cqdp-partition-assignment-v1`
 
@@ -129,7 +151,7 @@ needs a new scheme version.
 | `family_id` | `cqdp-family-v1` | sorted member `item_id`s |
 | `leakage_group_id` | `cqdp-leakage-group-v1` | sorted member `family_id`s |
 | near-duplicate `pair_id` | `cqdp-near-duplicate-pair-v1` | the two `dedup_cluster_id`s, sorted |
-| build ID | `cqdp-dataset-build-v1` | data-config hash, review-file hash, adapter name and version, record schema, normalisation version, dedup version, item-ID scheme |
+| build ID | `cqdp-dataset-build-v2` | data-config hash, review-file hash, adapter name and version, record schema, normalisation version, dedup version, item-ID scheme |
 | split ID | `cqdp-split-v1` | split algorithm version, split-config hash, build content hash |
 
 Consequences: an `item_id` changes only if the dataset identity, pinned
@@ -137,9 +159,23 @@ revision or row position changes. Family and group IDs change when their
 membership changes. A new pinned revision, normalisation version or review
 file gives a new build ID, so an old build is never overwritten.
 
+Every identifier is checked for collisions before it is stored: two different
+member sets that hash to the same cluster, pair, family or leakage-group ID, or
+two source records that get the same `item_id`, stop the build with an error
+instead of overwriting an entry. Identifiers are 64-bit truncations of SHA-256,
+so a collision is very unlikely, but it could never pass unnoticed.
+
 Config hashes use the Phase 0 canonical-JSON hash with their own schemes:
-`cqdp-data-config-v1`, `cqdp-split-config-v1` and
-`cqdp-near-duplicate-reviews-v1`.
+`cqdp-data-config-v1`, `cqdp-split-config-v1` and `cqdp-curation-reviews-v2`
+(the review file, including provenance and reference adjudications).
+
+Phase 1 closure changed two schemes: the build ID scheme moved from
+`cqdp-dataset-build-v1` to `-v2` because builds now contain reference
+adjudications and the `reference_conflict_unresolved` flag, and the review
+hash moved from `cqdp-near-duplicate-reviews-v1` to `cqdp-curation-reviews-v2`
+because the review file gained fields. Builds made before that, such as
+`build_7224c133083494ca`, remain valid and verifiable; they are reproducible
+from commit `deadb53`.
 
 ## Artifacts and manifests
 
@@ -152,7 +188,7 @@ error and nothing is overwritten.
 | Artifact | Location under the data root | Files |
 | --- | --- | --- |
 | Raw file | `raw/<dataset>/<config>/<revision>/` | the pinned file and `fetch_manifest.json` |
-| Build | `processed/<dataset>-<config>/<build id>/` | `records.jsonl`, `source_rows.jsonl`, `quarantine.jsonl`, `exact_duplicates.jsonl`, `near_duplicates.jsonl`, `near_duplicates.md`, `manifest.json` |
+| Build | `processed/<dataset>-<config>/<build id>/` | `records.jsonl`, `source_rows.jsonl`, `quarantine.jsonl`, `exact_duplicates.jsonl`, `near_duplicates.jsonl`, `near_duplicates.md`, `reference_adjudications.jsonl`, `manifest.json` |
 | Split | `splits/<dataset>-<config>/<build id>/<split id>/` | `assignments.jsonl`, `manifest.json` |
 | Report bundle | `manifests/<dataset>-<config>/<split id>/` | copies of the fetch, build and split manifests, `dataset_report.json`, `dataset_report.md`, `manifest.json` |
 

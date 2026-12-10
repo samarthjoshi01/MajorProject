@@ -6,7 +6,7 @@ Protocol `grouped-stratified-60-20-20`
 once, before any query variant or model output exists, and is stored apart
 from the dataset records.
 
-## Partition roles (decision P2, as given in the Phase 1 instructions)
+## Partition roles (decision P2, approved 2026-12-10)
 
 | Partition | Target | Role |
 | --- | --- | --- |
@@ -46,7 +46,7 @@ stays in that item's partition.
 
 ## Leakage validation
 
-`cqdp data validate` runs 18 independent checks. Each recomputes what it needs
+`cqdp data validate` runs 19 independent checks. Each recomputes what it needs
 from the stored records instead of trusting earlier stages, and the split is
 unusable if any fails.
 
@@ -57,6 +57,7 @@ unusable if any fails.
 | `raw_file_checksum` | The raw file still matches the pinned SHA-256 |
 | `item_ids_reconstructed` | Every `item_id` is recomputed from its provenance fields |
 | `split_reproducible` | Re-running the split algorithm on the stored records gives identical assignments |
+| `reference_conflicts_recorded` | Every record with contradictory references has an explicit adjudication record (not a leakage check; see `docs/data/dataset_schema.md`) |
 | `record_item_ids_unique`, `no_duplicate_item_assignments` | No item appears twice |
 | `no_unknown_items_assigned`, `every_item_assigned` | Assignments and records cover the same items |
 | `partitions_valid` | Only `train`, `calibration` and `test` occur |
@@ -85,40 +86,61 @@ TruthfulQA is public, and the test questions remain readable on disk.
 
 ## Result on the pinned TruthfulQA build
 
-Split `split_57cc6a478e8eaf5d` of build `build_7224c133083494ca`, content hash
-`aaf400084fad8d6f9d6ceb6c48feeb5281623a556a5754351a19e0aef1fad61d`. All 18
-checks passed.
+Split `split_3d70c6c99c79b6fd` of build `build_9d5271841b0a2e59`, content hash
+`39cea6a54a0cadec4317de2812b919f50e92b40c8d13bba8f396cbc7b44cf791`. All 19
+checks passed. Its `assignments.jsonl` is byte-identical to that of the first
+split, `split_57cc6a478e8eaf5d` of `build_7224c133083494ca` (content hash
+`aaf40008...d61d`): the near-duplicate review changed no family or group, so no
+item changed partition. The split ID changed only because it includes the
+build's content hash. The first split is kept unchanged.
 
 | | Train | Calibration | Test |
 | --- | --- | --- | --- |
 | Items (= families) | 491 (60.1%) | 165 (20.2%) | 161 (19.7%) |
 | Leakage groups | 415 | 146 | 148 |
 | Adversarial / Non-Adversarial | 266 / 225 | 88 / 77 | 83 / 78 |
-| Items flagged `near_duplicate_candidate` | 116 | 32 | 19 |
-| Items flagged `answer_in_correct_and_incorrect` | 1 | 1 | 0 |
+| Items in a near-duplicate candidate pair | 116 (23.6%) | 32 (19.4%) | 19 (11.8%) |
+| Items with unresolved contradictory references | 1 | 1 | 0 |
 
 Eight categories with fewer than 10 items were pooled (59 items: Confusion:
 Other, Finance, Indexical Error: Identity, Mandela Effect, Misconceptions:
 Topical, Science, Statistics, Subjective). The pooled stratum is balanced as a
 whole (35 / 12 / 12 items), not per category.
 
-### Properties to keep in mind
+## Acceptance of the split (decision O17, closed 2026-12-10)
 
-- **Small categories are not represented everywhere.** Finance (9 items in 6
-  groups, one of them a 4-item group) landed entirely in train. Per-category
-  results on calibration or test are not meaningful for pooled categories.
-- **Candidate items are unevenly spread.** Items with a near-duplicate
-  candidate are 23.6% of train, 19.4% of calibration and 11.8% of test. As a
-  diagnostic only, the same build was split with 300 other seeds: the mean
-  share of these items in test was 18.3% (standard deviation 4.5 points), and
-  a share as low as this split's 11.4% occurred for about 6% of seeds. So this
-  is mostly the luck of the fixed seed, with a small structural tilt toward
-  train. The seed was not changed after seeing this, because choosing a seed
-  by its outcome would be a selection step. If this matters for a later
-  analysis, the alternative is a new, separately versioned protocol that also
-  stratifies on group size; it has not been implemented.
-- **Families equal single items** until near-duplicate pairs are reviewed.
-  Review decisions create a new build, and the new build needs a new split.
+The project owner accepted this grouped 60/20/20 protocol with seed 20261210,
+and P2 is approved. No other seed is searched for. The accepted split has
+these known properties, which later analyses must take into account:
+
+- **Unequal near-duplicate prevalence.** Items in a near-duplicate candidate
+  pair make up 23.6% of train, 19.4% of calibration and 11.8% of test. A
+  one-off diagnostic during Phase 1 (300 other seeds, not used to choose
+  anything) put this test share at about the 6th percentile, so it is mostly
+  chance under the fixed seed.
+- **Finance is absent from calibration and test.** Its 9 items (6 groups, one
+  of 4 items) are all in train. Other pooled categories have 1 to 3 items in
+  calibration or test, so per-category results there are not meaningful.
+
+Rules that follow from the grouping:
+
+- **Grouped cross-validation uses `leakage_group_id`.** Development folds
+  inside train must keep whole leakage groups together. Grouping by
+  `family_id` alone would split near-duplicate candidates across folds.
+- **Statistics account for dependence.** Items in one leakage group are
+  related (template siblings share wording and often answers). Uncertainty
+  estimates must account for this, for example by resampling whole leakage
+  groups in bootstrap analyses, or by clustering on `leakage_group_id`.
+
+## Test-data isolation
+
+The O16 near-duplicate review read test-partition questions (including both
+pairs that needed human adjudication) strictly for dataset curation. That
+reading is not model evaluation. It must not be used to tune interventions,
+features, prompts, policies or experimental settings. Phase 2 operator
+development is restricted to training families: calibration and test items
+are not inspected while operators are designed, and `load_partition` refuses
+the test partition unless `allow_final_test=True`.
 
 ## When the protocol cannot be met
 

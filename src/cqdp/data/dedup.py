@@ -14,7 +14,10 @@ Workflow (see docs/data/deduplication.md):
    questions differ; it can never show that they are the same.
 4. **Confirmed family assignment.** Only exact duplicates and pairs a reviewer
    marked ``same_question`` are merged into one family. Nothing is merged
-   automatically on similarity, so A~B and B~C never imply A=C.
+   automatically on similarity, so A~B and B~C never imply A=C. Reviewed
+   ``same_question`` decisions do compose (A=B and B=C put A, B and C in one
+   family), so a ``distinct`` decision between any two items that such a chain
+   would join is a contradiction and stops the build.
 5. **Leakage groups.** Every candidate pair, resolved or not, is kept in the
    same partition: families linked by candidate edges form one leakage group.
    Unlike family merging, this closure is transitive on purpose, because
@@ -24,8 +27,8 @@ Workflow (see docs/data/deduplication.md):
 from __future__ import annotations
 
 import itertools
-from collections import defaultdict
-from collections.abc import Iterable, Mapping, Sequence
+from collections import defaultdict, deque
+from collections.abc import Iterable, Mapping, MutableMapping, Sequence
 from dataclasses import dataclass, field, replace
 
 from cqdp.data.config import NearDuplicateConfig, ReviewFile
@@ -48,6 +51,25 @@ PAIR_ID_SCHEME = "cqdp-near-duplicate-pair-v1"
 
 class DeduplicationError(ValueError):
     """Deduplication inputs or review decisions are inconsistent, or limits are exceeded."""
+
+
+def _insert_unique(
+    mapping: MutableMapping[str, tuple[str, ...]], key: str, members: tuple[str, ...], kind: str
+) -> None:
+    """Insert ``key`` only if it is new, so an identifier collision can never overwrite an entry.
+
+    Identifiers are 64-bit truncations of SHA-256, so a collision is very
+    unlikely, but a silent overwrite would merge or lose groupings without trace.
+    """
+    existing = mapping.get(key)
+    if existing is not None and existing != members:
+        raise DeduplicationError(
+            f"{kind} identifier collision: {key} was derived for two different member sets "
+            f"({len(existing)} and {len(members)} members); change the identifier scheme"
+        )
+    if existing is not None:
+        raise DeduplicationError(f"{kind} identifier {key} was derived twice for one member set")
+    mapping[key] = members
 
 
 @dataclass(frozen=True)
@@ -152,9 +174,12 @@ def exact_clusters(items: Sequence[DedupItem]) -> list[ExactCluster]:
     for item in items:
         by_key[item.question_normalized].append(item)
     clusters = []
+    seen: dict[str, tuple[str, ...]] = {}
     for key, members in by_key.items():
         members = sorted(members, key=lambda member: member.item_id)
         ids = tuple(member.item_id for member in members)
+        cluster_id = stable_id("dup", CLUSTER_ID_SCHEME, *ids)
+        _insert_unique(seen, cluster_id, ids, "deduplication cluster")
         if len(members) == 1:
             tier = "singleton"
         elif len({member.question for member in members}) == 1:
@@ -163,7 +188,7 @@ def exact_clusters(items: Sequence[DedupItem]) -> list[ExactCluster]:
             tier = "normalization_equivalent"
         clusters.append(
             ExactCluster(
-                cluster_id=stable_id("dup", CLUSTER_ID_SCHEME, *ids),
+                cluster_id=cluster_id,
                 item_ids=ids,
                 question_normalized=key,
                 representative=members[0].question,
@@ -205,6 +230,11 @@ def find_candidates(
         if score >= settings.candidate_threshold:
             candidates.append(_validate_pair(ordered[i], ordered[j], score))
     sensitivity = {f"{threshold:.2f}": count for threshold, count in counts.items()}
+    pair_ids: dict[str, tuple[str, ...]] = {}
+    for candidate in candidates:
+        _insert_unique(
+            pair_ids, candidate.pair_id, (candidate.cluster_a, candidate.cluster_b), "pair"
+        )
     return sorted(candidates, key=lambda c: (c.cluster_a, c.cluster_b)), sensitivity
 
 
@@ -226,6 +256,60 @@ def _validate_pair(first: ExactCluster, second: ExactCluster, score: float) -> C
     )
 
 
+def _same_question_chain(
+    decisions: Mapping[tuple[str, str], tuple[str, str]], start: str, goal: str
+) -> list[str]:
+    """Shortest chain of same_question decisions linking two clusters (cluster IDs)."""
+    neighbours: dict[str, set[str]] = defaultdict(set)
+    for (a, b), (verdict, _) in decisions.items():
+        if verdict == "same_question":
+            neighbours[a].add(b)
+            neighbours[b].add(a)
+    previous: dict[str, str | None] = {start: None}
+    queue = deque([start])
+    while queue:
+        node = queue.popleft()
+        if node == goal:
+            break
+        for nxt in sorted(neighbours[node]):
+            if nxt not in previous:
+                previous[nxt] = node
+                queue.append(nxt)
+    chain: list[str] = []
+    step: str | None = goal
+    while step is not None:
+        chain.append(step)
+        step = previous[step]
+    return chain[::-1]
+
+
+def _check_distinct_decisions(
+    decisions: Mapping[tuple[str, str], tuple[str, str]],
+    reviewed_items: Mapping[tuple[str, str], tuple[str, str]],
+    families: _UnionFind,
+) -> None:
+    """Reject a distinct decision between clusters that same_question decisions join."""
+    problems = []
+    for (a, b), (verdict, _) in sorted(decisions.items()):
+        if verdict == "distinct" and families.find(a) == families.find(b):
+            chain = _same_question_chain(decisions, a, b)
+            links = [
+                "=".join(reviewed_items[(min(x, y), max(x, y))])
+                for x, y in itertools.pairwise(chain)
+            ]
+            first, second = reviewed_items[(a, b)]
+            problems.append(
+                f"{first} and {second} are marked distinct, but same_question decisions "
+                f"join them ({'; '.join(links)})"
+            )
+    if problems:
+        raise DeduplicationError(
+            "inconsistent review decisions: " + " | ".join(problems) + ". Change one of the "
+            "decisions; same_question decisions combine, so they cannot coexist with this "
+            "distinct decision"
+        )
+
+
 def deduplicate(
     items: Sequence[DedupItem], settings: NearDuplicateConfig, reviews: ReviewFile
 ) -> DedupResult:
@@ -238,6 +322,7 @@ def deduplicate(
 
     # Review decisions, keyed by the cluster pair they concern.
     decisions: dict[tuple[str, str], tuple[str, str]] = {}
+    reviewed_items: dict[tuple[str, str], tuple[str, str]] = {}
     manual: list[tuple[str, str, str]] = []
     candidate_pairs = {(c.cluster_a, c.cluster_b) for c in candidates}
     for review in reviews.decisions:
@@ -252,10 +337,16 @@ def deduplicate(
                     "duplicates always share a family"
                 )
             continue
+        if review.pair_id is not None and review.pair_id != _pair_id(a, b):
+            raise DeduplicationError(
+                f"review decision for {list(review.pair)} names {review.pair_id}, but these "
+                f"items form pair {_pair_id(a, b)}"
+            )
         previous = decisions.get((a, b))
         if previous is not None and previous[0] != review.decision:
             raise DeduplicationError(f"conflicting review decisions for clusters {a} and {b}")
         decisions[(a, b)] = (review.decision, review.rationale)
+        reviewed_items.setdefault((a, b), review.pair)
         if (a, b) not in candidate_pairs:
             manual.append((a, b, review.decision))
     for index, c in enumerate(candidates):
@@ -268,13 +359,14 @@ def deduplicate(
     for (a, b), (verdict, _) in decisions.items():
         if verdict == "same_question":
             families.union(a, b)
+    _check_distinct_decisions(decisions, reviewed_items, families)
     members_of_cluster = {c.cluster_id: c.item_ids for c in clusters}
     family_members: dict[str, tuple[str, ...]] = {}
     family_of_cluster: dict[str, str] = {}
     for cluster_ids in families.groups():
         item_ids = tuple(sorted(i for cid in cluster_ids for i in members_of_cluster[cid]))
         family_id = stable_id("fam", FAMILY_ID_SCHEME, *item_ids)
-        family_members[family_id] = item_ids
+        _insert_unique(family_members, family_id, item_ids, "family")
         family_of_cluster.update(dict.fromkeys(cluster_ids, family_id))
 
     # Leakage groups: families linked by any candidate edge share a partition.
@@ -285,9 +377,8 @@ def deduplicate(
     group_of_family: dict[str, str] = {}
     for family_ids in groups.groups():
         group_id = stable_id("grp", GROUP_ID_SCHEME, *family_ids)
-        group_members[group_id] = tuple(
-            sorted(i for fid in family_ids for i in family_members[fid])
-        )
+        members = tuple(sorted(i for fid in family_ids for i in family_members[fid]))
+        _insert_unique(group_members, group_id, members, "leakage group")
         group_of_family.update(dict.fromkeys(family_ids, group_id))
     largest = max((len(m) for m in group_members.values()), default=0)
     if largest > settings.max_leakage_group_items:
@@ -298,9 +389,6 @@ def deduplicate(
 
     family_of_item = {i: fid for fid, ids in family_members.items() for i in ids}
     group_of_item = {i: group_of_family[family_of_item[i]] for i in family_of_item}
-    for ids in (family_members, group_members):
-        if len(ids) != len(set(ids)):  # pragma: no cover - dict keys are unique by construction
-            raise DeduplicationError("identifier collision")
     return DedupResult(
         clusters=tuple(clusters),
         candidates=tuple(candidates),

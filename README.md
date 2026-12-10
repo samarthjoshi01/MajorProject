@@ -2,7 +2,7 @@
 
 CQDP is a final-year research project on hallucination-resistant LLM generation. It studies whether controlled linguistic properties of a query change the hallucination, quality and compute trade-offs of decoding actions on a frozen LLM, and whether a lightweight constrained selector can exploit that on unseen queries.
 
-**Status: Phase 1 (dataset engineering) implemented on branch `phase-1-dataset-engineering`, pending review.** The TruthfulQA pipeline builds a versioned, deduplicated dataset with a leakage-safe train, calibration and test split. No query variant, model output, experiment or result exists yet. The research design is in [`docs/research/`](docs/research/), the milestone plan in [`PLANS.md`](PLANS.md), working rules in [`AGENTS.md`](AGENTS.md) and approved versus provisional decisions in [`docs/decisions/`](docs/decisions/README.md).
+**Status: Phase 1 (dataset engineering) conditionally approved, with closure corrections on branch `phase-1-dataset-engineering`; not merged into `main`.** The TruthfulQA pipeline builds a versioned, deduplicated dataset with a human-reviewed near-duplicate record and a leakage-safe train, calibration and test split. No query variant, model output, experiment or result exists yet. The research design is in [`docs/research/`](docs/research/), the milestone plan in [`PLANS.md`](PLANS.md), working rules in [`AGENTS.md`](AGENTS.md) and approved versus provisional decisions in [`docs/decisions/`](docs/decisions/README.md).
 
 ## Requirements
 
@@ -37,15 +37,15 @@ uv run cqdp config hash configs/base.yaml
 uv run cqdp data fetch      # download the pinned TruthfulQA file and verify its SHA-256 (network)
 uv run cqdp data build      # validate, normalise, identify, deduplicate (offline)
 uv run cqdp data split      # grouped, stratified 60/20/20 train/calibration/test split (offline)
-uv run cqdp data validate   # 18 checksum, lineage, reproducibility and leakage checks (offline)
+uv run cqdp data validate   # 19 checksum, lineage, reproducibility, reference and leakage checks (offline)
 uv run cqdp data report     # descriptive report and manifest bundle under data/manifests/
 ```
 
-Defaults: `configs/data/truthfulqa_generation.yaml` (source pinned to a Hub commit and file checksum, near-duplicate settings) and `configs/data/split_grouped_60_20_20.yaml` (split protocol). Outputs go under `CQDP_DATA_ROOT`. Every artifact is content-addressed and never overwritten: re-running a stage reports `unchanged`, and a different result for the same ID stops with a conflict error. Exit codes: 0 success, 1 failure (for example a failed check), 2 invalid input or configuration.
+Defaults: `configs/data/truthfulqa_generation.yaml` (source pinned to a Hub commit and file checksum, near-duplicate settings, and the curation review file `configs/data/reviews/truthfulqa_generation_review_v1.yaml`) and `configs/data/split_grouped_60_20_20.yaml` (split protocol). Outputs go under `CQDP_DATA_ROOT`. Every artifact is content-addressed and never overwritten: re-running a stage reports `unchanged`, and a different result for the same ID stops with a conflict error. Exit codes: 0 success, 1 failure (for example a failed check), 2 invalid input or configuration.
 
-Later stages read data with `cqdp.data.loading.load_partition`, which verifies checksums, reruns the leakage checks and refuses the final test partition unless `allow_final_test=True`.
+Later stages read data with `cqdp.data.loading.load_partition`, which verifies checksums, reruns the leakage checks and refuses the final test partition unless `allow_final_test=True`. Any stage that derives labels from reference answers must first call `cqdp.data.references.require_resolved_references`, because two items have contradictory references that are recorded as unresolved.
 
-Documentation: [source verification](docs/data/truthfulqa_source.md), [schema](docs/data/dataset_schema.md), [deduplication](docs/data/deduplication.md), [split protocol](docs/data/split_protocol.md), [ADR 0002](docs/decisions/0002-phase1-dataset-engineering.md).
+Documentation: [source verification](docs/data/truthfulqa_source.md), [schema](docs/data/dataset_schema.md), [deduplication](docs/data/deduplication.md), [split protocol](docs/data/split_protocol.md), [ADR 0002](docs/decisions/0002-phase1-dataset-engineering.md), [ADR 0003](docs/decisions/0003-phase1-closure.md).
 
 ## Configuration
 
@@ -66,7 +66,7 @@ uv run mypy
 uv run pytest
 ```
 
-pytest measures coverage (minimum 80%) and blocks all network access during the test run. The same checks run in GitHub Actions on Ubuntu and Windows (`.github/workflows/ci.yml`).
+pytest reports total coverage with branch measurement enabled (minimum 80%) and blocks all network access during the test run. The same checks run in GitHub Actions on Ubuntu and Windows (`.github/workflows/ci.yml`).
 
 ## Repository layout
 

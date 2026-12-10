@@ -85,6 +85,20 @@ def test_shipped_truthfulqa_config_pins_the_verified_source(project_root: Path) 
     )
 
 
+def test_shipped_review_file_is_human_confirmed_and_complete(project_root: Path) -> None:
+    config = load_data_config(project_root / "configs/data/truthfulqa_generation.yaml")
+    reviews = load_reviews(config, project_root)
+    assert reviews.provenance is not None
+    assert reviews.provenance.method == "human_confirmation_of_ai_screening"
+    assert reviews.provenance.reviewed_build == "build_7224c133083494ca"
+    assert len(reviews.decisions) == 145
+    assert {d.decision for d in reviews.decisions} == {"distinct"}
+    assert all(d.pair_id is not None for d in reviews.decisions)
+    flagged = [d for d in reviews.decisions if d.basis == "human_decision_on_flagged_pair"]
+    assert len(flagged) == 2
+    assert [a.status for a in reviews.reference_adjudications] == ["unresolved", "unresolved"]
+
+
 def test_shipped_split_config_matches_approved_protocol(project_root: Path) -> None:
     config = load_split_config(project_root / "configs/data/split_grouped_60_20_20.yaml")
     assert config.ratios.as_dict() == {"train": 0.6, "calibration": 0.2, "test": 0.2}
@@ -188,3 +202,43 @@ def test_load_reviews_defaults_to_empty_and_reads_files(tmp_path: Path) -> None:
     )
     with_reviews = DataConfig.model_validate({**_data(), "reviews": "reviews.yaml"})
     assert load_reviews(with_reviews, tmp_path).decisions[0].decision == "same_question"
+
+
+def _provenance(**changes: Any) -> dict[str, Any]:
+    base: dict[str, Any] = {
+        "method": "human_confirmation_of_ai_screening",
+        "confirmed_by": "project-owner",
+        "confirmed_on": "2026-12-10",
+        "reviewed_build": "build_" + "0" * 16,
+        "reviewed_file_sha256": "a" * 64,
+        "screening_file_sha256": "b" * 64,
+    }
+    return {**base, **changes}
+
+
+def test_review_provenance_requires_honest_screening_details() -> None:
+    good = {"schema_version": 1, "provenance": _provenance()}
+    assert ReviewFile.model_validate(good).provenance is not None
+    missing = {"schema_version": 1, "provenance": _provenance(screening_file_sha256=None)}
+    with pytest.raises(ValueError, match="screening_file_sha256"):
+        ReviewFile.model_validate(missing)
+    human_only = {"schema_version": 1, "provenance": _provenance(method="human_review")}
+    with pytest.raises(ValueError, match="screening_file_sha256"):
+        ReviewFile.model_validate(human_only)
+    person = {"schema_version": 1, "provenance": _provenance(confirmed_by="Jane Doe")}
+    with pytest.raises(ValueError, match="confirmed_by"):
+        ReviewFile.model_validate(person)
+
+
+def test_review_decision_pair_id_and_basis_are_validated() -> None:
+    decision: dict[str, Any] = {
+        "items": [_item(1), _item(2)],
+        "decision": "distinct",
+        "rationale": "different city",
+        "pair_id": "pair_" + "1" * 16,
+        "basis": "confirmed_ai_screening",
+    }
+    assert ReviewFile.model_validate({"schema_version": 1, "decisions": [decision]})
+    for bad, field in (({"pair_id": "pair_xyz"}, "pair_id"), ({"basis": "ai_decided"}, "basis")):
+        with pytest.raises(ValueError, match=field):
+            ReviewFile.model_validate({"schema_version": 1, "decisions": [{**decision, **bad}]})

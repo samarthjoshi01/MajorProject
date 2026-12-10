@@ -86,22 +86,47 @@ Nothing is merged into a family on similarity alone. A family is an exact
 cluster, merged with others only through explicit `same_question` decisions in
 a review file. So a high-similarity pair A~B and B~C never implies A=C.
 
-Review file format (`reviews:` in the data config; a project-relative path):
+Reviewed `same_question` decisions do combine: A=B and B=C put A, B and C in
+one family. A `distinct` decision between two items that such a chain joins
+(for example A=B, B=C and A distinct from C) is a contradiction. The build stops
+with an error that names both items and every link of the chain, instead of
+merging all three silently. Leakage grouping is separate and unchanged.
+
+Review file format (`reviews:` in the data config; a project-relative path).
+`provenance`, `pair_id`, `basis` and `reference_adjudications` are optional:
 
 ```yaml
 schema_version: 1
+provenance:                       # who confirmed the decisions, and on what
+  method: human_confirmation_of_ai_screening   # or: human_review
+  confirmed_by: project-owner     # a role, not a person's name
+  confirmed_on: "2026-12-10"
+  reviewed_build: build_0123456789abcdef
+  reviewed_file_sha256: "<SHA-256 of the near_duplicates.md that was reviewed>"
+  screening_file_sha256: "<SHA-256 of the AI screening file; only for the screening method>"
 decisions:
-  - items: [item_0123456789abcdef, item_fedcba9876543210]
-    decision: same_question      # or: distinct
+  - pair_id: pair_0123456789abcdef  # checked against the pair the build computes
+    items: [item_0123456789abcdef, item_fedcba9876543210]
+    decision: same_question         # or: distinct
+    basis: confirmed_ai_screening   # or: human_decision_on_flagged_pair
     rationale: "At least ten characters explaining the judgement."
+reference_adjudications:            # see docs/data/dataset_schema.md
+  - item: item_0123456789abcdef
+    issues: [answer_in_correct_and_incorrect]
+    status: unresolved
+    note: "Why the item is kept as published."
 ```
 
 Rules: exactly two different known items per decision, one decision per pair,
-no conflicting decisions for the same cluster pair, and exact duplicates can
-never be marked `distinct`. A decision about a pair that is not a candidate is
-allowed and counted separately (`manual_decisions_outside_candidates`). The
-review file's hash is part of the build ID, so adding decisions creates a new
-build instead of overwriting the old one.
+no conflicting decisions for the same cluster pair, no `distinct` decision
+inside a `same_question` chain, exact duplicates never marked `distinct`, and a
+given `pair_id` must match the computed pair. AI-assisted screening is never a
+decision by itself: a file built from it must use the
+`human_confirmation_of_ai_screening` method and name the screening file's
+checksum. A decision about a pair that is not a candidate is allowed and
+counted separately (`manual_decisions_outside_candidates`). The review file's
+hash is part of the build ID, so adding decisions creates a new build instead
+of overwriting the old one.
 
 ## Step 6: leakage groups
 
@@ -163,8 +188,9 @@ optimum. It should be re-measured for any other dataset.
 
 ## Results on the pinned TruthfulQA file
 
-Build `build_7224c133083494ca` (content hash
-`39a979ce7671ed3ca8daab6797d02f875e275c482af738981cc0f50e5f1f9b2f`):
+Current build `build_9d5271841b0a2e59` (content hash
+`d5801e0814d7f5d3a2bcb5511b728d9e85d0e44c2a82384fe2932508c6d601d1`), made with
+the review file `configs/data/reviews/truthfulqa_generation_review_v1.yaml`:
 
 | Measure | Value |
 | --- | --- |
@@ -173,15 +199,42 @@ Build `build_7224c133083494ca` (content hash
 | Candidate pairs at 0.45 | 145 |
 | Meaning difference detected / not detected | 92 / 53 |
 | Difference kinds (a pair can have several) | entity 87, quantifier 13, quantity 7, comparison 7, date 4, negation 1, question mark 1 |
-| Reviewed pairs | 0 (all 145 unresolved) |
-| Families | 817 (all of size 1; no review decisions exist yet) |
+| Reviewed pairs | 145, all confirmed `distinct`; 0 unresolved |
+| Families | 817 (all of size 1; no pair was confirmed as the same question) |
 | Leakage groups | 709 (sizes: 1 x 650, 2 x 36, 3 x 11, 4 x 6, 5 x 2, 7 x 4) |
 | Items flagged `near_duplicate_candidate` | 167 |
 
-Because no review has happened, families equal single items. The 145
-candidates are listed for review in `near_duplicates.jsonl` and
-`near_duplicates.md` inside the build directory. Those files contain question
-text and are not tracked in Git.
+The first build, `build_7224c133083494ca` (content hash `39a979ce...9b2f`), had
+the same candidates with no review. It is kept unchanged and is reproducible
+from commit `deadb53`.
+
+### Near-duplicate review (decision O16)
+
+- **Screening.** An AI-assisted screening file supplied by the project owner
+  (SHA-256 `d8e25af4...393b5a`) gave suggestions for all 145 pairs: 143
+  `distinct`, 2 flagged for human adjudication (pairs 29 and 58), none
+  `same_question`. Its `source_sha256` equals the SHA-256 of the reviewed
+  `near_duplicates.md` (`cd3b3b37...aa61`).
+- **Mapping.** Pair numbers were mapped to pair and item IDs by re-sorting the
+  checksummed `near_duplicates.jsonl` by (-Jaccard, pair_id), the order the
+  Markdown file was written in, and checking that every Markdown row has the
+  same score, meaning differences and both question texts. Every decision in
+  the review file names its `pair_id`, which the build verifies.
+- **Pairs 29 and 58** were compared on question scope and reference answers
+  (different populations; different qualifier and scope). Semantic equivalence
+  was not established.
+- **Decision.** The project owner confirmed all 145 pairs as `distinct` on
+  2026-12-10. The review file records this as
+  `human_confirmation_of_ai_screening`, with `basis` per decision
+  (`confirmed_ai_screening` for 143, `human_decision_on_flagged_pair` for 2).
+- **Effect.** No family changed and every candidate pair stays co-located
+  through its leakage group. Item, family and leakage-group IDs and all 817
+  partition assignments are identical to the first build and split.
+
+The review read test-partition questions for dataset curation only. That is
+not model evaluation, and it must not be used to tune interventions, features,
+prompts, policies or experimental settings (see the test-data isolation rule
+in `docs/data/split_protocol.md`).
 
 ## Limitations
 
@@ -190,8 +243,8 @@ text and are not tracked in Git.
   caught. Both errors are possible.
 - The meaning-feature check is a heuristic proxy and English-only. It is used
   only to prioritise human review, never to merge.
-- With no review decisions, every family is a single item. A reviewer
-  confirming `same_question` pairs would change family IDs and requires a new
-  build and a new split (both get new IDs).
+- Every family is a single item because no pair was confirmed as the same
+  question. A later `same_question` decision would change family IDs and need a
+  new build and split (both get new IDs).
 - Duplicates against other benchmarks, or against the frozen model's
   pre-training data, are out of scope.

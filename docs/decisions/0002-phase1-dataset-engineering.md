@@ -1,6 +1,6 @@
 # ADR 0002: Phase 1 dataset engineering
 
-- Status: Accepted for Phase 1, pending independent review of the `phase-1-dataset-engineering` branch
+- Status: Accepted; conditionally approved in the independent Phase 1 review of 2026-12-10, with closure corrections in [ADR 0003](0003-phase1-closure.md)
 - Date: 2026-12-10
 - Scope: Phase 1 only (TruthfulQA ingestion, deduplication, families, leakage groups, split, validation)
 
