@@ -144,7 +144,7 @@ human annotation (open items O2, O24, O26).
 | Factuality labels (truthfulness, hallucination) | **Blocked**: no approved judge, human annotation deferred | rubric |
 
 Engineering scope requested in the revised brief (pipeline, O25 investigation, tests,
-documentation, backup, handoff) is complete for review. **The reduced pilot is not
+documentation, backup, handoff) is complete; engineering conditionally approved and merged (`ca455a5`). **The reduced pilot is not
 sufficient for confirmatory research or for estimating effect sizes.**
 
 ## 5. Deferred work

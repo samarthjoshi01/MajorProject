@@ -112,9 +112,9 @@ Authorised by the project owner on 2026-12-12. Engineering conditionally approve
 | E13 | Quantisation not implemented; any 8-bit or 4-bit run is a separate, approved experimental condition. | Instructed |
 | E14 | Experiment tracking stays JSONL, manifests and text-free reports (no tracking service). | Implementation choice (O14 deferred) |
 
-## 1g. Phase 4: evaluation and preliminary pilot, for independent review (2026-12-12)
+## 1g. Phase 4: evaluation and preliminary pilot, engineering conditionally approved and merged (2026-12-12)
 
-Authorised by the project owner on 2026-12-12; execution scope revised by the owner the same day to prioritise engineering completion and Phase 4.5 preparation. Implemented on branch `phase-4-evaluation-and-pilot` and opened as a pull request for independent review; **not merged, not yet approved**. Details in [ADR 0007](0007-phase4-evaluation.md) and [docs/evaluation/](../evaluation/README.md).
+Authorised by the project owner on 2026-12-12; execution scope revised by the owner the same day to prioritise engineering completion and Phase 4.5 preparation. Implemented on branch `phase-4-evaluation-and-pilot`; engineering **conditionally approved** by the owner on the basis of the implementation summary and merged into `main` as `ca455a5` (pull request 6, regular merge) after the pre-merge safeguards were verified. Factuality labels stay blocked, O19 and O25 stay open, the remaining pilot generations stay deferred and Phase 2 scientific acceptance stays pending. Details in [ADR 0007](0007-phase4-evaluation.md) and [docs/evaluation/](../evaluation/README.md).
 
 | ID | Decision | Basis |
 | --- | --- | --- |
