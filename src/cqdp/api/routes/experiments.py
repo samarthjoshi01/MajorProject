@@ -47,11 +47,18 @@ def metrics(
         return {"evaluation_id": None, "actions": []}
     report = store.summary(eid)
     actions = []
+    baseline = report["summary"]["actions"].get("A01", {}).get("cost", {}).get("latency_s_mean")
     for key, action in report["summary"]["actions"].items():
         fam = method_family(key, action["aggregation_method"])
         if family and fam != family:
             continue
-        actions.append({"action_key": key, "family": fam, **action})
+        cost = dict(action["cost"])
+        mean = cost.get("latency_s_mean")
+        # Presentation ratio of two stored report means (not a new metric).
+        cost["latency_ratio_vs_a01"] = (
+            round(mean / baseline, 3) if mean is not None and baseline else None
+        )
+        actions.append({"action_key": key, "family": fam, **action, "cost": cost})
     return {
         "evaluation_id": eid,
         "schema": report["schema"],

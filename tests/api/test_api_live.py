@@ -120,6 +120,19 @@ def test_input_limits(tmp_path: Path, body: dict[str, object], status: int) -> N
     assert client_for(studio).post("/api/inference/generate", json=body).status_code == status
 
 
+def test_inference_status_reports_the_enforced_limits(tmp_path: Path) -> None:
+    studio, _ = synthetic_studio(tmp_path)
+    body = client_for(studio).get("/api/inference/status").json()
+    settings = studio.settings
+    assert body["limits"] == {
+        "max_question_chars": settings.max_question_chars,
+        "max_new_tokens": settings.max_new_tokens_limit,
+        "confirm_generations_above": settings.confirm_generations_above,
+        "max_generations_per_job": settings.max_generations_per_job,
+    }
+    assert body["jobs_active"] is False
+
+
 def test_queue_dedup_cancel_and_busy(tmp_path: Path) -> None:
     studio, _ = synthetic_studio(tmp_path, backend_delay=0.3, max_queued_jobs=2)
     client = client_for(studio)

@@ -64,7 +64,11 @@ def test_importing_cqdp_loads_no_heavy_libraries(project_root: Path) -> None:
         "import pyarrow, pyarrow.parquet\n"
         "baseline = set(sys.modules)\n"
         "import pkgutil, importlib, cqdp\n"
+        "import importlib.util\n"
+        "studio = importlib.util.find_spec('fastapi') is not None\n"
         "for m in pkgutil.walk_packages(cqdp.__path__, 'cqdp.'):\n"
+        "    if m.name.startswith('cqdp.api.') and not studio:\n"
+        "        continue  # Phase 4.5 web API: needs the optional studio extra\n"
         "    importlib.import_module(m.name)\n"
         "import cqdp.envinfo\n"
         "cqdp.envinfo.collect_environment()\n"
@@ -144,7 +148,11 @@ def test_core_dependencies_stay_lightweight(project_root: Path) -> None:
     core = sorted(re.split(r"[<>=!~ ]", d, maxsplit=1)[0].lower() for d in project["dependencies"])
     assert core == ["pyarrow", "pydantic", "pyyaml"]
     extras = project.get("optional-dependencies", {})
-    assert set(extras) <= {"nlp", "embeddings", "inference"}
+    assert set(extras) <= {"nlp", "embeddings", "inference", "studio"}
+    # Phase 4.5: the Research Studio web stack is optional and never part of the core install.
+    assert sorted(
+        re.split(r"[<>=!~ ]", d, maxsplit=1)[0].lower() for d in extras.get("studio", [])
+    ) == ["fastapi", "uvicorn"]
     # Phase 3: the generator stack is optional and never part of the core install.
     assert sorted(
         re.split(r"[<>=!~ ]", d, maxsplit=1)[0].lower() for d in extras.get("inference", [])

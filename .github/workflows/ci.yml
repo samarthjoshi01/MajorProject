@@ -83,7 +83,7 @@ jobs:
           enable-cache: true
 
       - name: Install from lockfile (all extras)
-        run: uv sync --locked --extra nlp --extra embeddings --extra inference
+        run: uv sync --locked --extra nlp --extra embeddings --extra inference --extra studio
 
       - name: Data root outside the checkout
         run: echo "CQDP_DATA_ROOT=$RUNNER_TEMP/cqdp-data" >> "$GITHUB_ENV"
@@ -112,6 +112,7 @@ jobs:
           uv run cqdp decoding list
           uv run cqdp decoding validate
           uv run cqdp inference --help
+          uv run cqdp studio --help
 
       - name: Ruff lint
         run: uv run ruff check .
@@ -124,6 +125,41 @@ jobs:
 
       - name: pytest (whole-package coverage)
         run: uv run pytest
+
+  frontend:
+    # Phase 4.5 Research Studio frontend: pinned lockfile, type check, component
+    # tests and the production build. The Playwright journeys need the private
+    # restored artifacts and run locally (docs/dashboard/TESTING.md), not in CI.
+    name: frontend / ${{ matrix.os }} / Node 22
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install from lockfile
+        run: npm ci
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Component tests
+        run: npm test
+
+      - name: Production build
+        run: npm run build
 
   llm-smoke:
     # Manual only: fetches the approved 1 GB Qwen2.5-0.5B-Instruct checkpoint

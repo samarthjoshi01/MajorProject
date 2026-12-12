@@ -404,6 +404,9 @@ class RecordedStore:
         det = data.manifest["deterministic"]
         actions = Counter(g.request.action_id for g in data.generations)
         statuses = Counter(g.completion_status for g in data.generations)
+        by_action: dict[str, Counter[str]] = {}
+        for g in data.generations:
+            by_action.setdefault(g.request.action_id, Counter())[g.completion_status] += 1
         queries = {g.query.query_id for g in data.generations}
         verification = data.decoding_verification
         return {
@@ -414,6 +417,9 @@ class RecordedStore:
             "unique_questions": len(queries),
             "generations_by_action": dict(sorted(actions.items())),
             "completion_statuses": dict(sorted(statuses.items())),
+            "completion_by_action": {
+                k: dict(sorted(v.items())) for k, v in sorted(by_action.items())
+            },
             "failures": len(data.failures),
             "decoding_verification": None
             if verification is None

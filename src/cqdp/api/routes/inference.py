@@ -47,7 +47,17 @@ def _check_budget(studio: Studio, total: int, confirmed: bool) -> None:
 @router.get("/inference/status", summary="Live model state (verified files, loaded or not)")
 def inference_status(studio: StudioDep) -> dict[str, Any]:
     _ = studio.live
-    return {"model": studio.models.status(check=True), "jobs_active": studio.jobs.busy()}
+    settings = studio.settings
+    return {
+        "model": studio.models.status(check=True),
+        "jobs_active": studio.jobs.busy(),
+        "limits": {
+            "max_question_chars": settings.max_question_chars,
+            "max_new_tokens": settings.max_new_tokens_limit,
+            "confirm_generations_above": settings.confirm_generations_above,
+            "max_generations_per_job": settings.max_generations_per_job,
+        },
+    }
 
 
 @router.post(
