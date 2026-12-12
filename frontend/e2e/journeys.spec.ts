@@ -17,7 +17,7 @@ test.describe("Journey A: recorded research results", () => {
     await expect(page.getByRole("heading", { name: "Research overview" })).toBeVisible();
     await expect(page.getByText("Backend connected")).toBeVisible();
     await expect(page.getByText("12 smoke + 5 further pilot")).toBeVisible();
-    await expect(page.getByText("789/1,380").first()).toBeVisible();
+    await expect(page.getByText(/^789 \/ 1,380$/).first()).toBeVisible();
     await expect(page.getByText("Not evaluated").first()).toBeVisible();
     await expect(page.getByRole("figure", { name: "Answer coverage by action" })).toBeVisible();
     await noHorizontalOverflow(page);

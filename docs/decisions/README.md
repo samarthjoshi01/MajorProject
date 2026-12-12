@@ -89,7 +89,7 @@ Decided by the project owner in the Phase 3 authorisation of 2026-12-12; recorde
 | --- | --- | --- |
 | G1 | **Revised roadmap**: 0 foundation (complete), 1 dataset (complete), 2 interventions and features (engineering complete, scientific acceptance pending), 3 frozen LLM inference and decoding engine, 4 hallucination evaluation and preliminary pilots, **4.5 Research Demonstration Dashboard (Streamlit)**, **human annotation and scientific validation gate**, 5 statistical interaction analysis, 6 response-surface modelling, 7 CQDP policy controller, 8 main experiments, ablations and generalisation, 9 application, paper and submission. | Approved |
 | G2 | **Phase 2 human annotation is deferred until after Phase 4.5.** Phase 2 engineering stays approved and scientific acceptance stays pending. Phases 3 and 4 may use original training questions. Unaudited variants only in explicitly authorised exploratory experiments, never as validated interventions. Audit packages are preserved; quarantined variants stay quarantined; no annotation, agreement or acceptance result may be fabricated; annotation resumes after Phase 4.5 and before any confirmatory analysis; the reduced preliminary audit does not satisfy the confirmatory acceptance criteria. Supersedes earlier instructions requiring annotation before Phase 3 engineering; validation requirements for confirmatory experiments are unchanged. | Approved |
-| G3 | **Phase 4.5 dashboard** specified in [phase4_5_dashboard.md](../research/phase4_5_dashboard.md): real outputs only, no fabricated labels or risk scores, no simulated controller, automatic CQDP selection stated as a Phase 7 feature. | Approved milestone; implemented as the React and FastAPI Research Studio (section 1h), pending review |
+| G3 | **Phase 4.5 dashboard** specified in [phase4_5_dashboard.md](../research/phase4_5_dashboard.md): real outputs only, no fabricated labels or risk scores, no simulated controller, automatic CQDP selection stated as a Phase 7 feature. | Approved milestone; implemented as the React and FastAPI Research Studio (section 1h), awaiting merge approval |
 
 ## 1f. Phase 3: engineering conditionally approved and merged (2026-12-12)
 
@@ -134,7 +134,7 @@ Authorised by the project owner on 2026-12-12; execution scope revised by the ow
 | V14 | Abstention patterns revised during development before any reported result; the superseded development evaluation was kept aside, unreported. | Implementation choice, disclosed |
 | V15 | Backup archive of Phase 1-4 artifacts stored outside the execution container (project files), never committed; restoration verified without inference. | Instructed |
 
-## 1h. Phase 4.5: CQDP Research Studio (2026-12-12; pending independent review)
+## 1h. Phase 4.5: CQDP Research Studio (2026-12-12; closure complete, awaiting merge approval)
 
 Specified by the project owner on 2026-12-12: a React frontend and FastAPI backend replace the Streamlit plan of G3, with recorded and live modes and the integrity rules of the Phase 4.5 handoff. Implemented on branch `phase-45-research-studio`; not merged. Details in [ADR 0008](0008-phase45-research-studio.md) and [docs/dashboard/](../dashboard/README.md).
 
@@ -145,6 +145,11 @@ Specified by the project owner on 2026-12-12: a React frontend and FastAPI backe
 | S3 | Optional `studio` extra; the core install is unchanged. | Implemented |
 | S4 | Live outputs (pinned 0.5B model only) are stored under `<data root>/studio/`, labelled live, seeded in the `studio-live-v1` namespace and never enter an experiment. | Implemented |
 | S5 | Local only (127.0.0.1, no authentication); public deployment out of scope. | Implemented |
+| S6 | Windows is a supported demonstration platform: `scripts/studio.ps1` is the simplest start, tested by the `studio-windows` CI job under Windows PowerShell 5.1 on a synthetic placeholder archive; restoring the private archive on Windows is a manual checklist ([WINDOWS_SETUP.md](../dashboard/WINDOWS_SETUP.md)). | Implemented (closure) |
+| S7 | Original-versus-transformed comparisons use the same intervention view as the Query Analyzer: unaudited and pending-audit warnings, quarantine withholding, no variant for inapplicable operators; their live outputs are labelled exploratory. | Implemented (closure) |
+| S8 | Text colours meet WCAG 2.1 AA contrast in both themes (checked with axe-core on all seven pages). | Implemented (closure) |
+| S9 | After Phase 4.5 the next milestone is scientific validation (G2 and the prerequisites in [HUMAN_VALIDATION_HANDOFF.md](../../harness/HUMAN_VALIDATION_HANDOFF.md)), not Phase 5. | Owner's instruction |
+| S10 | Rahul Mehta's co-author trailer is added to commits he contributes to through design, direction, problem-solving or review, never to unrelated maintenance; no history is rewritten ([AGENTS.md](../../AGENTS.md)). | Owner's instruction |
 
 ## 2. Approved research rules for later phases
 

@@ -59,6 +59,10 @@ uv run cqdp models fetch      # Qwen2.5-0.5B-Instruct (about 1 GB), needed for l
 
 ## Starting the Studio
 
+On Windows, start with the [beginner Windows setup guide](WINDOWS_SETUP.md): it covers the
+prerequisites, the archive restore (`-RestoreArchive`), recorded and live modes,
+troubleshooting and a local verification checklist.
+
 One command checks the tools, installs the locked dependencies, verifies the restored
 artifacts, builds the frontend, starts the API on `127.0.0.1:8000` (which also serves the
 built frontend) and opens the browser:
