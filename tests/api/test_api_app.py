@@ -61,3 +61,39 @@ def test_cli_registers_the_studio_group() -> None:
     assert args.port == 8123
     assert args.no_live is True
     assert build_parser().parse_args(["studio", "verify"]).studio_command == "verify"
+
+
+def test_capabilities_are_counted_from_the_versioned_configs() -> None:
+    from cqdp.features.registry import REGISTRY
+
+    settings = StudioSettings(project_root=PROJECT_ROOT, live_inference=False)
+    body = TestClient(create_app(settings, Studio(settings))).get("/api/research/capabilities")
+    assert body.status_code == 200
+    caps = body.json()
+    assert caps["features"]["count"] == len(REGISTRY) == 38
+    assert caps["features"]["groups"] == len({s.group for s in REGISTRY}) == 10
+    assert caps["features"]["heuristic_proxies"] == sum(s.heuristic_proxy for s in REGISTRY)
+    assert sum(g["count"] for g in caps["features"]["by_group"]) == 38
+    assert caps["embedding"]["dimension"] == 384
+    assert caps["interventions"]["count"] == 6
+    interventions = caps["interventions"]
+    assert (interventions["meaning_preserving"], interventions["meaning_altering"]) == (4, 2)
+    assert "ORIGINAL" not in caps["interventions"]["roles"]
+    decoding = caps["decoding"]
+    assert (decoding["actions"], decoding["single_sample"], decoding["multi_sample"]) == (10, 8, 2)
+    assert decoding["multi_sample_sizes"] == [3, 5]
+    assert decoding["variant_ids"] == ["A09-SA1", "A10-SA1"]
+
+
+def test_research_status_roadmap_reflects_the_merged_phase_4_5() -> None:
+    from cqdp.api.services.status import research_statements
+
+    statements = research_statements(PROJECT_ROOT)
+    phases = {p["id"]: p for p in statements["phases"]}
+    assert phases["4.5"]["status"] == "completed_engineering"
+    assert not any(p["status"] == "in_progress" for p in statements["phases"])
+    # Scientific acceptance stays pending: the validation gate is not marked done.
+    assert phases["gate"]["status"] == "pending"
+    for item in statements["open_items"]:
+        assert item["label"]
+        assert item["id"].startswith("O")

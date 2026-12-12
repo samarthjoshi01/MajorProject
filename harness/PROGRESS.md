@@ -971,3 +971,50 @@ Phase 2 human annotation; semantic preservation and manipulation validation; lea
 ### Next step
 
 University evaluation preparation on `v0.4.5-demo`: run the manual checklist in `WINDOWS_SETUP.md` once on the demonstration laptop. No inference, no larger models, no GPU and no Phase 5 until the owner authorises them.
+
+## 2026-12-12 · Final demonstration and presentation refinement (pending owner review)
+
+- **Date / phase:** 2026-12-12, presentation refinement of the merged Phase 4.5 Research Studio. No new research phase was started.
+- **Goal and scope:** make the studio and the README understandable to a university evaluator: lead with what CQDP does, move identifiers and timestamps into provenance views, use readable names, and keep every metric, denominator, exclusion, uncertainty and limitation. Branch `polish/evaluation-presentation` from `main` `db43cb7`.
+- **Not done, by instruction:** the pilot was not resumed, no model was downloaded, no annotation was started, Phases 5-9 were not started, and no Git history was rewritten.
+
+### Changes
+
+| Area | Change |
+| --- | --- |
+| Backend | `GET /api/research/capabilities` counts features, groups, proxies, embedding dimension, operators and decoding actions from the versioned configs (`status.py`, `routes/research.py`). Live answers now carry `provenance` (`fresh`, `cached`, `partly_cached`); **bug fix:** a cache hit was previously labelled "Live generation (new)" (`live.py`). The custom-question notice says "Exploratory transformation ... not human validated" (`analysis.py`). |
+| Research status | Phase 4.5 shown as engineering complete with scientific acceptance pending; O19, O25 and O26 have readable labels (Reference ambiguity, Experimental semantic agreement, Factuality evaluator validation); "lightweight demonstration model" wording (`configs/studio/research_status_v1.yaml`). |
+| Overview | Capabilities grid, six headline metrics, preliminary notice, "Start here" shortcuts, a five-step guided demonstration on real functionality, run IDs and verification times in a collapsed "Technical details and provenance" panel. |
+| Playground | Readable strategy names, Model details expander, research models moved to Methodology, collapsed Effective configuration, Recorded / Freshly generated / Cached demonstration badges, original latency separated from retrieval time, a "Generate fresh" option. |
+| Query Analyzer | Summary strip, all 38 features in compact groups with tooltips, operator names with intended meaning-preserving or meaning-altering role, diff kept, analysis record in an expander, `?q=` prefill. |
+| Decoding Comparison | Question, transformation, strategy, responses, changed features and computational differences in that order; one notice with expandable detail; validation fields and job IDs moved out of the default view; no ranking. |
+| Experiments | Performance, Computational analysis and Detailed analysis tabs; the reference-agreement rates (closer to correct, closer to incorrect, undetermined, excluded conflicts) are now shown with numerators and denominators; a strategy-name legend under each chart. |
+| Methodology | Sections 1-8 (objective, architecture, interventions, features, decoding strategies, experimental methodology, validation scope and limitations, roadmap); roadmap grouped Completed / Next / Planned. |
+| Global | About dialog (version 0.45.0, research preview, verification time, model); IDs moved into technical views in Run Explorer. |
+| Docs | README rewritten for evaluators; the previous pipeline documentation moved unchanged in substance to `docs/PIPELINE.md`; new `docs/screenshots/` (custom questions and aggregates only); `DEMO_WALKTHROUGH.md` rewritten; `API.md` and `docs/dashboard/README.md` updated. |
+| Tests | New backend tests for capabilities and roadmap; live provenance and fresh/cached labels; Vitest for Disclosure, Tabs, PilotBlock provenance and the roadmap; Playwright for experiment tabs, methodology order, about panel, cached-never-fresh, expanders, hidden identifiers and no horizontal overflow at 1280, 1366, tablet and mobile. Integrity tests unchanged. |
+
+### Commands executed and actual outcomes
+
+- `uv run pytest` (with `CQDP_DATA_ROOT`): 775 passed, coverage 92.30%.
+- `ruff check .`: all passed. `ruff format --check .`: 229 files formatted. `mypy src`: no issues in 118 files.
+- `npx vitest run`: 30 passed (9 files). `npm run typecheck`: clean. `npm run build`: success.
+- `npx playwright test --trace off` against the running studio: 34 passed.
+- `cqdp studio verify`: 77/77 checks passed; the pilot remains at 789/1,380 generations (paused, not resumed). No research artifact or checksum changed.
+- Visual review: 10 views x 7 variants (desktop light and dark 1440, laptop 1366, small laptop 1280, tablet 834, mobile light and dark 390), 70 screenshots, no console errors and no axe findings. One horizontal overflow (48 px) on mobile in the original-versus-transformed view was found and fixed; re-captured at 0 px.
+- Screenshot sets are kept outside Git in the private project files: before `CQDP/phase45/review/`, after `CQDP/presentation/after/`.
+
+### Privacy audit
+
+- PR descriptions #2-#9 contained private session links; with the owner's approval they were replaced by `https://claude.ai/code` (originals saved privately in `CQDP/privacy/`).
+- Twelve existing commit messages still contain a session link. They were left unchanged because rewriting history is not allowed; the owner decides whether that matters while the repository is public.
+- The new diff and docs contain no email addresses, local paths, credentials or session links. README screenshots show only custom questions and aggregate metrics, no benchmark question text or raw responses.
+
+### Unresolved issues
+
+- Scientific acceptance items are unchanged (see the Phase 4.5 entry above).
+- Windows manual checklist still to be run on the demonstration laptop.
+
+### Next step
+
+Owner review of the presentation PR. Do not merge without explicit approval.

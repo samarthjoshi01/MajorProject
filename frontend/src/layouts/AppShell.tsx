@@ -1,13 +1,13 @@
-import { ChevronRight, Menu, Moon, PanelLeftClose, PanelLeftOpen, Sun } from "lucide-react";
+import { ChevronRight, Info, Menu, Moon, PanelLeftClose, PanelLeftOpen, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router";
 import { ALL_NAV, NAV } from "@/app/nav";
 import { Wordmark } from "@/components/brand/Logo";
 import { Drawer } from "@/components/ui/Drawer";
-import { Tip, cx } from "@/components/ui/primitives";
+import { Meta, Mono, Tip, cx } from "@/components/ui/primitives";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useTheme } from "@/hooks/useTheme";
-import { shortHash } from "@/services/format";
+import { fmtSeconds, fmtTime, shortHash } from "@/services/format";
 import { useHealth } from "@/services/queries";
 
 function NavList({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: () => void }) {
@@ -70,8 +70,8 @@ function EnvironmentBlock({ collapsed }: { collapsed: boolean }) {
       <p className="eyebrow">Environment</p>
       <div className="flex justify-between gap-2">
         <span>Model</span>
-        <span className="mono truncate text-fg" title={live.repo_id ? `${live.repo_id}@${live.revision}` : undefined}>
-          {live.repo_id ? `Qwen2.5-0.5B@${shortHash(live.revision, 7)}` : "disabled"}
+        <span className="truncate text-fg" title={live.repo_id ? `${live.repo_id}@${live.revision}` : undefined}>
+          {live.repo_id ? "Qwen2.5-0.5B (demo)" : "disabled"}
         </span>
       </div>
       <div className="flex justify-between gap-2">
@@ -80,9 +80,39 @@ function EnvironmentBlock({ collapsed }: { collapsed: boolean }) {
       </div>
       <div className="flex justify-between gap-2">
         <span>Artifacts</span>
-        <span className="mono text-fg">{data.verification ? `${data.verification.passed}/${data.verification.total} checks` : "not verified"}</span>
+        <span className="text-fg">{data.verification ? `Verified · ${data.verification.passed}/${data.verification.total}` : "not verified"}</span>
       </div>
     </div>
+  );
+}
+
+/** Compact system information: product version, model, artifacts and timestamps. */
+function AboutDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
+  const { data } = useHealth();
+  const live = data?.live;
+  return (
+    <Drawer open={open} onOpenChange={onOpenChange} title="About CQDP Research Studio" description="Version and system information for this installation." width="w-[min(420px,100vw)]">
+      <div className="space-y-5 text-[12.5px]">
+        <Meta
+          columns={1}
+          items={[
+            ["Version", <span key="v">{data ? `${data.version} · ${data.release}` : "—"}</span>],
+            ["Backend", <span key="b">{data ? `${data.recorded.runs ?? 0} recorded runs, ${data.recorded.evaluations ?? 0} evaluations loaded` : "offline"}</span>],
+            [
+              "Artifact verification",
+              <span key="a">{data?.verification ? `${data.verification.passed}/${data.verification.total} checks passed · ${fmtTime(data.verification.written_at)}` : "not run"}</span>,
+            ],
+            ["Model", <Mono key="m" className="break-all">{live?.repo_id ? `${live.repo_id}@${shortHash(live.revision, 12)}` : "live inference disabled"}</Mono>],
+            ["Runtime", <span key="r">{live?.device ? `${live.device} · ${live.dtype}` : "—"}</span>],
+            ["Model loading time", <span key="l">{live?.load_s != null ? fmtSeconds(live.load_s) : "not loaded yet"}</span>],
+            ["Model loaded", <span key="la">{fmtTime(live?.loaded_at)}</span>],
+          ]}
+        />
+        <p className="leading-relaxed text-fg-2">
+          A research preview for a university final-year project. Results are exploratory; factuality and hallucination are not evaluated yet. See Methodology for the validation scope.
+        </p>
+      </div>
+    </Drawer>
   );
 }
 
@@ -135,7 +165,7 @@ export function AppShell() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const rail = !isDesktop || collapsed;
   const current = ALL_NAV.find((n) => (n.to === "/" ? location.pathname === "/" : location.pathname.startsWith(n.to)));
-  const { data: health } = useHealth();
+  const [about, setAbout] = useState(false);
 
   useEffect(() => {
     localStorage.setItem("cqdp-sidebar", collapsed ? "collapsed" : "expanded");
@@ -213,11 +243,17 @@ export function AppShell() {
               </li>
             </ol>
           </nav>
-          <span className="hidden items-center gap-1.5 text-[12px] text-fg-3 lg:inline-flex">
-            Research preview
-            <span className="mono text-fg-2">v{health?.version ?? "0.45.0"}</span>
-          </span>
           <ConnectionStatus />
+          <Tip label="About and system information">
+            <button
+              type="button"
+              onClick={() => setAbout(true)}
+              className="inline-flex size-7 items-center justify-center rounded-md border border-line text-fg-2 hover:bg-surface-2 hover:text-fg"
+              aria-label="About CQDP Research Studio"
+            >
+              <Info className="size-3.5" />
+            </button>
+          </Tip>
           <Tip label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}>
             <button
               type="button"
@@ -229,6 +265,7 @@ export function AppShell() {
             </button>
           </Tip>
         </header>
+        <AboutDialog open={about} onOpenChange={setAbout} />
         <main id="main" className="mx-auto w-full max-w-[1360px] min-w-0 flex-1 px-4 pb-16 pt-6 md:px-8 md:pt-8">
           <Outlet />
         </main>

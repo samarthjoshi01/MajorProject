@@ -161,6 +161,16 @@ class InstrumentedBackend:
         return raw
 
 
+_LIVE_PROVENANCE = {"all_new": "fresh", "all_hits": "cached", "mixed": "partly_cached"}
+_LIVE_LABEL = {
+    "all_new": "Freshly generated demonstration output; not part of any approved experiment",
+    "all_hits": "Cached demonstration output, reused from an earlier identical Studio "
+    "generation; not part of any approved experiment",
+    "mixed": "Demonstration output, partly reused from the Studio demo cache; not part of "
+    "any approved experiment",
+}
+
+
 class ModelManager:
     """Loads the verified checkpoint once and shares it; never downloads anything."""
 
@@ -392,11 +402,19 @@ class LiveInference:
             generation.update(wrapped.events.get(generation["seed"], {"cache": "unknown"}))
         effective = answer.records[0].request.decoding if answer.records else None
         cache_states = {g.get("cache") for g in result["generations"]}
+        cache_status = (
+            "all_hits"
+            if cache_states == {"hit"}
+            else "all_new"
+            if cache_states == {"miss"}
+            else "mixed"
+        )
         result.update(
             {
                 "mode": "live",
-                "label": "Live generation (new); demonstration output, not part of any "
-                "approved experiment",
+                # A demo-cache hit is reused text, never labelled as a fresh generation.
+                "provenance": _LIVE_PROVENANCE[cache_status],
+                "label": _LIVE_LABEL[cache_status],
                 "action": {
                     **action.model_dump(mode="json"),
                     "custom": resolved in (CUSTOM_SINGLE_ID, CUSTOM_CONSISTENCY_ID),
@@ -409,11 +427,7 @@ class LiveInference:
                 "replicate": replicate,
                 "max_new_tokens": max_new_tokens,
                 "model": backend.identity.model_dump(mode="json"),
-                "cache_status": "all_hits"
-                if cache_states == {"hit"}
-                else "all_new"
-                if cache_states == {"miss"}
-                else "mixed",
+                "cache_status": cache_status,
                 "request_wall_s": round(wall_s, 4),
                 "evaluation": user_question_evaluation_status(),
                 "semantic_agreement": None,

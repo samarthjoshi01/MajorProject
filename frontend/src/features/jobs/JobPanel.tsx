@@ -47,7 +47,9 @@ export function JobPanel({ job, onRetry }: { job: Job; onRetry?: () => void }) {
               {job.deduplicated && <span className="font-normal text-fg-2"> · joined an identical running request</span>}
             </p>
             <p className="text-[11.5px] text-fg-3">
-              <Mono>{job.job_id}</Mono> · <Mono>{done}/{total}</Mono> {job.progress.unit}
+              <span title={`Job ${job.job_id}`}>
+                <Mono>{done}/{total}</Mono> {job.progress.unit}
+              </span>
               {secs !== null && <> · {fmtSeconds(secs)}</>}
             </p>
           </div>

@@ -31,6 +31,9 @@ def test_generate_labels_live_output_and_reuses_the_demo_cache(tmp_path: Path) -
     answer = done["result"]["answers"][0]
     assert answer["mode"] == "live"
     assert answer["cache_status"] == "all_new"
+    assert answer["provenance"] == "fresh"
+    assert answer["label"].startswith("Freshly generated")
+    assert {g["cache"] for g in answer["generations"]} == {"miss"}
     assert answer["query_id"].startswith("user:")
     for construct in answer["evaluation"]["constructs"].values():
         assert construct["value"] is None
@@ -47,7 +50,25 @@ def test_generate_labels_live_output_and_reuses_the_demo_cache(tmp_path: Path) -
             "/api/inference/generate", json={"question": QUESTION, "action_id": "A01"}
         ).json()["job_id"],
     )
-    assert again["result"]["answers"][0]["cache_status"] == "all_hits"
+    cached = again["result"]["answers"][0]
+    assert cached["cache_status"] == "all_hits"
+    # A cache hit is never presented as a new generation, and keeps its original timing.
+    assert cached["provenance"] == "cached"
+    assert "Freshly" not in cached["label"]
+    assert "new" not in cached["label"].split()
+    assert cached["label"].startswith("Cached demonstration output")
+    assert {g["cache"] for g in cached["generations"]} == {"hit"}
+    assert all(g["originally_generated_at"] for g in cached["generations"])
+    assert cached["generations"][0]["generation_s"] == answer["generations"][0]["generation_s"]
+    fresh = wait_for(
+        client,
+        client.post(
+            "/api/inference/generate",
+            json={"question": QUESTION, "action_id": "A01", "use_cache": False},
+        ).json()["job_id"],
+    )["result"]["answers"][0]
+    assert fresh["provenance"] == "fresh"
+    assert fresh["cache_status"] == "all_new"
     # Demo artifacts live apart from the research cache and runs.
     data = tmp_path / "data"
     assert list((data / "studio" / "live_runs").glob("job_*.json"))

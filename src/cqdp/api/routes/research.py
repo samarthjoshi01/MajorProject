@@ -11,6 +11,7 @@ from cqdp.api.services.status import (
     dataset_summary,
     pilot_progress,
     read_snapshot,
+    research_capabilities,
     research_statements,
 )
 
@@ -41,6 +42,11 @@ def _no_difference(summary: dict[str, Any]) -> dict[str, Any]:
             "intervals_including_zero": sum(1 for m in rows if m["ci_low"] <= 0 <= m["ci_high"]),
         }
     return out
+
+
+@router.get("/research/capabilities", summary="Implemented capabilities, counted from configs")
+def capabilities(studio: StudioDep) -> dict[str, Any]:
+    return research_capabilities(studio.settings.project_root)
 
 
 @router.get("/research/status", summary="Current scientific status, verified against artifacts")

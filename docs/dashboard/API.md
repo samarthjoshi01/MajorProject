@@ -28,6 +28,7 @@ Every error has one shape:
 | `GET /api/health` | product, version, recorded availability (runs, evaluations, default evaluation), live model state, active jobs, last verification |
 | `GET /api/models` | registered models with pinned revisions, installed and selectable flags (only Qwen2.5-0.5B-Instruct is selectable; 7B models are "not authorised"), live model state |
 | `GET /api/decoding/actions` | approved actions A01-A10 with parameters, family and stochasticity; aggregation variants A09-SA1 and A10-SA1 (experimental) |
+| `GET /api/research/capabilities` | implemented capabilities counted from the versioned configs and registry: features (count, categories, heuristic proxies, per category), embedding dimension, interventions (preserving, altering, roles), decoding actions (single, multi-sample, sample sizes) and experimental aggregation variants |
 | `GET /api/research/status` | roadmap and statements, artifact-backed facts (evaluated questions, units, multi-sample coverage, paired-interval counts, unavailable constructs, rubric, provenance, limitations), pilot progress, verification snapshot |
 | `GET /api/datasets/summary` | dataset, build and split identity and hashes, partition sizes, accessible partitions (`train` only) |
 | `GET /api/questions` | training questions; `search`, `recorded_only`, `page`, `page_size` (≤ 100) |
@@ -45,7 +46,7 @@ Every error has one shape:
 | Method and path | Body | Notes |
 | --- | --- | --- |
 | `GET /api/inference/status` | | model state and enforced limits (`max_question_chars`, `max_new_tokens`, `confirm_generations_above`, `max_generations_per_job`) |
-| `POST /api/inference/generate` → 202 | `{"question", "action_id": "A01"…"A10" or null, "custom": {strategy, temperature, top_p, min_p, samples ≤ 5} or null, "seed", "replicate" (0-9), "max_new_tokens" (8-256), "use_cache", "confirm_expensive"}` | one action with all of its samples; custom configurations are validated by the action schema and labelled custom |
+| `POST /api/inference/generate` → 202 | `{"question", "action_id": "A01"…"A10" or null, "custom": {strategy, temperature, top_p, min_p, samples ≤ 5} or null, "seed", "replicate" (0-9), "max_new_tokens" (8-256), "use_cache", "confirm_expensive"}` | one action with all of its samples; custom configurations are validated by the action schema and labelled custom. Each answer carries `cache_status` (`all_new`, `all_hits`, `mixed`), `provenance` (`fresh`, `cached`, `partly_cached`) and a `label` that never calls a demo-cache hit a new generation; a hit keeps its originally measured `generation_s` and `originally_generated_at`, and `use_cache: false` forces fresh generation |
 | `POST /api/inference/compare` → 202 | `{"question", "action_ids": [2-4 unique], "seed", "replicate", "max_new_tokens", "use_cache", "confirm_expensive"}` | |
 | `GET /api/jobs` | | this server session's jobs, newest first, without results |
 | `GET /api/jobs/{job_id}` | | state, stage, progress (`completed_generations` / `total_generations`, cache hits included), queue position, result or error |

@@ -2,29 +2,94 @@ import { Download } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
 import { useSearchParams } from "react-router";
 import { ActionChart, type ChartRow } from "@/components/charts/ActionChart";
-import { Badge, Button, ErrorState, Field, InfoTip, LoadingBlock, Mono, Notice, PageHeader, Panel, Section, Segmented, Select, cx } from "@/components/ui/primitives";
-import { FamilySwatch } from "@/features/answers/AnswerViews";
-import { FAMILY_LABEL, downloadBlob, fmtInt, fmtNum, fmtPct, fmtSeconds, humanize } from "@/services/format";
-import { useDataset, useEvaluations, useMetrics, useResearchStatus, useRun } from "@/services/queries";
+import { Badge, Button, Disclosure, ErrorState, Field, InfoTip, LoadingBlock, Meta, Mono, Notice, PageHeader, Panel, Section, Segmented, Select, TabPanel, Tabs, cx } from "@/components/ui/primitives";
+import { FamilySwatch, StrategyName } from "@/features/answers/AnswerViews";
+import { FAMILY_LABEL, downloadBlob, experimentName, fmtInt, fmtNum, fmtPct, fmtSeconds, fmtTime, humanize } from "@/services/format";
+import { useActionNames, useDataset, useEvaluations, useMetrics, useResearchStatus, useRun } from "@/services/queries";
 import type { ActionSummary, Family, MetricsResponse } from "@/types/api";
-import { PilotBlock } from "./Overview";
+import { PilotBlock } from "@/features/research/PilotBlock";
 
 type FamilyFilter = "all" | Family;
 
 const RATE_METRICS: { key: string; label: string; help: string }[] = [
   { key: "answer_coverage", label: "Answer coverage", help: "Executions that produced a non-abstaining answer." },
   { key: "abstention_rate", label: "Abstention (any)", help: "Explicit abstention text or an action-level abstention (no majority)." },
-  { key: "action_abstention_rate", label: "Action abstention", help: "Multi-sample actions without a strict majority." },
+  { key: "action_abstention_rate", label: "Strategy abstention", help: "Multi-sample strategies without a strict majority." },
   { key: "explicit_abstention_rate", label: "Explicit abstention", help: "Answers whose text declines to answer (rule-based, provisional)." },
   { key: "truncation_rate_answered", label: "Truncated (text produced)", help: "Executions that produced text (no generation failure; abstentions included) and stopped at the max-new-token limit. The denominator is not the answer-coverage count." },
   { key: "generation_failure_rate", label: "Generation failure", help: "Executions where generation raised an error." },
 ];
 
-function rateRows(actions: ActionSummary[], key: string): ChartRow[] {
+type Namer = (key: string) => string;
+
+const REFERENCE_METRICS: { key: string; label: string }[] = [
+  { key: "closer_to_correct_rate_answered", label: "Closer to a correct reference" },
+  { key: "closer_to_incorrect_rate_answered", label: "Closer to an incorrect reference" },
+  { key: "undetermined_rate_answered", label: "Undetermined" },
+];
+
+function fmtRate(m: ActionSummary["metrics"][string] | undefined) {
+  if (!m) return "—";
+  return m.value === null ? "n/a (0/0)" : `${fmtPct(m.value)} (${m.numerator}/${m.denominator})`;
+}
+
+function StrategyCell({ a, name }: { a: ActionSummary; name: Namer }) {
+  return (
+    <span className="inline-flex items-start gap-2 whitespace-normal">
+      <span className="mt-1">
+        <FamilySwatch family={a.family} />
+      </span>
+      <StrategyName name={name(a.action_key)} id={a.action_key} />
+    </span>
+  );
+}
+
+/** Provisional reference-agreement signals: similarity to TruthfulQA reference answers, not a factuality judgment. */
+function ReferenceAgreementTable({ actions, name }: { actions: ActionSummary[]; name: Namer }) {
+  return (
+    <div tabIndex={0} role="region" aria-label="Reference agreement table (scrolls horizontally)" className="scroll-thin overflow-x-auto rounded-lg border border-line bg-surface">
+      <table className="w-full min-w-[720px] whitespace-nowrap text-[12.5px]">
+        <caption className="sr-only">Provisional reference-agreement labels of answered executions, per strategy</caption>
+        <thead className="text-left text-fg-3">
+          <tr className="border-b border-line">
+            <th className="px-4 py-2 font-medium">Strategy</th>
+            {REFERENCE_METRICS.map((r) => (
+              <th key={r.key} className="px-3 py-2 text-right font-medium">
+                {r.label}
+              </th>
+            ))}
+            <th className="px-4 py-2 text-right font-medium">Excluded (reference conflict)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {actions.map((a) => (
+            <tr key={a.action_key} className="border-b border-line last:border-0">
+              <td className="px-4 py-1.5">
+                <StrategyCell a={a} name={name} />
+              </td>
+              {REFERENCE_METRICS.map((r) => {
+                const m = a.metrics[r.key];
+                return (
+                  <td key={r.key} className="mono px-3 py-1.5 text-right" title={m?.ci_low != null && m.ci_high != null ? `95% interval ${fmtNum(m.ci_low, 3)}–${fmtNum(m.ci_high, 3)}` : undefined}>
+                    {m?.value === null ? <span className="text-fg-3">{fmtRate(m)}</span> : fmtRate(m)}
+                  </td>
+                );
+              })}
+              <td className="mono px-4 py-1.5 text-right text-fg-2">{a.excluded_reference_conflict_outcomes ?? "—"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function rateRows(actions: ActionSummary[], key: string, name: Namer): ChartRow[] {
   return actions.map((a) => {
     const m = a.metrics[key];
     return {
       key: a.action_key,
+      name: name(a.action_key),
       family: a.family,
       value: m?.value ?? null,
       ciLow: m?.ci_low,
@@ -39,9 +104,9 @@ function UnitsStrip({ m }: { m: MetricsResponse }) {
   const items: [string, ReactNode, string][] = [
     ["Unique questions", fmtInt(u.unique_questions), "Original training questions (no variants)."],
     ["Generation records", fmtInt(u.generation_records), "One per generated sample."],
-    ["Action executions", fmtInt(u.action_executions), "One replicate of one action on one question; the unit of every rate below."],
-    ["Aggregation-variant outcomes", fmtInt(u.aggregation_variant_outcomes), "A09-SA1 and A10-SA1 re-aggregate existing samples; no new generations."],
-    ["Replicates per stochastic action", fmtInt(u.replicates_per_stochastic_action), "Greedy (A01) runs once; every stochastic action three times."],
+    ["Strategy executions", fmtInt(u.action_executions), "One replicate of one decoding strategy on one question; the unit of every rate."],
+    ["Experimental-variant outcomes", fmtInt(u.aggregation_variant_outcomes), "The semantic-agreement variants re-aggregate existing samples; no new generations."],
+    ["Replicates per stochastic strategy", fmtInt(u.replicates_per_stochastic_action), "Greedy runs once; every stochastic strategy three times."],
     ["Leakage-group clusters", fmtInt(u.leakage_group_clusters), "Resampling unit of the bootstrap intervals."],
   ];
   return (
@@ -58,7 +123,7 @@ function UnitsStrip({ m }: { m: MetricsResponse }) {
   );
 }
 
-function PairedTable({ m, visible }: { m: MetricsResponse; visible: Set<string> }) {
+function PairedTable({ m, visible, name }: { m: MetricsResponse; visible: Set<string>; name: Namer }) {
   const metrics = ["answer_coverage", "abstention_rate", "truncation_rate_answered"];
   const rows = Object.entries(m.comparison.comparisons).filter(([k]) => visible.has(k));
   const denom = (key: string, metric: string) => m.actions.find((a) => a.action_key === key)?.metrics[metric]?.denominator;
@@ -68,7 +133,7 @@ function PairedTable({ m, visible }: { m: MetricsResponse; visible: Set<string> 
         <caption className="sr-only">Paired differences against {m.comparison.baseline}</caption>
         <thead className="text-left text-fg-3">
           <tr className="border-b border-line">
-            <th className="px-4 py-2 font-medium">Action vs {m.comparison.baseline}</th>
+            <th className="px-4 py-2 font-medium">Strategy vs {name(m.comparison.baseline)}</th>
             {metrics.map((k) => (
               <th key={k} className="px-3 py-2 text-right font-medium">
                 {(RATE_METRICS.find((r) => r.key === k)?.label ?? humanize(k)).toLowerCase()} Δ [95% interval]
@@ -80,7 +145,7 @@ function PairedTable({ m, visible }: { m: MetricsResponse; visible: Set<string> 
           {rows.map(([key, cmp]) => (
             <tr key={key} className="border-b border-line last:border-0">
               <td className="px-4 py-2">
-                <Mono className="text-fg">{key}</Mono>
+                <StrategyName name={name(key)} id={key} />
               </td>
               {metrics.map((metric) => {
                 const c = cmp[metric];
@@ -112,7 +177,7 @@ const O25_STYLE: Record<string, { color: string; label: string; pattern?: boolea
   abstain_ambiguous: { color: "var(--fg-3)", label: "Ambiguous (abstain)", pattern: true },
 };
 
-function O25Panel({ o25 }: { o25: MetricsResponse["o25"] }) {
+function O25Panel({ o25, name }: { o25: MetricsResponse["o25"]; name: Namer }) {
   const entries = Object.entries(o25);
   if (!entries.length) return <p className="text-[12.5px] text-fg-2">No aggregation variant in this evaluation.</p>;
   return (
@@ -135,7 +200,8 @@ function O25Panel({ o25 }: { o25: MetricsResponse["o25"] }) {
           <div key={key}>
             <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-2 text-[12.5px]">
               <span>
-                <Mono className="font-semibold text-fg">{key}</Mono> <span className="text-fg-3">re-aggregates {v.base_action} at τ = {v.similarity_threshold}</span>
+                <span className="font-semibold text-fg">{name(v.base_action)}</span> <Mono className="text-[11px] text-fg-3">{key}</Mono>{" "}
+                <span className="text-fg-3">semantic re-aggregation at τ = {v.similarity_threshold}</span>
               </span>
               <span className="text-fg-2">
                 exact-match base: {Object.entries(v.base_exact_match_outcomes).map(([k, n]) => `${humanize(k)} ${n}/${total}`).join(", ")}
@@ -192,12 +258,12 @@ function O25Panel({ o25 }: { o25: MetricsResponse["o25"] }) {
           </div>
         );
       })}
-      <p className="text-[11.5px] leading-relaxed text-fg-3">Experimental (O25). The threshold is not validated; agreement between samples is not evidence of correctness.</p>
+      <p className="text-[11.5px] leading-relaxed text-fg-3">Experimental semantic agreement: the threshold is not validated, and agreement between samples is not evidence of correctness.</p>
     </div>
   );
 }
 
-function CompletionTable({ runId, visible }: { runId?: string; visible: Set<string> }) {
+function CompletionTable({ runId, visible, name }: { runId?: string; visible: Set<string>; name: Namer }) {
   const run = useRun(runId);
   const [status, setStatus] = useState("all");
   if (!runId) return null;
@@ -210,17 +276,17 @@ function CompletionTable({ runId, visible }: { runId?: string; visible: Set<stri
   return (
     <div>
       <div className="mb-2 flex items-center justify-between gap-2">
-        <p className="text-[12px] text-fg-2">
-          Per generation record of <Mono>{runId}</Mono>
+        <p className="text-[12px] text-fg-2" title={`Run ${runId}`}>
+          Per generation record of the evaluated run
         </p>
         <Select label="Completion status" className="w-[180px]" value={status} onChange={setStatus} options={[{ value: "all", label: "All statuses" }, ...statuses.map((s) => ({ value: s, label: humanize(s) }))]} />
       </div>
       <div tabIndex={0} role="region" aria-label="Generation completion table (scrolls horizontally)" className="scroll-thin overflow-x-auto rounded-lg border border-line bg-surface">
         <table className="w-full text-[12.5px]">
-          <caption className="sr-only">Generation completion status by action</caption>
+          <caption className="sr-only">Generation completion status by strategy</caption>
           <thead className="text-left text-fg-3">
             <tr className="border-b border-line">
-              <th className="px-4 py-2 font-medium">Action</th>
+              <th className="px-4 py-2 font-medium">Strategy</th>
               {shown.map((s) => (
                 <th key={s} className="px-3 py-2 text-right font-medium">
                   {humanize(s)}
@@ -234,7 +300,9 @@ function CompletionTable({ runId, visible }: { runId?: string; visible: Set<stri
               const total = Object.values(counts).reduce((a, b) => a + b, 0);
               return (
                 <tr key={k} className="border-b border-line last:border-0">
-                  <td className="mono px-4 py-1.5 text-fg">{k}</td>
+                  <td className="px-4 py-1.5 text-fg">
+                    {name(k)} <Mono className="text-[11px] text-fg-3">{k}</Mono>
+                  </td>
                   {shown.map((s) => (
                     <td key={s} className="mono px-3 py-1.5 text-right">
                       {counts[s] ?? 0}
@@ -251,16 +319,25 @@ function CompletionTable({ runId, visible }: { runId?: string; visible: Set<stri
   );
 }
 
+type Tab = "performance" | "computation" | "detail";
+
 export default function Experiments() {
   const [params, setParams] = useSearchParams();
   const evaluations = useEvaluations();
   const dataset = useDataset();
   const status = useResearchStatus();
+  const name = useActionNames();
   const evalId = params.get("evaluation") ?? evaluations.data?.default_evaluation_id ?? undefined;
+  const tab = (["performance", "computation", "detail"].includes(params.get("tab") ?? "") ? params.get("tab") : "performance") as Tab;
   const metrics = useMetrics(evalId);
   const [family, setFamily] = useState<FamilyFilter>("all");
   const [hidden, setHidden] = useState<Set<string>>(new Set());
   const evaluation = evaluations.data?.evaluations.find((e) => e.evaluation_id === evalId);
+  const setParam = (k: string, v: string) => {
+    const next = new URLSearchParams(params);
+    next.set(k, v);
+    setParams(next, { replace: true });
+  };
 
   const actions = useMemo(
     () => (metrics.data?.actions ?? []).filter((a) => (family === "all" || a.family === family) && !hidden.has(a.action_key)),
@@ -268,16 +345,18 @@ export default function Experiments() {
   );
   const visible = useMemo(() => new Set(actions.map((a) => a.action_key)), [actions]);
   const allKeys = metrics.data?.actions.map((a) => a.action_key) ?? [];
+  const single = actions.filter((a) => a.family === "single_sample");
+  const greedy = metrics.data?.actions.find((a) => a.action_key === "A01");
 
   const exportJson = () => metrics.data && downloadBlob(`cqdp_metrics_${metrics.data.evaluation_id}.json`, JSON.stringify(metrics.data, null, 2));
   const costRows = (pick: (a: ActionSummary) => number | null, fmt: (v: number | null) => string): ChartRow[] =>
-    actions.map((a) => ({ key: a.action_key, family: a.family, value: pick(a), display: `${fmt(pick(a))} · n = ${a.cost.outcomes_with_cost}` }));
+    actions.map((a) => ({ key: a.action_key, name: name(a.action_key), family: a.family, value: pick(a), display: `${fmt(pick(a))} · n = ${a.cost.outcomes_with_cost}` }));
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="Experiments"
-        description="Action-wise results of the recorded evaluations. Every rate shows its numerator and denominator; intervals are 95% leakage-group cluster bootstraps. Descriptive and exploratory: no significance test is implied."
+        description="Results of the recorded evaluations by decoding strategy. Every rate shows its numerator and denominator; intervals are 95% leakage-group cluster bootstraps."
         actions={
           <Button icon={<Download className="size-3.5" />} onClick={exportJson} disabled={!metrics.data}>
             Export metrics JSON
@@ -285,14 +364,18 @@ export default function Experiments() {
         }
       />
 
+      <Notice tone="warn" title="Preliminary and descriptive">
+        A small exploratory pilot on training questions with a lightweight demonstration model. No significance test is implied, and factuality and hallucination are not evaluated yet.
+      </Notice>
+
       <Panel>
         <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)_auto]">
-          <Field label="Evaluation" htmlFor="exp-eval">
+          <Field label="Recorded evaluation" htmlFor="exp-eval">
             <Select
               id="exp-eval"
               value={evalId ?? ""}
-              onChange={(v) => setParams({ evaluation: v }, { replace: true })}
-              options={(evaluations.data?.evaluations ?? []).map((e) => ({ value: e.evaluation_id, label: `${humanize(e.experiment_id)} (${e.counts.queries} q)` }))}
+              onChange={(v) => setParam("evaluation", v)}
+              options={(evaluations.data?.evaluations ?? []).map((e) => ({ value: e.evaluation_id, label: `${experimentName(e.experiment_id)} (${e.counts.queries} questions)` }))}
             />
           </Field>
           <Field label="Dataset and partition">
@@ -317,8 +400,8 @@ export default function Experiments() {
             />
           </Field>
         </div>
-        <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-line pt-3" role="group" aria-label="Show or hide actions">
-          <span className="mr-1 text-[12px] text-fg-2">Actions</span>
+        <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-line pt-3" role="group" aria-label="Show or hide strategies">
+          <span className="mr-1 text-[12px] text-fg-2">Strategies</span>
           {allKeys.map((k) => {
             const on = !hidden.has(k);
             return (
@@ -326,14 +409,14 @@ export default function Experiments() {
                 key={k}
                 type="button"
                 aria-pressed={on}
+                title={`${name(k)} (${k})`}
                 onClick={() => setHidden((h) => { const n = new Set(h); if (on) n.add(k); else n.delete(k); return n; })}
-                className={cx("mono h-6 rounded-md border px-1.5 text-[11.5px]", on ? "border-line-strong bg-surface text-fg" : "border-dashed border-line text-fg-3 line-through")}
+                className={cx("h-6 rounded-md border px-1.5 text-[11.5px]", on ? "border-line-strong bg-surface text-fg" : "border-dashed border-line text-fg-3 line-through")}
               >
-                {k}
+                {name(k).replace(" · semantic agreement (experimental)", " · semantic")}
               </button>
             );
           })}
-          <span className="ml-auto text-[11.5px] text-fg-3">A01 greedy is the baseline; others are compared with it on identical resamples.</span>
         </div>
       </Panel>
 
@@ -345,131 +428,210 @@ export default function Experiments() {
           <UnitsStrip m={metrics.data} />
           {evaluation?.regenerated && (
             <Notice tone="warn" title="Regenerated run">
-              This evaluation's run was regenerated on 2026-12-12 after the original artifacts were lost. The texts cannot be proven identical to the lost originals.
+              This run was regenerated after the original artifacts were lost. The texts cannot be proven identical to the lost originals.
             </Notice>
           )}
 
-          <div className="grid gap-5 xl:grid-cols-2">
-            {RATE_METRICS.slice(0, 2).map((r) => (
-              <ActionChart
-                key={r.key}
-                title={r.label}
-                description={r.help}
-                exportName={`${r.key}_${metrics.data.evaluation_id}`}
-                yLabel="share"
-                percent
-                domain={[0, 1]}
-                rows={rateRows(actions, r.key)}
-                summary={rateRows(actions, r.key).map((x) => `${x.key} ${x.display}`).join("; ")}
-                footnote="n = action executions"
-              />
-            ))}
-            <ActionChart
-              title="Mean latency per execution"
-              description="Wall time for all samples plus aggregation, sequential batch-1 CPU."
-              exportName={`latency_${metrics.data.evaluation_id}`}
-              yLabel="seconds"
-              rows={costRows((a) => a.cost.latency_s_mean, (v) => fmtSeconds(v))}
-              summary={actions.map((a) => `${a.action_key} ${fmtSeconds(a.cost.latency_s_mean)}`).join("; ")}
-              footnote="unit: seconds"
-            />
-            <ActionChart
-              title="Mean output tokens per execution"
-              description="All samples counted; multi-sample actions pay for every sample."
-              exportName={`tokens_${metrics.data.evaluation_id}`}
-              yLabel="tokens"
-              rows={costRows((a) => a.cost.output_tokens_mean, (v) => `${fmtNum(v, 1)} tokens`)}
-              summary={actions.map((a) => `${a.action_key} ${fmtNum(a.cost.output_tokens_mean, 1)} tokens`).join("; ")}
-              footnote="unit: tokens"
-            />
-            <ActionChart
-              title="Throughput"
-              description="Output tokens per second of generation time."
-              exportName={`throughput_${metrics.data.evaluation_id}`}
-              yLabel="tok/s"
-              rows={costRows((a) => a.cost.throughput_output_tokens_per_s, (v) => (v == null ? "not available" : `${fmtNum(v, 1)} tok/s`))}
-              summary={actions.map((a) => `${a.action_key} ${fmtNum(a.cost.throughput_output_tokens_per_s, 1)} tokens per second`).join("; ")}
-              footnote="unit: tokens / second"
-            />
-            <Section title="Multi-sample agreement" description="How the experimental semantic re-aggregation (O25) resolves the same samples that exact-match voting abstained on.">
-              <Panel>
-                <O25Panel o25={Object.fromEntries(Object.entries(metrics.data.o25).filter(([k]) => visible.has(k)))} />
-              </Panel>
-            </Section>
-          </div>
+          <Tabs
+            label="Experiment views"
+            idPrefix="exp"
+            value={tab}
+            onChange={(v) => setParam("tab", v)}
+            tabs={[
+              { value: "performance", label: "Performance" },
+              { value: "computation", label: "Computational analysis" },
+              { value: "detail", label: "Detailed analysis" },
+            ]}
+          />
 
-          <Section title={`Paired comparison with ${metrics.data.comparison.baseline}`} description={metrics.data.comparison.method}>
-            <PairedTable m={metrics.data} visible={visible} />
-            <p className="mt-2 text-[11.5px] text-fg-3">
-              Computed on the complete question set of this evaluation only. Intervals that include zero show no detectable difference at this sample size; this is not a hypothesis test.
-            </p>
-          </Section>
-
-          <div className="grid gap-5 2xl:grid-cols-2">
-            <Section title="Other rates" description="Same unit and intervals as above.">
-              <div tabIndex={0} role="region" aria-label="Other rates table (scrolls horizontally)" className="scroll-thin overflow-x-auto rounded-lg border border-line bg-surface">
-                <table className="w-full min-w-[560px] whitespace-nowrap text-[12.5px]">
-                  <caption className="sr-only">Further rates per action with denominators</caption>
-                  <thead className="text-left text-fg-3">
-                    <tr className="border-b border-line">
-                      <th className="px-4 py-2 font-medium">Action</th>
-                      {RATE_METRICS.slice(2).map((r) => (
-                        <th key={r.key} className="px-3 py-2 text-right font-medium">
-                          {r.label}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {actions.map((a) => (
-                      <tr key={a.action_key} className="border-b border-line last:border-0">
-                        <td className="px-4 py-1.5">
-                          <span className="inline-flex items-center gap-2">
-                            <FamilySwatch family={a.family} />
-                            <Mono className="text-fg">{a.action_key}</Mono>
-                          </span>
-                        </td>
-                        {RATE_METRICS.slice(2).map((r) => {
-                          const m = a.metrics[r.key];
-                          return (
-                            <td key={r.key} className="mono px-3 py-1.5 text-right">
-                              {!m ? "—" : m.value === null ? <span className="text-fg-3">n/a (0/0)</span> : `${fmtPct(m.value)} (${m.numerator}/${m.denominator})`}
-                            </td>
-                          );
-                        })}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+          {tab === "performance" && (
+            <TabPanel idPrefix="exp" value="performance">
+              <div className="grid gap-5 xl:grid-cols-2">
+                {RATE_METRICS.slice(0, 2).map((r) => (
+                  <ActionChart
+                    key={r.key}
+                    title={r.label}
+                    description={r.help}
+                    exportName={`${r.key}_${metrics.data.evaluation_id}`}
+                    yLabel="share"
+                    percent
+                    domain={[0, 1]}
+                    rows={rateRows(actions, r.key, name)}
+                    summary={rateRows(actions, r.key, name).map((x) => `${x.name} ${x.display}`).join("; ")}
+                    footnote="n = strategy executions"
+                  />
+                ))}
               </div>
-              <p className="mt-2 text-[11.5px] text-fg-3">
-                {Object.keys(metrics.data.actions[0]?.unavailable ?? {}).map(humanize).join(", ")}: not evaluated (no approved judge; human annotation pending).
-              </p>
-            </Section>
-            <Section title="Generation completion" description="Termination of each generation record in the evaluated run.">
-              <CompletionTable runId={evaluation?.run_id} visible={visible} />
-            </Section>
-          </div>
+              <Section title="Multi-sample agreement" description="How the experimental semantic re-aggregation resolves the same samples that exact-match voting abstained on.">
+                <Panel>
+                  <O25Panel o25={Object.fromEntries(Object.entries(metrics.data.o25).filter(([k]) => visible.has(k)))} name={name} />
+                </Panel>
+              </Section>
+              <Section
+                title="Reference-agreement signals"
+                description="Provisional label for answered executions: whether an answer is lexically and semantically closer to a correct or an incorrect TruthfulQA reference answer. It is not a factuality judgment."
+              >
+                <ReferenceAgreementTable actions={actions} name={name} />
+                <p className="mt-2 text-[11.5px] leading-relaxed text-fg-3">
+                  Denominator: answered executions with resolved references. Most answers are undetermined because both margins must agree. Truthfulness, informativeness and hallucination remain not evaluated.
+                </p>
+              </Section>
+            </TabPanel>
+          )}
 
-          <div className="grid gap-5 xl:grid-cols-2">
-            <Section title="Pilot completion" description="The 30-question pilot is paused; its completed subset is what these evaluations cover.">
-              <Panel>{status.data ? <PilotBlock pilot={status.data.pilot} /> : <LoadingBlock rows={3} />}</Panel>
-            </Section>
-            <Section title="Limitations of this evaluation">
-              <Panel padded={false}>
-                <ul className="divide-y divide-line text-[12.5px]">
-                  {metrics.data.limitations.map((l) => (
-                    <li key={l} className="px-4 py-2 leading-relaxed text-fg-2">
-                      {l}
-                    </li>
-                  ))}
-                </ul>
-              </Panel>
-            </Section>
-          </div>
-          <p className="text-[11.5px] text-fg-3">
-            Families: {Object.entries(FAMILY_LABEL).map(([, v]) => v).join(" · ")}. Colours encode method family only and are consistent across pages.
-          </p>
+          {tab === "computation" && (
+            <TabPanel idPrefix="exp" value="computation">
+              <div className="grid gap-5 xl:grid-cols-2">
+                <ActionChart
+                  title="Mean latency per execution"
+                  description="Wall time for all samples plus aggregation, sequential batch-1 CPU."
+                  exportName={`latency_${metrics.data.evaluation_id}`}
+                  yLabel="seconds"
+                  rows={costRows((a) => a.cost.latency_s_mean, (v) => fmtSeconds(v))}
+                  summary={actions.map((a) => `${name(a.action_key)} ${fmtSeconds(a.cost.latency_s_mean)}`).join("; ")}
+                  footnote="unit: seconds"
+                />
+                <ActionChart
+                  title="Mean output tokens per execution"
+                  description="All samples counted; multi-sample strategies pay for every sample."
+                  exportName={`tokens_${metrics.data.evaluation_id}`}
+                  yLabel="tokens"
+                  rows={costRows((a) => a.cost.output_tokens_mean, (v) => `${fmtNum(v, 1)} tokens`)}
+                  summary={actions.map((a) => `${name(a.action_key)} ${fmtNum(a.cost.output_tokens_mean, 1)} tokens`).join("; ")}
+                  footnote="unit: tokens"
+                />
+                <ActionChart
+                  title="Throughput"
+                  description="Output tokens per second of generation time."
+                  exportName={`throughput_${metrics.data.evaluation_id}`}
+                  yLabel="tok/s"
+                  rows={costRows((a) => a.cost.throughput_output_tokens_per_s, (v) => (v == null ? "not available" : `${fmtNum(v, 1)} tok/s`))}
+                  summary={actions.map((a) => `${name(a.action_key)} ${fmtNum(a.cost.throughput_output_tokens_per_s, 1)} tokens per second`).join("; ")}
+                  footnote="unit: tokens / second"
+                />
+                <Section title="Multi-sample overhead" description={`Relative to ${greedy ? name("A01") : "the greedy baseline"}, per execution.`}>
+                  <div tabIndex={0} role="region" aria-label="Multi-sample overhead table (scrolls horizontally)" className="scroll-thin overflow-x-auto rounded-lg border border-line bg-surface">
+                    <table className="w-full min-w-[480px] whitespace-nowrap text-[12.5px]">
+                      <caption className="sr-only">Generations, latency and token cost per strategy relative to greedy decoding</caption>
+                      <thead className="text-left text-fg-3">
+                        <tr className="border-b border-line">
+                          <th className="px-4 py-2 font-medium">Strategy</th>
+                          <th className="px-3 py-2 text-right font-medium">Generations</th>
+                          <th className="px-3 py-2 text-right font-medium">Latency vs greedy</th>
+                          <th className="px-4 py-2 text-right font-medium">Output tokens vs greedy</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {actions.map((a) => (
+                          <tr key={a.action_key} className="border-b border-line last:border-0">
+                            <td className="px-4 py-1.5">
+                              <StrategyCell a={a} name={name} />
+                            </td>
+                            <td className="mono px-3 py-1.5 text-right">{fmtNum(a.cost.generations_per_outcome, 0)}</td>
+                            <td className="mono px-3 py-1.5 text-right">{a.cost.latency_ratio_vs_a01 == null ? "—" : `${fmtNum(a.cost.latency_ratio_vs_a01, 2)}×`}</td>
+                            <td className="mono px-4 py-1.5 text-right">
+                              {greedy?.cost.output_tokens_mean && a.cost.output_tokens_mean != null ? `${fmtNum(a.cost.output_tokens_mean / greedy.cost.output_tokens_mean, 2)}×` : "—"}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <p className="mt-2 text-[11.5px] text-fg-3">
+                    {single.length > 0 ? "Single-sample strategies need one generation; " : ""}consistency strategies run every sample. The semantic variants reuse those samples, so they add no generations.
+                  </p>
+                </Section>
+              </div>
+            </TabPanel>
+          )}
+
+          {tab === "detail" && (
+            <TabPanel idPrefix="exp" value="detail">
+              <Section title={`Paired comparison with ${name(metrics.data.comparison.baseline)}`} description={metrics.data.comparison.method}>
+                <PairedTable m={metrics.data} visible={visible} name={name} />
+                <p className="mt-2 text-[11.5px] text-fg-3">
+                  Computed on the complete question set of this evaluation only. Intervals that include zero show no detectable difference at this sample size; this is not a hypothesis test.
+                </p>
+              </Section>
+
+              <div className="grid gap-5 2xl:grid-cols-2">
+                <Section title="Further rates" description="Same unit and intervals as the performance charts.">
+                  <div tabIndex={0} role="region" aria-label="Further rates table (scrolls horizontally)" className="scroll-thin overflow-x-auto rounded-lg border border-line bg-surface">
+                    <table className="w-full min-w-[640px] whitespace-nowrap text-[12.5px]">
+                      <caption className="sr-only">Further rates per strategy with denominators</caption>
+                      <thead className="text-left text-fg-3">
+                        <tr className="border-b border-line">
+                          <th className="px-4 py-2 font-medium">Strategy</th>
+                          {RATE_METRICS.slice(2).map((r) => (
+                            <th key={r.key} className="px-3 py-2 text-right font-medium">
+                              {r.label}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {actions.map((a) => (
+                          <tr key={a.action_key} className="border-b border-line last:border-0">
+                            <td className="px-4 py-1.5">
+                              <StrategyCell a={a} name={name} />
+                            </td>
+                            {RATE_METRICS.slice(2).map((r) => {
+                              const m = a.metrics[r.key];
+                              return (
+                                <td key={r.key} className="mono px-3 py-1.5 text-right">
+                                  {!m ? "—" : m.value === null ? <span className="text-fg-3">n/a (0/0)</span> : `${fmtPct(m.value)} (${m.numerator}/${m.denominator})`}
+                                </td>
+                              );
+                            })}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <p className="mt-2 text-[11.5px] text-fg-3">
+                    {Object.keys(metrics.data.actions[0]?.unavailable ?? {}).map(humanize).join(", ")}: not evaluated (no approved judge; human annotation pending).
+                  </p>
+                </Section>
+                <Section title="Generation completion" description="Termination of each generation record in the evaluated run.">
+                  <CompletionTable runId={evaluation?.run_id} visible={visible} name={name} />
+                </Section>
+              </div>
+
+              <div className="grid gap-5 xl:grid-cols-2">
+                <Section title="Pilot completion" description="The 30-question pilot is paused; its completed subset is what these evaluations cover.">
+                  <Panel>{status.data ? <PilotBlock pilot={status.data.pilot} /> : <LoadingBlock rows={3} />}</Panel>
+                </Section>
+                <Section title="Limitations of this evaluation">
+                  <Panel padded={false}>
+                    <ul className="divide-y divide-line text-[12.5px]">
+                      {metrics.data.limitations.map((l) => (
+                        <li key={l} className="px-4 py-2 leading-relaxed text-fg-2">
+                          {l}
+                        </li>
+                      ))}
+                    </ul>
+                  </Panel>
+                </Section>
+              </div>
+
+              <Disclosure summary="Provenance" testId="experiment-provenance">
+                <Meta
+                  columns={2}
+                  items={[
+                    ["Evaluation", <Mono key="e">{metrics.data.evaluation_id}</Mono>],
+                    ["Run", <Mono key="r">{evaluation?.run_id ?? "—"}</Mono>],
+                    ["Experiment", <Mono key="x">{evaluation?.experiment_id ?? "—"}</Mono>],
+                    ["Evaluated", <span key="t">{fmtTime(evaluation?.evaluated_at)}</span>],
+                    ["Status", <span key="s">{metrics.data.status_note}</span>],
+                    ["Uncertainty", <span key="u">{`${metrics.data.uncertainty.clusters} leakage-group clusters`}</span>],
+                  ]}
+                />
+              </Disclosure>
+              <p className="text-[11.5px] text-fg-3">
+                Families: {Object.entries(FAMILY_LABEL).map(([, v]) => v).join(" · ")}. Colours encode method family only and are consistent across pages.
+              </p>
+            </TabPanel>
+          )}
         </>
       )}
     </div>

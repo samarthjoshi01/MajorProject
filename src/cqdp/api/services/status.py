@@ -166,8 +166,8 @@ def model_inventory(
                 reason = str(exc)
         else:
             reason = (
-                "research candidate: not downloaded and not authorised for this milestone "
-                "(no 7B execution in Phase 4.5)"
+                "research candidate: not downloaded or run yet (no 7B execution before the "
+                "approved research phases)"
             )
         rows.append(
             {
@@ -226,4 +226,68 @@ def decoding_actions(project_root: Path, threshold: float | None) -> dict[str, A
         "actions": actions,
         "aggregation_variants": variants,
         "note": "engineering_provisional action space; not the final confirmatory grid",
+    }
+
+
+def research_capabilities(project_root: Path) -> dict[str, Any]:
+    """Counts of implemented capabilities, derived from the versioned configs and registry.
+
+    Nothing here is a result: these are sizes of the implemented feature set, the
+    frozen operator set and the approved decoding action space, read from the same
+    configuration files the pipeline uses.
+    """
+    from cqdp.api.services.presentation import GROUPS
+    from cqdp.evaluation.config import DEFAULT_EVALUATION_CONFIG, load_evaluation_config
+    from cqdp.features.registry import REGISTRY
+    from cqdp.interventions.config import DEFAULT_OPERATORS_CONFIG, load_operators_config
+    from cqdp.interventions.governance import DEFAULT_GOVERNANCE_CONFIG, load_governance
+    from cqdp.resources.config import DEFAULT_RESOURCES_CONFIG, load_resources_config
+
+    features = list(REGISTRY)
+    groups = sorted({spec.group for spec in features})
+    operators_config = load_operators_config(project_root / DEFAULT_OPERATORS_CONFIG)
+    governance = load_governance(project_root / DEFAULT_GOVERNANCE_CONFIG)
+    interventions = [
+        o.operator_id for o in operators_config.operators if o.operator_id != "ORIGINAL"
+    ]
+    resources = load_resources_config(project_root / DEFAULT_RESOURCES_CONFIG)
+    actions = decoding_actions(project_root, None)["actions"]
+    multi = [a["action_id"] for a in actions if a["family"] == "multi_sample_exact_match"]
+    evaluation = load_evaluation_config(project_root / DEFAULT_EVALUATION_CONFIG)
+    variants = [v.variant_id for v in evaluation.aggregation_variants]
+    return {
+        "features": {
+            "count": len(features),
+            "groups": len(groups),
+            "heuristic_proxies": sum(1 for spec in features if spec.heuristic_proxy),
+            "by_group": [
+                {
+                    "group": group,
+                    "label": GROUPS[group]["label"],
+                    "summary": GROUPS[group]["summary"],
+                    "count": sum(1 for spec in features if spec.group == group),
+                }
+                for group in GROUPS
+            ],
+        },
+        "embedding": {
+            "encoder": resources.sentence_encoder.repo_id,
+            "dimension": resources.sentence_encoder.embedding_dimension,
+        },
+        "interventions": {
+            "count": len(interventions),
+            "meaning_preserving": sum(1 for i in interventions if i.startswith("MP")),
+            "meaning_altering": sum(1 for i in interventions if i.startswith("MA")),
+            "roles": {i: governance.role(i) for i in interventions},
+        },
+        "decoding": {
+            "actions": len(actions),
+            "single_sample": len(actions) - len(multi),
+            "multi_sample": len(multi),
+            "multi_sample_sizes": sorted(
+                {int(a["samples"]) for a in actions if a["action_id"] in multi}
+            ),
+            "experimental_aggregation_variants": len(variants),
+            "variant_ids": variants,
+        },
     }

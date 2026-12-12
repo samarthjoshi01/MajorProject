@@ -40,7 +40,7 @@ const adHoc: Intervention = {
   quarantined: false,
   role: "primary_candidate",
   changed_features: [{ feature_id: "synthetic.word_count", label: "Word count", before: 6, after: 7, delta: 1 }],
-  notice: "Ad hoc demonstration on a user question: unaudited, not stored, never usable in an experiment.",
+  notice: "Exploratory transformation of a custom question: not human validated, not stored and never usable in an experiment.",
 };
 
 const wrap = (node: ReactNode) => render(<TooltipPrimitive.Provider>{node}</TooltipPrimitive.Provider>);
@@ -58,15 +58,17 @@ describe("InterventionResult", () => {
 
   it("warns that an ad hoc variant is unaudited and admitted to no analysis", () => {
     wrap(<InterventionResult r={adHoc} />);
-    expect(screen.getByText("Unaudited variant")).toBeInTheDocument();
-    expect(screen.getByText("Ad hoc, unaudited")).toBeInTheDocument();
+    expect(screen.getByText("Exploratory transformation — not human validated")).toBeInTheDocument();
+    expect(screen.getByText("Exploratory transformation")).toBeInTheDocument();
+    // Intended preservation is never presented as human-verified.
+    expect(screen.queryByText(/^human[ _-]validated$/i)).toBeNull();
     expect(screen.getByText("none (not admitted)")).toBeInTheDocument();
   });
 
   it("marks a recorded variant whose human audit is pending", () => {
     wrap(<InterventionResult r={{ ...adHoc, mode: "recorded", human_validation: "pending", usable_in: ["primary"], notice: undefined }} />);
-    expect(screen.getByText("Not human-validated yet")).toBeInTheDocument();
-    expect(screen.getByText(/can be reported as confirmatory until the audit is complete/)).toBeInTheDocument();
+    expect(screen.getByText("Not human validated yet")).toBeInTheDocument();
+    expect(screen.getByText(/results that use this variant are not confirmatory/)).toBeInTheDocument();
   });
 
   it("withholds a quarantined variant's text and features", () => {
@@ -85,12 +87,14 @@ describe("InterventionResult", () => {
     expect(screen.getByText("Quarantined")).toBeInTheDocument();
     expect(screen.queryByText("Transformed")).toBeNull();
     expect(screen.getByText("Withheld with the variant.")).toBeInTheDocument();
-    expect(screen.queryByText("Unaudited variant")).toBeNull();
+    // The withheld notice replaces the validation warning.
+    expect(screen.queryByText("Not human validated yet")).toBeNull();
+    expect(screen.queryByText("Exploratory transformation — not human validated")).toBeNull();
   });
 
   it("explains an inapplicable operator and shows no invented variant", () => {
     wrap(<InterventionResult r={{ ...adHoc, applicable: false, transformed_question: null, diff: undefined, inapplicability_reasons: ["no synthetic target"] }} />);
-    expect(screen.getByText("MP02 does not apply to this question")).toBeInTheDocument();
+    expect(screen.getByText("Rarer word substitution does not apply to this question")).toBeInTheDocument();
     expect(screen.getByText("no synthetic target")).toBeInTheDocument();
     expect(screen.queryByText("Transformed")).toBeNull();
   });

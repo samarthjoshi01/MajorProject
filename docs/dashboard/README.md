@@ -1,7 +1,7 @@
-# CQDP Research Studio (Phase 4.5)
+# CQDP Research Studio (Phase 4.5, version 0.45.0)
 
 A local research demonstration of the CQDP pipeline: recorded Phase 3 generations and
-Phase 4 evaluations, live generation with the frozen engineering model, the 38 Phase 2
+Phase 4 evaluations, live generation with the lightweight demonstration model (frozen), the 38 Phase 2
 query features and the governed intervention operators. It is a demonstration, not an
 evaluation tool and not a product: it computes no research quantity of its own, shows
 unavailable constructs as **Not evaluated** (never as zero), assigns no
@@ -20,7 +20,10 @@ specification and of the [Phase 4.5 handoff](../../harness/PHASE4_5_HANDOFF.md) 
 | [DEMO_WALKTHROUGH.md](DEMO_WALKTHROUGH.md) | A ten-minute university demonstration script |
 | [PHASE45_REPORT.md](PHASE45_REPORT.md) | Implementation and acceptance report with actual test results and screenshots |
 
-![Overview, light theme](screenshots/overview-light.png)
+![Overview, light theme](../screenshots/overview-light.png)
+
+Current screenshots are in [`docs/screenshots/`](../screenshots/); the Phase 4.5 acceptance
+screenshots in [`screenshots/`](screenshots/) are kept unchanged as the record of that review.
 
 ## Requirements
 
@@ -49,7 +52,7 @@ tar -xzf cqdp_phase45_data_<date>.tar.gz          # creates ~/cqdp/cqdp-data
 ```
 
 Model weights and resources are not in the archive. Fetch them once (size and SHA-256
-verified; the 0.5B engineering model only, never a 7B model):
+verified; the 0.5B demonstration model only, never a 7B model):
 
 ```bash
 uv sync --locked --extra nlp --extra embeddings --extra inference --extra studio

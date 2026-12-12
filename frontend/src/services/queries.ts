@@ -1,8 +1,10 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { get, post, type Params } from "./api";
+import { actionNameFromKey } from "./format";
 import type {
   InferenceLimits,
   ActionsResponse,
+  Capabilities,
   Analysis,
   DatasetSummary,
   EvaluationRow,
@@ -35,6 +37,16 @@ export const useHealth = () =>
 
 export const useResearchStatus = () =>
   useQuery({ queryKey: ["research-status"], queryFn: ({ signal }) => get<ResearchStatus>("/api/research/status", undefined, signal), ...STATIC });
+
+export const useCapabilities = () =>
+  useQuery({ queryKey: ["capabilities"], queryFn: ({ signal }) => get<Capabilities>("/api/research/capabilities", undefined, signal), ...STATIC });
+
+/** Readable names for action keys (A01 … A10, A09-SA1 …), derived from the action parameters. */
+export function useActionNames(): (key: string) => string {
+  const actions = useActions();
+  const byId = new Map((actions.data?.actions ?? []).map((a) => [a.action_id, a]));
+  return (key: string) => actionNameFromKey(key, byId);
+}
 
 export const useDataset = () =>
   useQuery({ queryKey: ["dataset"], queryFn: ({ signal }) => get<DatasetSummary>("/api/datasets/summary", undefined, signal), ...STATIC });

@@ -1,6 +1,6 @@
 import { clsx } from "clsx";
 import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import { AlertTriangle, Check, CircleSlash, Copy, Info, Loader2, XCircle } from "lucide-react";
+import { AlertTriangle, Check, ChevronRight, CircleSlash, Copy, Info, Loader2, XCircle } from "lucide-react";
 import { useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { ApiError } from "@/services/api";
 
@@ -276,6 +276,90 @@ export function Notice({ tone = "info", title, children, className }: { tone?: "
         <div>{children}</div>
       </div>
     </div>
+  );
+}
+
+/** Accessible tab strip (WAI-ARIA tabs pattern with arrow-key navigation); the caller renders the active panel. */
+export function Tabs<T extends string>({
+  label,
+  value,
+  onChange,
+  tabs,
+  idPrefix,
+}: {
+  label: string;
+  value: T;
+  onChange: (v: T) => void;
+  tabs: { value: T; label: ReactNode }[];
+  idPrefix: string;
+}) {
+  const move = (dir: number) => {
+    const i = tabs.findIndex((t) => t.value === value);
+    const next = tabs[(i + dir + tabs.length) % tabs.length];
+    onChange(next.value);
+    document.getElementById(`${idPrefix}-tab-${next.value}`)?.focus();
+  };
+  return (
+    <div role="tablist" aria-label={label} className="flex gap-1 overflow-x-auto border-b border-line">
+      {tabs.map((t) => {
+        const on = t.value === value;
+        return (
+          <button
+            key={t.value}
+            id={`${idPrefix}-tab-${t.value}`}
+            type="button"
+            role="tab"
+            aria-selected={on}
+            aria-controls={`${idPrefix}-panel-${t.value}`}
+            tabIndex={on ? 0 : -1}
+            onClick={() => onChange(t.value)}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowRight") move(1);
+              if (e.key === "ArrowLeft") move(-1);
+            }}
+            className={cx(
+              "-mb-px whitespace-nowrap border-b-2 px-3 py-2 text-[13px] font-medium transition-colors",
+              on ? "border-accent text-fg" : "border-transparent text-fg-2 hover:text-fg",
+            )}
+          >
+            {t.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+export function TabPanel({ idPrefix, value, children }: { idPrefix: string; value: string; children: ReactNode }) {
+  return (
+    <div role="tabpanel" id={`${idPrefix}-panel-${value}`} aria-labelledby={`${idPrefix}-tab-${value}`} tabIndex={0} className="space-y-6 focus-visible:outline-none">
+      {children}
+    </div>
+  );
+}
+
+/** Collapsed-by-default panel for provenance, identifiers, timestamps and other technical detail. */
+export function Disclosure({
+  summary,
+  children,
+  defaultOpen = false,
+  className,
+  testId,
+}: {
+  summary: ReactNode;
+  children: ReactNode;
+  defaultOpen?: boolean;
+  className?: string;
+  testId?: string;
+}) {
+  return (
+    <details open={defaultOpen} data-testid={testId} className={cx("group rounded-lg border border-line bg-surface", className)}>
+      <summary className="flex cursor-pointer list-none items-center gap-1.5 px-3.5 py-2 text-[12.5px] font-medium text-fg-2 hover:text-fg [&::-webkit-details-marker]:hidden">
+        <ChevronRight className="size-3.5 shrink-0 transition-transform group-open:rotate-90" aria-hidden />
+        {summary}
+      </summary>
+      <div className="border-t border-line px-3.5 py-3 text-[12.5px] text-fg-2">{children}</div>
+    </details>
   );
 }
 

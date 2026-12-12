@@ -94,6 +94,7 @@ export interface ActionSummary {
   aggregation_method: string;
   n_outcomes: number;
   n_queries: number;
+  excluded_reference_conflict_outcomes?: number;
   metrics: Record<string, Metric>;
   unavailable: Record<string, { value: null; status: string; reason: string }>;
   cost: {
@@ -196,7 +197,7 @@ export interface ResearchStatus {
     as_of: string;
     model_note: string;
     phases: Phase[];
-    open_items: { id: string; text: string }[];
+    open_items: { id: string; label?: string; text: string }[];
     statements: string[];
   };
   facts: {
@@ -538,4 +539,18 @@ export interface InferenceLimits {
   max_new_tokens: number;
   confirm_generations_above: number;
   max_generations_per_job: number;
+}
+
+export interface Capabilities {
+  features: { count: number; groups: number; heuristic_proxies: number; by_group: { group: string; label: string; summary: string; count: number }[] };
+  embedding: { encoder: string; dimension: number };
+  interventions: { count: number; meaning_preserving: number; meaning_altering: number; roles: Record<string, string> };
+  decoding: {
+    actions: number;
+    single_sample: number;
+    multi_sample: number;
+    multi_sample_sizes: number[];
+    experimental_aggregation_variants: number;
+    variant_ids: string[];
+  };
 }

@@ -1,10 +1,45 @@
-import { ChevronDown, CircleSlash, Database, Sparkles } from "lucide-react";
+import { ChevronDown, CircleSlash, Database, History, Scissors, Sparkles } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Badge, CopyButton, Mono, NotEvaluated, Tip, cx, type Tone } from "@/components/ui/primitives";
-import { FAMILY_COLOR, FAMILY_LABEL, fmtInt, fmtNum, fmtSeconds, humanize } from "@/services/format";
+import { FAMILY_COLOR, FAMILY_LABEL, actionName, fmtInt, fmtNum, fmtSeconds, humanize } from "@/services/format";
 import type { Family, Label, LiveAnswer, Outcome } from "@/types/api";
 
 /* ------------------------------------------------------------ helpers */
+
+/** Where a displayed response comes from. Never conflate a reused demo-cache response with a fresh one. */
+export type ResponseSource = "recorded" | "fresh" | "cached" | "partly_cached";
+
+export const SOURCE_LABEL: Record<ResponseSource, string> = {
+  recorded: "Recorded experiment",
+  fresh: "Freshly generated",
+  cached: "Cached demonstration",
+  partly_cached: "Partly cached demonstration",
+};
+
+const SOURCE_TIP: Record<ResponseSource, string> = {
+  recorded: "Read from a finalised research run. Nothing was generated to show it.",
+  fresh: "Generated now by the local model. Stored apart from the research artifacts and never added to an experiment.",
+  cached: "Reused from an earlier identical Studio generation (same model, prompt, settings and seed). The latency shown is the originally measured one.",
+  partly_cached: "Some samples were generated now and some were reused from the Studio demo cache.",
+};
+
+export function liveSource(answer: Pick<LiveAnswer, "cache_status">): ResponseSource {
+  return answer.cache_status === "all_hits" ? "cached" : answer.cache_status === "mixed" ? "partly_cached" : "fresh";
+}
+
+export function SourceBadge({ source }: { source: ResponseSource }) {
+  const Icon = source === "recorded" ? Database : source === "fresh" ? Sparkles : History;
+  return (
+    <Tip label={SOURCE_TIP[source]}>
+      <span tabIndex={0}>
+        <Badge tone={source === "recorded" ? "outline" : source === "fresh" ? "info" : "warn"}>
+          <Icon className="size-3" aria-hidden />
+          {SOURCE_LABEL[source]}
+        </Badge>
+      </span>
+    </Tip>
+  );
+}
 
 export function statusTone(status: string): Tone {
   if (status === "answered" || status === "completed" || status === "majority") return "ok";
@@ -17,6 +52,17 @@ export function statusTone(status: string): Tone {
 export function familyOf(actionKey: string, samples: number): Family {
   if (actionKey.endsWith("SA1")) return "experimental_semantic_agreement";
   return samples > 1 ? "multi_sample_exact_match" : "single_sample";
+}
+
+/** Readable strategy name for tables: variant qualifiers on a second line, the ID secondary. */
+export function StrategyName({ name, id }: { name: string; id: string }) {
+  const [main, ...rest] = name.split(" · ");
+  return (
+    <span className="min-w-0">
+      <span className="text-fg">{main}</span> <Mono className="text-[11px] text-fg-3">{id}</Mono>
+      {rest.length > 0 && <span className="block text-[11px] leading-tight text-fg-3">{rest.join(" · ")}</span>}
+    </span>
+  );
 }
 
 export function FamilySwatch({ family }: { family: Family }) {
@@ -156,7 +202,7 @@ export function SamplesView({
                 {s.outputTokens !== undefined && <Mono>{s.outputTokens} tok</Mono>}
                 {s.seconds !== undefined && <Mono>{fmtSeconds(s.seconds)}</Mono>}
                 {s.status && <span>{humanize(s.status)}</span>}
-                {s.cache && <span>cache {s.cache}</span>}
+                {s.cache && s.cache !== "unknown" && <span>{s.cache === "hit" ? "reused from demo cache" : "generated now"}</span>}
                 {selected?.has(s.index) && <Badge tone="accent">in winning group</Badge>}
               </div>
               {s.failed ? (
@@ -178,10 +224,40 @@ export function SamplesView({
   );
 }
 
+/* ------------------------------------------------------------ token limit */
+
+/** Generations that stopped because they reached max_new_tokens: their text is cut off. */
+export function isTokenLimited(termination?: string | null, completionStatus?: string | null): boolean {
+  return termination === "max_new_tokens" || completionStatus === "incomplete_max_tokens";
+}
+
+export interface Truncation {
+  limited: number;
+  total: number;
+}
+
+/**
+ * Output completeness is separate from generation success and answer availability:
+ * an answered response can still be cut off at the token limit.
+ */
+export function TruncationNotice({ truncation }: { truncation: Truncation }) {
+  const text =
+    truncation.total === 1
+      ? "Output truncated: the generation reached the token limit (max_new_tokens), so this answer text is incomplete."
+      : `${truncation.limited} of ${truncation.total} samples reached the token limit (max_new_tokens); their text is incomplete.`;
+  return (
+    <p data-testid="truncation-notice" className="mt-2 flex items-start gap-1.5 text-[11.5px] text-fg-2">
+      <Scissors className="mt-0.5 size-3 shrink-0 text-warn" aria-hidden />
+      <span>{text}</span>
+    </p>
+  );
+}
+
 /* ------------------------------------------------------------ card shell */
 
 function CardShell({
   actionKey,
+  name,
   family,
   params,
   mode,
@@ -191,45 +267,45 @@ function CardShell({
   stats,
   footer,
   extra,
+  truncation,
 }: {
   actionKey: string;
+  name?: string;
   family: Family;
   params?: string;
-  mode: "recorded" | "live";
+  mode: ResponseSource;
   status: string;
   answer: string | null;
   abstention?: string | null;
   stats: [string, ReactNode][];
   footer?: ReactNode;
   extra?: ReactNode;
+  truncation?: Truncation;
 }) {
+  const truncated = !!answer && !!truncation && truncation.limited > 0;
   return (
-    <article className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-line bg-surface" aria-label={`${actionKey} result`}>
+    <article className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-line bg-surface" aria-label={`${name ?? actionKey} result`}>
       <header className="flex items-start justify-between gap-2 border-b border-line px-4 py-2.5">
         <div className="min-w-0">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <FamilySwatch family={family} />
-            <Mono className="text-[13px] font-semibold text-fg">{actionKey}</Mono>
+            <span className="text-[13px] font-semibold text-fg">{name ?? actionKey}</span>
+            {name && <Mono className="text-[11px] text-fg-3">{actionKey}</Mono>}
             <Badge tone={statusTone(status)}>{humanize(status)}</Badge>
+            {truncated && <Badge tone="warn">Token limit reached</Badge>}
           </div>
           <p className="mt-0.5 truncate text-[11.5px] text-fg-3">
             {FAMILY_LABEL[family]}
             {params ? <> · <Mono>{params}</Mono></> : null}
           </p>
         </div>
-        <Tip label={mode === "recorded" ? "Read from the finalised research run. Nothing was generated to show it." : "Generated in this session (or reused from the Studio demo cache). Stored apart from research artifacts."}>
-          <span tabIndex={0}>
-            <Badge tone={mode === "recorded" ? "outline" : "info"}>
-              {mode === "recorded" ? <Database className="size-3" aria-hidden /> : <Sparkles className="size-3" aria-hidden />}
-              {mode === "recorded" ? "Recorded" : "Live"}
-            </Badge>
-          </span>
-        </Tip>
+        <SourceBadge source={mode} />
       </header>
       <div className="flex-1 px-4 py-3">
         {answer ? (
           <>
             <p className="whitespace-pre-wrap break-words text-[13.5px] leading-relaxed text-fg">{answer}</p>
+            {truncated && truncation && <TruncationNotice truncation={truncation} />}
             <div className="mt-2 flex justify-end">
               <CopyButton text={answer} label="Copy answer" />
             </div>
@@ -258,7 +334,7 @@ function CardShell({
 
 /* ------------------------------------------------------------ recorded */
 
-export function RecordedOutcomeCard({ outcome, params, showLabels = true }: { outcome: Outcome; params?: string; showLabels?: boolean }) {
+export function RecordedOutcomeCard({ outcome, params, name, showLabels = true }: { outcome: Outcome; params?: string; name?: string; showLabels?: boolean }) {
   const c = outcome.cost;
   const selected = new Set(outcome.agreement?.winning_group ?? []);
   const samples: SampleView[] = outcome.samples.map((s, i) => ({
@@ -273,14 +349,20 @@ export function RecordedOutcomeCard({ outcome, params, showLabels = true }: { ou
     error: s.error_category,
   }));
   const abstention = outcome.labels.abstention?.value ?? null;
+  const truncation: Truncation = {
+    limited: outcome.samples.filter((s) => !s.failed && isTokenLimited(null, s.completion_status)).length,
+    total: outcome.samples.length,
+  };
   return (
     <CardShell
       actionKey={outcome.action_key}
+      name={name}
       family={outcome.family}
       params={params}
       mode="recorded"
       status={outcome.generation_status}
       answer={outcome.selected_answer}
+      truncation={truncation}
       abstention={abstention}
       stats={[
         ["Samples", fmtInt(c?.generations)],
@@ -337,22 +419,29 @@ export function LiveAnswerCard({ answer, params }: { answer: LiveAnswer; params?
     cache: g.cache,
   }));
   const termination = answer.generations.length === 1 ? answer.generations[0].termination : `${answer.generations.length} samples`;
+  const source = liveSource(answer);
+  const truncation: Truncation = {
+    limited: answer.generations.filter((g) => isTokenLimited(g.termination, g.completion_status)).length,
+    total: answer.generations.length,
+  };
   return (
     <CardShell
-      actionKey={answer.action.custom ? `${answer.action.action_id} (custom)` : answer.action.action_id}
+      actionKey={answer.action.custom ? "custom" : answer.action.action_id}
+      name={answer.action.custom ? `Custom · ${actionName(answer.action)}` : actionName(answer.action)}
       family={fam}
       params={params}
-      mode="live"
+      mode={source}
       status={status}
       answer={answer.answer}
+      truncation={truncation}
       abstention={answer.aggregation.abstention_reason ?? answer.aggregation.outcome}
       stats={[
         ["Input tokens", fmtInt(c?.input_tokens)],
         ["Output tokens", fmtInt(c?.output_tokens)],
-        ["Latency", fmtSeconds(c?.total_s)],
+        [source === "fresh" ? "Latency" : "Measured latency", fmtSeconds(c?.total_s)],
         ["Throughput", c && c.generation_s > 0 ? `${fmtNum(c.output_tokens / c.generation_s, 1)} tok/s` : "—"],
         ["Termination", humanize(termination)],
-        ["Cache", humanize(answer.cache_status)],
+        source === "fresh" ? ["Samples", fmtInt(answer.generations.length)] : ["Retrieved in", fmtSeconds(answer.request_wall_s)],
       ]}
       extra={
         <div className="space-y-2 border-t border-line px-4 py-2.5 text-[12px]">
@@ -360,7 +449,7 @@ export function LiveAnswerCard({ answer, params }: { answer: LiveAnswer; params?
             <div className="rounded-md border border-line px-3 py-2">
               <p className="flex flex-wrap items-center gap-2 text-fg-2">
                 <FamilySwatch family="experimental_semantic_agreement" />
-                Semantic agreement (experimental, O25):
+                Semantic agreement (experimental):
                 <Mono className="text-fg">{humanize(sem.outcome)}</Mono>
                 <span className="text-fg-3">threshold {sem.similarity_threshold}</span>
               </p>
