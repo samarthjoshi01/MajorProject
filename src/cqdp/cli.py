@@ -17,6 +17,7 @@ from cqdp import __version__
 from cqdp.config import ConfigError, config_hash, load_config
 from cqdp.data.commands import add_data_commands, run_data_command
 from cqdp.envinfo import collect_environment
+from cqdp.inference.commands import PHASE3_GROUPS, add_phase3_commands, run_phase3_command
 from cqdp.phase2.commands import PHASE2_GROUPS, add_phase2_commands, run_phase2_command
 
 EXIT_OK = 0
@@ -28,8 +29,8 @@ def build_parser() -> argparse.ArgumentParser:
         prog="cqdp",
         description=(
             "CQDP research pipeline: configuration validation, environment reporting, "
-            "the Phase 1 dataset pipeline and the Phase 2 training-only intervention "
-            "and feature pipeline."
+            "the Phase 1 dataset pipeline, the Phase 2 training-only intervention "
+            "and feature pipeline and the Phase 3 frozen-LLM inference engine."
         ),
     )
     commands = parser.add_subparsers(dest="command", metavar="COMMAND", required=True)
@@ -54,6 +55,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     add_data_commands(commands)
     add_phase2_commands(commands)
+    add_phase3_commands(commands)
     return parser
 
 
@@ -87,4 +89,6 @@ def main(argv: Sequence[str] | None = None) -> int:
         return run_data_command(args)
     if args.command in PHASE2_GROUPS:
         return run_phase2_command(args)
+    if args.command in PHASE3_GROUPS:
+        return run_phase3_command(args)
     return _run_config(args)

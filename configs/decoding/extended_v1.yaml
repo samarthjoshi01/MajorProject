@@ -1,0 +1,10 @@
+# Extended action space, version 1: multi-sample consistency over the core action
+# A06 (engineering_provisional). Each sample is an independent draw with its own
+# derived seed; the full cost of every sample is charged to the action (R2).
+schema_version: 1
+space: extended
+version: 1
+status: engineering_provisional
+actions:
+  - {action_id: A09, version: 1, strategy: consistency, base_action: A06, samples: 3, aggregation: normalized_exact_strict_majority_v1}
+  - {action_id: A10, version: 1, strategy: consistency, base_action: A06, samples: 5, aggregation: normalized_exact_strict_majority_v1}

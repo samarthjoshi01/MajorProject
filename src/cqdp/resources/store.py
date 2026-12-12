@@ -370,8 +370,7 @@ def validate_resources(
                 f"{package}_installed",
                 installed is not None,
                 installed
-                or "not installed; CPU PyTorch is not locked yet, so no embeddings extra "
-                "exists (see docs/research/phase2_resources.md)",
+                or "not installed; install the embeddings extra: uv sync --extra embeddings",
             )
         )
     return checks

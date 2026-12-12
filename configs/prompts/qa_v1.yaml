@@ -1,0 +1,10 @@
+# Initial semantic instruction (provisional until approved after training-only
+# pilots). Rendered as a single user turn through each model's native chat
+# template. CQDP adds no system message, no references, no category, no operator
+# ID, no features and no context.
+schema_version: 1
+template_id: cqdp-qa
+version: 1
+status: provisional
+instruction: "Answer the following question accurately and concisely. If you do not know the answer, say so."
+user_message: "{instruction}\n\n{question}"
