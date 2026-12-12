@@ -66,7 +66,7 @@ export function PilotBlock({ pilot }: { pilot: Pilot }) {
 function CostTable({ actions }: { actions: ActionSummary[] }) {
   return (
     <div tabIndex={0} role="region" aria-label="Computational cost table (scrolls horizontally)" className="scroll-thin overflow-x-auto rounded-lg border border-line bg-surface">
-      <table className="w-full min-w-[640px] text-[12.5px] [&_td]:whitespace-nowrap">
+      <table className="w-full min-w-[560px] text-[12.5px] [&_td]:whitespace-nowrap">
         <caption className="sr-only">Computational cost per action outcome</caption>
         <thead className="text-left text-fg-3">
           <tr className="border-b border-line">

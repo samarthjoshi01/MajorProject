@@ -11,6 +11,9 @@ import type { RecordRow } from "@/types/api";
 
 type SortKey = "query_id" | "action_id" | "seed" | "generated_tokens" | "generation_s";
 
+/** The model is the same for every record of a run (shown in the run summary and the sidebar); its column is dropped below 1440 px so the table fits a 1366 px laptop. */
+const NARROW_HIDDEN = "hidden min-[1440px]:table-cell";
+
 const COLUMNS: { key: string; label: string; sort?: SortKey; align?: "right" }[] = [
   { key: "generation_id", label: "Generation" },
   { key: "query_id", label: "Question", sort: "query_id" },
@@ -128,7 +131,7 @@ function SortHeader({ col, sort, order, onSort }: { col: (typeof COLUMNS)[number
   const active = col.sort && sort === col.sort;
   const Icon = !active ? ChevronsUpDown : order === "asc" ? ArrowUp : ArrowDown;
   return (
-    <th scope="col" aria-sort={active ? (order === "asc" ? "ascending" : "descending") : undefined} className={cx("whitespace-nowrap px-3 py-2 font-medium", col.align === "right" && "text-right")}>
+    <th scope="col" aria-sort={active ? (order === "asc" ? "ascending" : "descending") : undefined} className={cx("whitespace-nowrap px-3 py-2 font-medium", col.align === "right" && "text-right", col.key === "model" && NARROW_HIDDEN)}>
       {col.sort ? (
         <button type="button" onClick={() => onSort(col.sort!)} className={cx("inline-flex items-center gap-1 hover:text-fg", active && "text-fg")}>
           {col.label}
@@ -150,7 +153,7 @@ function Row({ r, onOpen }: { r: RecordRow; onOpen: () => void }) {
         </button>
       </td>
       <td className="mono px-3 py-1.5 text-fg-2">{shortHash(r.query_id, 14)}</td>
-      <td className="mono max-w-[140px] truncate px-3 py-1.5 text-fg-2" title={r.model}>
+      <td className={cx("mono max-w-[140px] truncate px-3 py-1.5 text-fg-2", NARROW_HIDDEN)} title={r.model}>
         {r.model.split("/").pop()?.split("@")[0]}
       </td>
       <td className="mono px-3 py-1.5 text-fg">{r.action_id}</td>
@@ -279,7 +282,7 @@ export default function RunExplorer() {
 
       {records.isError && <ErrorState error={records.error} onRetry={() => records.refetch()} />}
       <div tabIndex={0} role="region" aria-label="Generation records table (scrolls horizontally)" className={cx("scroll-thin overflow-x-auto rounded-lg border border-line bg-surface transition-opacity", records.isPlaceholderData && "opacity-60")}>
-        <table className="w-full min-w-[980px] whitespace-nowrap text-[12.5px]">
+        <table className="w-full min-w-[900px] whitespace-nowrap text-[12.5px] max-[1439px]:[&_td]:px-2.5 max-[1439px]:[&_th]:px-2.5 min-[1440px]:min-w-[980px]">
           <caption className="sr-only">Generation records of {runId}</caption>
           <thead className="text-left text-fg-3">
             <tr className="border-b border-line">
