@@ -91,9 +91,9 @@ Decided by the project owner in the Phase 3 authorisation of 2026-12-12; recorde
 | G2 | **Phase 2 human annotation is deferred until after Phase 4.5.** Phase 2 engineering stays approved and scientific acceptance stays pending. Phases 3 and 4 may use original training questions. Unaudited variants only in explicitly authorised exploratory experiments, never as validated interventions. Audit packages are preserved; quarantined variants stay quarantined; no annotation, agreement or acceptance result may be fabricated; annotation resumes after Phase 4.5 and before any confirmatory analysis; the reduced preliminary audit does not satisfy the confirmatory acceptance criteria. Supersedes earlier instructions requiring annotation before Phase 3 engineering; validation requirements for confirmatory experiments are unchanged. | Approved |
 | G3 | **Phase 4.5 dashboard** specified in [phase4_5_dashboard.md](../research/phase4_5_dashboard.md): real outputs only, no fabricated labels or risk scores, no simulated controller, automatic CQDP selection stated as a Phase 7 feature. | Approved milestone; not implemented |
 
-## 1f. Phase 3: implemented, pending independent review
+## 1f. Phase 3: engineering conditionally approved and merged (2026-12-12)
 
-Authorised by the project owner on 2026-12-12. Implementation choices are documented in [ADR 0006](0006-phase3-inference-engine.md) and [docs/inference/](../inference/README.md).
+Authorised by the project owner on 2026-12-12. Engineering conditionally approved by the owner on 2026-12-12 and merged into `main` as `d02e669` (pull request 4). The exact-match consistency actions A09 and A10 (`normalized_exact_strict_majority_v1`) are retained as versioned baselines; any better aggregation is a new, separately versioned method (O25), and existing results are not modified. Implementation choices are documented in [ADR 0006](0006-phase3-inference-engine.md) and [docs/inference/](../inference/README.md).
 
 | ID | Decision | Basis |
 | --- | --- | --- |
@@ -213,7 +213,7 @@ P2 (partition roles and split) was approved on 2026-12-10 and is recorded in sec
 | O21 | **Smallest effect of interest and power plan** for the H1 interaction (R10a.10), estimated from a training-only pilot before the protocol freeze. | Protocol freeze |
 | O23 | **LLM-assisted semantic review** (D10): **deferred until needed** (decided 2026-12-10 at the merge). Only with an approved, non-paid backend; AI and human annotations kept separate. | Deferred; only if needed |
 | O24 | **Human annotation and Phase 2 scientific acceptance** (deferred until after Phase 4.5 by G2; required before any confirmatory analysis). The preliminary audit (`aus_f26ef6be81db3a73`, 62 rows) and the reference-assisted leakage sheet need human reviewers (at least two for the dual subset); the quarantined MP02 variant needs adjudication. No operator is accepted until then; the full package (`aus_ffbc56bb2f4174be`) is kept for expansion. | Any claim that uses a Phase 2 operator |
-| O25 | **Consistency aggregation for free-form answers** (A09, A10). Exact strict majority after normalisation (section 1f) abstained in all 72 smoke-test outcomes ([decoding.md](../inference/decoding.md)); choose and validate an aggregation method, or accept abstention as the outcome, before Phase 4 scores A09 or A10. | Phase 4 use of A09 or A10 |
+| O25 | **Consistency aggregation for free-form answers** (A09, A10): **open Phase 4 improvement task** (owner, 2026-12-12). Exact strict majority after normalisation (section 1f) abstained in all 72 smoke-test outcomes ([decoding.md](../inference/decoding.md)). `normalized_exact_strict_majority_v1` stays as the versioned baseline and the smoke results stay unchanged; Phase 4 may add a new, separately versioned method (for example short-answer extraction or validated semantic clustering) and must report the baseline alongside it. | Phase 4 use of A09 or A10 |
 
 ## 5. Closed
 

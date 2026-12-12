@@ -1,6 +1,6 @@
-# Phase 4 handoff (prepared 2026-12-12; Phase 4 not started)
+# Phase 4 handoff (final, 2026-12-12; Phase 4 not started)
 
-Phase 4 is **hallucination evaluation and preliminary pilot experiments**: an evaluator, and a small training-only decoding sweep scored by it. It needs explicit authorisation. This note lists what Phase 3 provides, the rules Phase 4 code must keep, and the decisions needed first.
+Phase 4 is **hallucination evaluation and preliminary pilot experiments**: an evaluator, and a small training-only decoding sweep scored by it. It needs explicit authorisation. Phase 3 engineering was conditionally approved by the project owner and merged into `main` on 2026-12-12 (merge commit `d02e669`, pull request 4). Phase 2 human annotation stays deferred until after Phase 4.5. This note lists what Phase 3 provides, the rules Phase 4 code must keep, and the decisions needed first.
 
 ## Starting point
 
@@ -29,8 +29,13 @@ Phase 4 is **hallucination evaluation and preliminary pilot experiments**: an ev
 | Pilot design | Number of training questions, actions and replicates for the pilot sweep; the cost estimate from Phase 3 measurements (see [models.md](../docs/inference/models.md)). |
 | O8, O9 | Whether the provisional prompt (which invites abstention) and the 128-token limit stand for pilots; truncation rates from the smoke run inform O9. |
 | Decoding space | Whether A01–A10 stay as defined (status `engineering_provisional`). |
-| O25 | Consistency aggregation: exact strict majority abstained in all 72 smoke outcomes for A09 and A10; choose a method or accept abstention before scoring them. |
+| O25 | Open Phase 4 improvement task: exact strict majority abstained in all 72 smoke outcomes for A09 and A10. `normalized_exact_strict_majority_v1` stays as the versioned baseline; a new method gets a new name and version and is reported alongside it; existing results are not modified. |
 
 ## Open items carried over
 
-O5, O6, O8, O9 (provisional), O25 (new), O14 (deferred), O19 safeguards, O23 (deferred), O24 (human annotation gate, after Phase 4.5). See the decision log section 4.
+O5, O6, O8, O9 (provisional), O25 (open Phase 4 task), O14 (deferred), O19 safeguards, O23 (deferred), O24 (human annotation gate, after Phase 4.5). See the decision log section 4.
+
+## Not done in Phase 3 (by instruction)
+
+- The 7B research checkpoints were not downloaded; only their configs, tokenizers and chat templates were checked. Downloading them needs approval of the compute plan (O5, O6).
+- No output was scored. No Phase 4 code exists.

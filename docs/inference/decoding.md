@@ -79,10 +79,11 @@ questions):** all 72 consistency outcomes abstained (A09 36 of 36, A10 36 of 36)
 free-form answers of about 70 tokens sampled at T=1 and top-p 0.95, exact agreement after
 normalisation essentially never happens, so this method makes A09 and A10 degenerate
 (always abstain) for long-form generation. This is an engineering observation, not a
-quality result. Before Phase 4 uses A09 or A10, the aggregation method needs a decision
-(decision log O25): for example a short-answer extraction step, a semantic-equivalence
-clustering method validated against human judgements, or keeping exact match and
-reporting abstention as the outcome.
+quality result. The owner decided on 2026-12-12 to keep this method as the versioned baseline for A09 and
+A10 and to treat a better method as an open Phase 4 improvement task (decision log O25):
+for example a short-answer extraction step or a semantic-equivalence clustering method
+validated against human judgements, added under a new method name and reported
+alongside this baseline.
 
 ## Cost accounting
 

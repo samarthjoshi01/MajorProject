@@ -1,6 +1,6 @@
 # ADR 0006: Phase 3 frozen LLM inference and decoding engine
 
-- Status: Implemented, pending independent review. Real CPU smoke test executed (see harness/PROGRESS.md).
+- Status: Engineering conditionally approved by the project owner and merged into `main` on 2026-12-12 (merge commit `d02e669`, pull request 4). Real CPU smoke test executed (see harness/PROGRESS.md). Scientific use of the engine starts in Phase 4.
 - Date: 2026-12-12
 - Scope: Phase 3 as authorised by the project owner on 2026-12-12 (decisions E1 to E14 in the [decision log](README.md)). No evaluation, surrogate or controller. Phase 4 is not started.
 

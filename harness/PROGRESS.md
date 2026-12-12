@@ -637,3 +637,31 @@ Engineering evidence only. No output was scored; nothing here is a hallucination
 ### Next step
 
 Independent review of the Phase 3 pull request. Phase 4 is not started and needs explicit authorisation, including the evaluator, research model and hardware, and O25 ([Phase 4 handoff](PHASE4_HANDOFF.md)).
+
+## 2026-12-12 · Phase 3 merged into `main`
+
+The project owner conditionally approved Phase 3 engineering on the basis of the implementation summary and acceptance results, and authorised a regular merge of pull request 4 if six conditions held. All were checked on head `c7cbea3` immediately before merging:
+
+| Condition | Evidence |
+| --- | --- |
+| Required CI jobs pass on the latest head | Core and full jobs on Ubuntu and Windows: success; manual `llm-smoke`: skipped by design |
+| No merge conflicts | Pull request mergeable state `clean` |
+| 552 real generations and manifests preserved | Cache holds 552 entries; `cqdp inference validate` 12/12 on `run_ad14125cc708b04f` (checksums verified); text-free manifests committed under `data/manifests/phase3/` |
+| Reproducibility reruns bypassed the cache | `runner.reproduce` takes no cache argument and calls `backend.generate` for each chosen record; the 30 reruns spent 159 s of real generation time (minimum 0.57 s each, 3 min 44 s wall); the cache count stayed at 552, so nothing was read from or written to it |
+| Phase 1 hashes and Phase 2 governance unchanged | `cqdp data validate` 19/19; governed counts unchanged (primary ORIGINAL 491, MP01 151, MP02 81; exploratory MP03 7, MP04 10; robustness MA01 64, MA02 20); no committed Phase 1 or Phase 2 manifest changed between `544b008` and `d02e669` (only `data/manifests/phase3/` was added) |
+| No private artifacts or session links | Diff and commit messages scanned: no session links, credentials, weights, generated responses, audit sheets or PDFs; repository verified private |
+
+### Merge
+
+- **Merge commit: `d02e669d37fa194f87ac605147ef5f7cae23929e`** (parents `544b008`, `c7cbea3`), regular merge pinned to the verified head. It also brings in the docs-only Phase 3 handoff commit `62a4f99` from pull request 3. No force-push and no history rewrite.
+- CI on `main` at `d02e669` (run 48956916327): all four jobs successful. Core Ubuntu 587 passed, 48 skipped, 96.05%; core Windows 586 passed, 49 skipped, 95.84%; full Ubuntu 645 passed, 10 skipped (the `llm` tests, no checkpoint in CI), 93.37%; full Windows 644 passed, 11 skipped, 93.26%.
+
+### Post-merge decisions
+
+- A09 and A10 keep `normalized_exact_strict_majority_v1` as versioned baselines. O25 is an open Phase 4 improvement task; existing smoke results are not modified.
+- Human annotation stays deferred until after Phase 4.5. The 7B models were not downloaded.
+- Decision log section 1f, ADR 0006, PLANS.md, README and decoding.md updated; [Phase 4 handoff](PHASE4_HANDOFF.md) finalised.
+
+### Next step
+
+Phase 4 is not started and needs explicit authorisation, including the evaluator, research model and hardware (O5, O6) and O25.
