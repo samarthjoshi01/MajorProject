@@ -102,7 +102,8 @@ def pilot_progress(data_root: Path, snapshot: dict[str, Any] | None) -> dict[str
     pilot.update(
         {
             "available": consistent,
-            "verified_at": snapshot.get("written_at"),
+            "verified_at": pilot.get("computed_at") or snapshot.get("written_at"),
+            "carried_forward": bool(pilot.get("carried_forward")),
             "reason": None
             if consistent
             else "the stored pilot snapshot no longer matches the restored state "

@@ -179,6 +179,7 @@ export interface Pilot {
   queries_untouched?: number;
   generations_per_query?: number;
   verified_at?: string;
+  carried_forward?: boolean;
   state?: string;
   note?: string;
 }

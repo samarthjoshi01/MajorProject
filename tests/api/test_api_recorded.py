@@ -210,3 +210,38 @@ def test_unknown_api_path_and_openapi(studio: Studio) -> None:
     ):
         assert path in paths
     assert PROJECT_ROOT.exists()
+
+
+def test_pilot_count_is_carried_forward_only_while_the_restored_state_matches(
+    tmp_path: Path,
+) -> None:
+    from cqdp.api.services.status import pilot_progress, write_snapshot
+    from cqdp.api.services.verify import carry_forward_pilot
+
+    # SYNTHETIC pilot state: a plan file and an empty cache, invented for the test.
+    data_root = tmp_path / "data"
+    state = data_root / "runs" / "phase3" / "exp" / "run_synthetic.partial"
+    state.mkdir(parents=True)
+    (state / "plan.json").write_text(json.dumps({"plan_sha256": "abc"}), encoding="utf-8")
+    earlier = {
+        "written_at": "2026-12-12T13:10:00Z",
+        "pilot": {"run_id": "run_synthetic", "plan_sha256": "abc", "cache_entries": 0},
+    }
+    assert carry_forward_pilot(None, "no model") is None
+    assert carry_forward_pilot({"written_at": "x"}, "no model") is None
+    carried = carry_forward_pilot(earlier, "OSError: tokenizer files missing")
+    assert carried is not None
+    assert carried["carried_forward"] is True
+    assert carried["computed_at"] == "2026-12-12T13:10:00Z"
+    write_snapshot(data_root, {"groups": [], "pilot": carried})
+    from cqdp.api.services.status import read_snapshot
+
+    shown = pilot_progress(data_root, read_snapshot(data_root))
+    assert shown["available"] is True
+    assert shown["carried_forward"] is True
+    assert shown["verified_at"] == "2026-12-12T13:10:00Z"
+    # A changed cache invalidates the carried count instead of showing a stale number.
+    entry = data_root / "generations" / "cache" / "ab" / "abc"
+    entry.mkdir(parents=True)
+    (entry / "gen_synthetic.json").write_text("{}", encoding="utf-8")
+    assert pilot_progress(data_root, read_snapshot(data_root))["available"] is False

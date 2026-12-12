@@ -57,7 +57,7 @@ export function PilotBlock({ pilot }: { pilot: Pilot }) {
         ))}
       </dl>
       <p className="mt-2.5 text-[11.5px] leading-relaxed text-fg-3">
-        <Mono>{pilot.run_id}</Mono> · {pilot.generations_per_query} generations per question · verified {fmtTime(pilot.verified_at)}. Deferred by the project owner; the Studio never resumes it.
+        <Mono>{pilot.run_id}</Mono> · {pilot.generations_per_query} generations per question · verified {fmtTime(pilot.verified_at)}{pilot.carried_forward ? " on a machine with the model files and re-checked against this plan and cache" : ""}. Deferred by the project owner; the Studio never resumes it.
       </p>
     </div>
   );

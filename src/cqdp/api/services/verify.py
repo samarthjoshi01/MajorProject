@@ -26,6 +26,8 @@ from cqdp.api.services.status import (
     PILOT_EXPERIMENT,
     cache_entry_count,
     checks_payload,
+    now_utc,
+    read_snapshot,
     write_snapshot,
 )
 from cqdp.data.leakage import Check
@@ -203,6 +205,22 @@ def pilot_snapshot(root: Path, data_root: Path) -> dict[str, Any]:
     }
 
 
+def carry_forward_pilot(previous: dict[str, Any] | None, error: str) -> dict[str, Any] | None:
+    """Keep an earlier pilot count when it cannot be recomputed here (no model files).
+
+    The count is never recomputed or guessed: the earlier snapshot is kept with the time
+    it was computed and marked as carried forward. The Studio still re-checks it against
+    the restored plan hash and cache size before showing it (``pilot_progress``).
+    """
+    if not previous or not isinstance(previous.get("pilot"), dict):
+        return None
+    pilot = dict(previous["pilot"])
+    pilot.setdefault("computed_at", previous.get("written_at"))
+    pilot["carried_forward"] = True
+    pilot["recheck_error"] = error
+    return pilot
+
+
 def run_verification(root: Path) -> dict[str, Any]:
     from cqdp.evaluation.api import EvaluationContext
 
@@ -221,8 +239,11 @@ def run_verification(root: Path) -> dict[str, Any]:
         "total": sum(g["total"] for g in groups),
     }
     try:
-        snapshot["pilot"] = pilot_snapshot(root, data_root)
+        snapshot["pilot"] = {**pilot_snapshot(root, data_root), "computed_at": now_utc()}
     except Exception as exc:
         snapshot["pilot_error"] = f"{type(exc).__name__}: {exc}"
+        carried = carry_forward_pilot(read_snapshot(data_root), snapshot["pilot_error"])
+        if carried is not None:
+            snapshot["pilot"] = carried
     write_snapshot(data_root, snapshot)
     return snapshot
