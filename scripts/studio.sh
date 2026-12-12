@@ -34,6 +34,15 @@ command -v node >/dev/null || fail "Node.js is not installed (20.19 or newer)"
 command -v npm >/dev/null || fail "npm is not installed"
 echo "uv $(uv --version | awk '{print $2}') · node $(node --version)"
 
+port_in_use() { (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; }
+if port_in_use "$PORT"; then
+  if curl -fsS "http://127.0.0.1:$PORT/api/health" 2>/dev/null | grep -q "CQDP Research Studio"; then
+    fail "the Studio is already running on http://127.0.0.1:$PORT"
+  fi
+  fail "port $PORT is already in use; choose another with CQDP_STUDIO_PORT=8010 $0"
+fi
+if [ "$DEV" = 1 ] && port_in_use 5173; then fail "port 5173 (Vite dev server) is already in use"; fi
+
 export CQDP_DATA_ROOT="${CQDP_DATA_ROOT:-$HOME/cqdp/cqdp-data}"
 [ -d "$CQDP_DATA_ROOT" ] || fail "data root $CQDP_DATA_ROOT not found: restore the backup archive first (docs/dashboard/README.md)"
 echo "data root: $CQDP_DATA_ROOT"
@@ -41,8 +50,27 @@ echo "data root: $CQDP_DATA_ROOT"
 step "Installing locked Python dependencies"
 uv sync --locked --extra nlp --extra embeddings --extra inference --extra studio
 
+step "Checking the analysis resources (spaCy model, MiniLM encoder)"
+if ! uv run --no-sync cqdp resources validate >/dev/null 2>&1; then
+  echo "missing or incomplete: downloading the pinned files (about 100 MB, SHA-256 verified)"
+  HF_HUB_OFFLINE=0 uv run --no-sync cqdp resources fetch || fail "resource download failed"
+fi
+
 step "Verifying restored artifacts (no inference)"
-uv run cqdp studio verify || fail "artifact verification failed; see the output above"
+uv run --no-sync cqdp studio verify || fail "artifact verification failed; see the output above"
+
+case " ${SERVE_ARGS[*]-} " in
+  *" --no-live "*) echo "recorded experiment mode only (--no-live)" ;;
+  *)
+    step "Checking the live-inference model (Qwen2.5-0.5B-Instruct)"
+    if uv run --no-sync cqdp models validate >/dev/null 2>&1; then
+      echo "checkpoint verified; it loads on the first live request"
+    else
+      echo "warning: the model checkpoint is not installed, so live inference is off;" \
+        "recorded mode works without it (enable live mode: uv run cqdp models fetch, about 1 GB)" >&2
+      SERVE_ARGS+=(--no-live)
+    fi ;;
+esac
 
 step "Installing locked frontend dependencies"
 if [ ! -d frontend/node_modules ]; then (cd frontend && npm ci); else echo "frontend/node_modules present"; fi
@@ -64,7 +92,7 @@ wait_for_api() {
 
 if [ "$DEV" = 1 ]; then
   step "Starting API on :$PORT and the dev server on :5173 (Ctrl+C stops both)"
-  uv run cqdp studio serve --port "$PORT" "${SERVE_ARGS[@]}" &
+  uv run --no-sync cqdp studio serve --port "$PORT" ${SERVE_ARGS[@]+"${SERVE_ARGS[@]}"} &
   API_PID=$!
   trap 'kill $API_PID 2>/dev/null || true' EXIT INT TERM
   wait_for_api || fail "the API did not start; see the output above"
@@ -76,7 +104,7 @@ else
   step "Building the frontend"
   (cd frontend && npm run build)
   step "Starting the Studio on http://127.0.0.1:$PORT (Ctrl+C stops it)"
-  uv run cqdp studio serve --port "$PORT" "${SERVE_ARGS[@]}" &
+  uv run --no-sync cqdp studio serve --port "$PORT" ${SERVE_ARGS[@]+"${SERVE_ARGS[@]}"} &
   API_PID=$!
   trap 'kill $API_PID 2>/dev/null || true' EXIT INT TERM
   wait_for_api || fail "the Studio did not start; see the output above"

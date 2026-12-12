@@ -161,6 +161,51 @@ jobs:
       - name: Production build
         run: npm run build
 
+  studio-windows:
+    # Phase 4.5 Windows startup: runs scripts/studio.ps1 under Windows PowerShell 5.1
+    # (as on a Windows 10 laptop) from a checkout in a folder with spaces, and checks
+    # restore, dependency installation, error reporting, port conflicts, a recorded-mode
+    # start and a clean shutdown (scripts/ci/studio_startup_checks.ps1). The data root is
+    # a SYNTHETIC placeholder: the real research archive is private and never in CI.
+    name: studio startup / windows-latest / PowerShell 5.1
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+      PYTHONUTF8: "1"
+      POWERSHELL_TELEMETRY_OPTOUT: "1"
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: "0.11.32"
+          python-version: "3.11"
+          enable-cache: true
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      - name: Copy the checkout to a folder with spaces
+        run: |
+          $dest = Join-Path $env:RUNNER_TEMP "CQDP demo\Major Project"
+          New-Item -ItemType Directory -Force -Path $dest | Out-Null
+          robocopy $env:GITHUB_WORKSPACE $dest /E /NFL /NDL /NJH /NJS /NP | Out-Null
+          if ($LASTEXITCODE -ge 8) { exit 1 }
+          [IO.File]::AppendAllText($env:GITHUB_ENV, "STUDIO_REPO=$dest`n")
+          exit 0
+
+      - name: Startup script checks
+        run: |
+          $work = Join-Path $env:RUNNER_TEMP "studio checks"
+          & "$env:STUDIO_REPO\scripts\ci\studio_startup_checks.ps1" -RepoPath $env:STUDIO_REPO -WorkDir $work -Shell powershell
+          exit $LASTEXITCODE
+
   llm-smoke:
     # Manual only: fetches the approved 1 GB Qwen2.5-0.5B-Instruct checkpoint
     # (size and SHA-256 verified) and runs the real-model tests (marker llm).
