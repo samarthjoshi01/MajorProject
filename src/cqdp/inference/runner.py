@@ -647,17 +647,33 @@ def load_run(
 # --- reproducibility ----------------------------------------------------------------
 
 
+def _reproducibility_subset(
+    records: Sequence[GenerationRecord], count: int
+) -> list[GenerationRecord]:
+    ordered = sorted(records, key=lambda r: r.generation_id)
+    greedy = [r for r in ordered if not r.request.decoding["do_sample"]]
+    sampled = [r for r in ordered if r.request.decoding["do_sample"]]
+    n_greedy = min(len(greedy), (count + 1) // 2)
+    n_sampled = min(len(sampled), count - n_greedy)
+    n_greedy = min(len(greedy), count - n_sampled)
+    chosen = greedy[:n_greedy] + sampled[:n_sampled]
+    return sorted(chosen, key=lambda r: r.generation_id)
+
+
 def reproduce(
     plan: RunPlan, records: Sequence[GenerationRecord], backend: Backend, count: int
 ) -> dict[str, Any]:
     """Re-execute ``count`` stored generations (bypassing the cache) and compare outputs.
 
-    The subset is the ``count`` records with the smallest generation IDs, a
-    deterministic choice independent of the outputs. Nothing is written to the
+    The subset is stratified by decoding mode so that greedy and sampled draws
+    are both checked: up to half of ``count`` (rounded up) greedy records, the
+    rest sampled, each stratum taken in generation-ID order and the remainder
+    filled from the other stratum when one is short. The choice is
+    deterministic and independent of the outputs. Nothing is written to the
     cache.
     """
     draws = {d.request.generation_id: d for d in plan.draws}
-    chosen = sorted(records, key=lambda r: r.generation_id)[:count]
+    chosen = _reproducibility_subset(records, count)
     rows = []
     for record in chosen:
         draw = draws[record.generation_id]
@@ -683,8 +699,8 @@ def reproduce(
 
     return {
         "run_id": plan.run_id,
-        "method": f"re-execute the {count} records with the smallest generation IDs "
-        "(cache bypassed)",
+        "method": f"re-execute {len(chosen)} records stratified by decoding mode "
+        "(up to half greedy, rest sampled; generation-ID order; cache bypassed)",
         "all": share(rows),
         "greedy": share([r for r in rows if not r["do_sample"]]),
         "sampled": share([r for r in rows if r["do_sample"]]),

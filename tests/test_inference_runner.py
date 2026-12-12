@@ -260,6 +260,22 @@ def test_reproduce_reexecutes_without_the_cache(tmp_path: Path) -> None:
     result = reproduce(plan, records, backend, 10)
     assert backend.calls == 10
     assert result["all"] == {"checked": 10, "identical_text": 10, "identical_token_count": 10}
+    assert result["greedy"]["checked"] >= 1
+    assert result["greedy"]["checked"] + result["sampled"]["checked"] == 10
+
+
+def test_reproduce_subset_is_stratified_and_handles_short_strata(tmp_path: Path) -> None:
+    plan, cache, run_dir, state = _env(tmp_path)
+    execute_plan(plan, MockBackend(), cache, state)
+    finalize_run(plan, cache, run_dir, tmp_path)
+    _, records, _, _ = load_run(run_dir)
+    n_greedy = sum(not r.request.decoding["do_sample"] for r in records)
+    result = reproduce(plan, records, MockBackend(), 4)
+    assert result["greedy"]["checked"] == min(2, n_greedy)
+    assert result["all"]["checked"] == 4
+    everything = reproduce(plan, records, MockBackend(), len(records) + 5)
+    assert everything["all"]["checked"] == len(records)
+    assert everything["greedy"]["checked"] == n_greedy
 
 
 def test_mock_records_cannot_pass_as_a_real_run(tmp_path: Path) -> None:
