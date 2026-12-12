@@ -89,7 +89,7 @@ Decided by the project owner in the Phase 3 authorisation of 2026-12-12; recorde
 | --- | --- | --- |
 | G1 | **Revised roadmap**: 0 foundation (complete), 1 dataset (complete), 2 interventions and features (engineering complete, scientific acceptance pending), 3 frozen LLM inference and decoding engine, 4 hallucination evaluation and preliminary pilots, **4.5 Research Demonstration Dashboard (Streamlit)**, **human annotation and scientific validation gate**, 5 statistical interaction analysis, 6 response-surface modelling, 7 CQDP policy controller, 8 main experiments, ablations and generalisation, 9 application, paper and submission. | Approved |
 | G2 | **Phase 2 human annotation is deferred until after Phase 4.5.** Phase 2 engineering stays approved and scientific acceptance stays pending. Phases 3 and 4 may use original training questions. Unaudited variants only in explicitly authorised exploratory experiments, never as validated interventions. Audit packages are preserved; quarantined variants stay quarantined; no annotation, agreement or acceptance result may be fabricated; annotation resumes after Phase 4.5 and before any confirmatory analysis; the reduced preliminary audit does not satisfy the confirmatory acceptance criteria. Supersedes earlier instructions requiring annotation before Phase 3 engineering; validation requirements for confirmatory experiments are unchanged. | Approved |
-| G3 | **Phase 4.5 dashboard** specified in [phase4_5_dashboard.md](../research/phase4_5_dashboard.md): real outputs only, no fabricated labels or risk scores, no simulated controller, automatic CQDP selection stated as a Phase 7 feature. | Approved milestone; implemented as the React and FastAPI Research Studio (section 1h), awaiting merge approval |
+| G3 | **Phase 4.5 dashboard** specified in [phase4_5_dashboard.md](../research/phase4_5_dashboard.md): real outputs only, no fabricated labels or risk scores, no simulated controller, automatic CQDP selection stated as a Phase 7 feature. | Approved milestone; implemented as the React and FastAPI Research Studio (section 1h); engineering approved and merged 2026-12-12 |
 
 ## 1f. Phase 3: engineering conditionally approved and merged (2026-12-12)
 
@@ -134,7 +134,7 @@ Authorised by the project owner on 2026-12-12; execution scope revised by the ow
 | V14 | Abstention patterns revised during development before any reported result; the superseded development evaluation was kept aside, unreported. | Implementation choice, disclosed |
 | V15 | Backup archive of Phase 1-4 artifacts stored outside the execution container (project files), never committed; restoration verified without inference. | Instructed |
 
-## 1h. Phase 4.5: CQDP Research Studio (2026-12-12; closure complete, awaiting merge approval)
+## 1h. Phase 4.5: CQDP Research Studio (2026-12-12; engineering approved, merged `5cda3dd`)
 
 Specified by the project owner on 2026-12-12: a React frontend and FastAPI backend replace the Streamlit plan of G3, with recorded and live modes and the integrity rules of the Phase 4.5 handoff. Implemented on branch `phase-45-research-studio`; not merged. Details in [ADR 0008](0008-phase45-research-studio.md) and [docs/dashboard/](../dashboard/README.md).
 

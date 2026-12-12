@@ -58,12 +58,16 @@ mkdir C:\cqdp
 cd C:\cqdp
 git clone https://github.com/samarthjoshi01/MajorProject.git
 cd MajorProject
-git checkout phase-45-research-studio    # or stay on main after the Phase 4.5 merge
+git checkout v0.4.5-demo                 # the university demonstration checkpoint (or stay on main)
 ```
+
+`v0.4.5-demo` is the approved Phase 4.5 merge (`5cda3dd`); Git reports a "detached HEAD",
+which is expected for a tag. Use the same archive,
+`cqdp_phase45_data_20261212_closure.tar.gz`, with it.
 
 ## 3. Get the artifact backup (private)
 
-Download `cqdp_phase45_data_20261212.tar.gz` and `cqdp_phase45_data_20261212.tar.gz.sha256`
+Download `cqdp_phase45_data_20261212_closure.tar.gz` and `cqdp_phase45_data_20261212_closure.tar.gz.sha256`
 from the project's private files (folder `CQDP/phase45/`) into your `Downloads` folder.
 The archive holds the Phase 1-4 research artifacts (benchmark questions, generated
 answers, evaluations). It is private: never commit it, upload it or share it publicly.
@@ -78,7 +82,7 @@ artifacts, builds the interface and starts the Studio:
 
 ```powershell
 cd C:\cqdp\MajorProject
-powershell -ExecutionPolicy Bypass -File scripts\studio.ps1 -RestoreArchive "$HOME\Downloads\cqdp_phase45_data_20261212.tar.gz"
+powershell -ExecutionPolicy Bypass -File scripts\studio.ps1 -RestoreArchive "$HOME\Downloads\cqdp_phase45_data_20261212_closure.tar.gz"
 ```
 
 Expected output, in order: the tool versions and `port 8000 is free`, `SHA-256 OK`,

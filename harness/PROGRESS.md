@@ -951,3 +951,23 @@ None. S6-S10 are engineering or owner's process decisions. Next milestone is sci
 ### Next step
 
 Owner's final review of PR #8 and merge decision (regular merge commit). Then the scientific-validation milestone in [HUMAN_VALIDATION_HANDOFF.md](HUMAN_VALIDATION_HANDOFF.md); nothing in it is started.
+
+## 2026-12-12 · Phase 4.5 merged: engineering complete
+
+The project owner approved Phase 4.5 engineering and explicitly authorised the merge.
+
+- **Pre-merge checks:** PR #8 head `2d0119a6621006e88b8ee1253b8b722702f359b2`; all CI jobs successful (llm-smoke skipped, see below); mergeable, no conflicts; repository private.
+- **Merge:** regular merge commit `5cda3dd31b0a26968baecc73f17434dc13191cbf` (parents `3b10c79` and `2d0119a`); no squash or rebase, no history rewritten. Its tree is identical to `2d0119a`, so all Phase 4.5 functionality is on `main`.
+- **CI on `main` (`5cda3dd`):** core, full and frontend on Ubuntu and Windows, and `studio startup / windows-latest / PowerShell 5.1`: success. `llm-smoke` skipped: it is manual-only (`workflow_dispatch`) because it downloads the 1 GB engineering checkpoint; the real-model tests ran locally instead.
+- **Attribution:** the seven closure commits `1a3d589` to `2d0119a` carry Rahul Mehta's `Co-authored-by` trailer and are reachable from `main`; the merge commit carries it too. `bd885cd`, `500a404`, `9d9153b`, `b927ae8` are unchanged. GitHub's Contributors list (`GET /repos/.../contributors`) shows `samarthjoshi01` and `claude` on 2026-12-12; it counts commit authors, not co-authors, so `rahulmehta7104` is not listed there. Co-authorship is visible on each commit. No commit was made to change this.
+- **Demonstration tag:** `v0.4.5-demo` on `5cda3dd` could not be created from the Claude session (the session's GitHub proxy refuses tag pushes and the Git refs API). The owner creates it with `git tag -a v0.4.5-demo 5cda3dd31b0a26968baecc73f17434dc13191cbf -m "CQDP v0.4.5 demonstration checkpoint"` and `git push origin v0.4.5-demo`.
+- **Preserved:** the 48 screenshots and the verified backup in the private project files (`CQDP/phase45/review/`, `CQDP/phase45/cqdp_phase45_data_20261212_closure.tar.gz`, SHA-256 `c393b8926a44e3a62615ad25ef7ed95b0a47a80d4ad0f5f0864a25278baf36f9`); the Windows guide and its manual laptop checklist (`docs/dashboard/WINDOWS_SETUP.md`).
+- **Remaining Windows limitations:** restoring the real private archive, opening the browser, interactive Ctrl+C and live generation are not verified on Windows; they are in the manual checklist.
+
+### Still pending (scientific acceptance is not complete)
+
+Phase 2 human annotation; semantic preservation and manipulation validation; leakage adjudication and the quarantine decision; O19 reference-conflict adjudication; O25 semantic-agreement validation; O26 factuality evaluator approval; the remaining pilot generations (paused at 789/1,380); statistical power analysis; larger-model and GPU compute planning; the confirmatory protocol; Phases 5-9. Details: [HUMAN_VALIDATION_HANDOFF.md](HUMAN_VALIDATION_HANDOFF.md).
+
+### Next step
+
+University evaluation preparation on `v0.4.5-demo`: run the manual checklist in `WINDOWS_SETUP.md` once on the demonstration laptop. No inference, no larger models, no GPU and no Phase 5 until the owner authorises them.

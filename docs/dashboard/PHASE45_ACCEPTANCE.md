@@ -165,3 +165,11 @@ Open <http://127.0.0.1:8000>; stop with Ctrl+C.
   `bd885cd`, `500a404`, `9d9153b` and `b927ae8` predate it and were not rewritten.
 - Merge with a regular merge commit so the trailers reach `main`; checking the
   Contributors list happens after the owner approves the merge.
+
+## Merge record (2026-12-12)
+
+Approved by the project owner and merged with a regular merge commit:
+`5cda3dd31b0a26968baecc73f17434dc13191cbf` (PR head `2d0119a`, identical tree). CI on
+`main`: all jobs successful; `llm-smoke` skipped because it is manual-only. Demonstration
+checkpoint tag: `v0.4.5-demo` on the merge commit (see `harness/PROGRESS.md` for its
+creation). Scientific acceptance remains pending.

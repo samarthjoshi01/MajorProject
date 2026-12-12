@@ -1,6 +1,6 @@
 # ADR 0008: Phase 4.5 CQDP Research Studio
 
-- Status: Implemented on `phase-45-research-studio`, pending independent review. Not merged.
+- Status: Engineering approved by the project owner and merged into `main` on 2026-12-12 (PR #8, merge commit `5cda3dd`). Scientific acceptance is not part of this decision.
 - Date: 2026-12-12
 - Scope: Phase 4.5 as specified by the project owner on 2026-12-12. No Phase 5-7 work, no
   7B model, the paused pilot not resumed, no human annotation.
@@ -52,4 +52,4 @@ Engineering was conditionally approved by the owner. The closure tasks added Win
 tested demonstration platform (S6), the shared original-versus-transformed view (S7),
 WCAG AA text contrast (S8), the post-4.5 validation roadmap (S9) and the attribution policy
 (S10); results in [PHASE45_ACCEPTANCE.md](../dashboard/PHASE45_ACCEPTANCE.md). Status:
-awaiting the owner's merge approval.
+approved and merged on 2026-12-12 (merge `5cda3dd`).
