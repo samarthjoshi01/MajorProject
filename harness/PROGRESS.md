@@ -1018,3 +1018,36 @@ University evaluation preparation on `v0.4.5-demo`: run the manual checklist in 
 ### Next step
 
 Owner review of the presentation PR. Do not merge without explicit approval.
+
+## 2026-12-12 · Final demonstration release and development freeze
+
+- **Scope:** the owner approved PR #10 after independent review and authorised one
+  correction and the merge. Development is frozen afterwards.
+- **Correction (`d15deb1`):** answer cards (live and recorded) show *Token limit reached*
+  and a short note when answer text exists but a generation stopped at `max_new_tokens`.
+  The answered status, artifacts, metrics and decoding configurations are unchanged.
+  Six Vitest regression tests with synthetic fixtures; the README original-versus-
+  transformed screenshot was refreshed.
+- **Checks on `d15deb1`:** Vitest 36 passed, typecheck and build clean, Playwright 34
+  passed; GitHub CI: core, full and frontend on Ubuntu and Windows plus the Windows studio
+  startup job succeeded, `llm-smoke` skipped (manual only).
+- **Merge:** PR #10 merged with a regular merge commit
+  `504adbc731b07f636842815f62d194fe4282b66c` (parents `db43cb7`, `d15deb1`). The four
+  PR commits `586566f`, `59cfa17`, `bcc56e7`, `d15deb1` and the merge commit carry Rahul
+  Mehta's co-author trailer and are reachable from `main`.
+- **Tag:** `v0.4.5.1-demo` on `504adbc` could not be pushed from the session (proxy
+  refuses tag pushes and the refs API); the owner creates it with the command in
+  [RESUME_AFTER_EVALUATION.md](RESUME_AFTER_EVALUATION.md). `v0.4.5-demo` untouched.
+- **Backup:** reused `cqdp_phase45_data_20261212_closure.tar.gz` (SHA-256
+  `c393b8926a44e3a62615ad25ef7ed95b0a47a80d4ad0f5f0864a25278baf36f9`): research
+  artifacts compared file by file are identical to the current data root.
+- **Docs:** `DEMO_WALKTHROUGH.md` gains the truncation note and recorded/live
+  troubleshooting; `WINDOWS_SETUP.md` checks out `v0.4.5.1-demo`; new
+  `RESUME_AFTER_EVALUATION.md`.
+- **Not done, by instruction:** no Phase 5, no pilot resumption, no model download, no
+  GPU, no annotation, no new features.
+
+### Next step
+
+Development freeze until after the university evaluation and the owner's explicit
+authorisation. Then resume from [RESUME_AFTER_EVALUATION.md](RESUME_AFTER_EVALUATION.md).

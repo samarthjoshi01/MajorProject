@@ -58,12 +58,15 @@ mkdir C:\cqdp
 cd C:\cqdp
 git clone https://github.com/samarthjoshi01/MajorProject.git
 cd MajorProject
-git checkout v0.4.5-demo                 # the university demonstration checkpoint (or stay on main)
+git checkout v0.4.5.1-demo               # the stable university demonstration checkpoint
 ```
 
-`v0.4.5-demo` is the approved Phase 4.5 merge (`5cda3dd`); Git reports a "detached HEAD",
-which is expected for a tag. Use the same archive,
-`cqdp_phase45_data_20261212_closure.tar.gz`, with it.
+`v0.4.5.1-demo` is the approved presentation release, merge commit
+`504adbc731b07f636842815f62d194fe4282b66c`. If the tag is not there yet, use
+`git checkout 504adbc731b07f636842815f62d194fe4282b66c`, which is the same code. Git
+reports a "detached HEAD", which is expected. The earlier checkpoint `v0.4.5-demo`
+(`5cda3dd`) is kept unchanged. Both use the same archive,
+`cqdp_phase45_data_20261212_closure.tar.gz`: the research artifacts did not change.
 
 ## 3. Get the artifact backup (private)
 
