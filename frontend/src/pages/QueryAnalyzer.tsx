@@ -1,7 +1,8 @@
 import { ArrowRight, ScanText, Wand2 } from "lucide-react";
-import { useMemo, useState } from "react";
-import { Badge, Button, EmptyState, ErrorState, InfoTip, LoadingBlock, Meta, Mono, Notice, PageHeader, Panel, Section, cx } from "@/components/ui/primitives";
-import { InterventionResult, MEANING_LABEL } from "@/features/interventions/InterventionResult";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "react-router";
+import { Badge, Button, Disclosure, Tip, EmptyState, ErrorState, InfoTip, LoadingBlock, Meta, Mono, Notice, PageHeader, Panel, Section, cx } from "@/components/ui/primitives";
+import { InterventionResult, MEANING_LABEL, OPERATOR_PLAIN, ROLE_LABEL, operatorTitle } from "@/features/interventions/InterventionResult";
 import { EMPTY_QUESTION, QuestionInput, type QuestionValue } from "@/features/questions/QuestionInput";
 import { fmtNum, humanize } from "@/services/format";
 import { useAnalyze, useIntervene, useOperators } from "@/services/queries";
@@ -90,9 +91,41 @@ function TokenView({ tokens, entities }: { tokens: Token[]; entities: Analysis["
   );
 }
 
+const SUMMARY: { id: string; label: string; tip: string }[] = [
+  { id: "length.token_count", label: "Words", tip: "Word tokens, excluding punctuation." },
+  { id: "length.sentence_count", label: "Sentences", tip: "Sentences found by the parser." },
+  { id: "syntax.max_dependency_depth", label: "Dependency depth", tip: "Longest chain of grammatical dependencies from a word to the sentence root." },
+  { id: "syntax.clause_count", label: "Clauses", tip: "Main and dependent clauses (predicate heads)." },
+  { id: "entity.named_entity_count", label: "Named entities", tip: "People, places, organisations, dates and similar names found by the parser." },
+  { id: "negation.present", label: "Negation", tip: "Whether an explicit negation cue such as not or never occurs." },
+];
+
+/** Compact headline features; all 38 remain listed below. */
+export function AnalysisSummary({ analysis }: { analysis: Analysis }) {
+  const byId = new Map(analysis.groups.flatMap((g) => g.features).map((f) => [f.feature_id, f]));
+  return (
+    <Panel padded={false}>
+      <dl className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6" aria-label="Question summary">
+        {SUMMARY.map((item) => {
+          const f = byId.get(item.id);
+          return (
+            <div key={item.id} className="min-w-0 border-line px-4 py-3 [&:not(:last-child)]:border-r max-xl:[&:nth-child(-n+3)]:border-b max-sm:[&:nth-child(-n+4)]:border-b">
+              <dt className="flex items-center gap-1.5 text-[12px] text-fg-2">
+                {item.label}
+                <InfoTip label={item.tip} />
+              </dt>
+              <dd className="mono mt-1 text-[18px] font-semibold text-fg">{f ? formatFeatureValue(f) : "—"}</dd>
+            </div>
+          );
+        })}
+      </dl>
+    </Panel>
+  );
+}
+
 function FeatureGroup({ group }: { group: Analysis["groups"][number] }) {
   return (
-    <Panel padded={false} className="min-w-0">
+    <Panel padded={false} className="mb-4 min-w-0 break-inside-avoid">
       <div className="border-b border-line px-4 py-2.5">
         <h3 className="text-[13px] font-semibold text-fg">{group.label}</h3>
         <p className="text-[11.5px] text-fg-2">{group.summary}</p>
@@ -116,16 +149,16 @@ function FeatureGroup({ group }: { group: Analysis["groups"][number] }) {
                       </span>
                     }
                   />
-                </span>
-                <span className="flex gap-1">
                   {f.heuristic_proxy && (
-                    <Badge tone="warn" title="Heuristic proxy for the construct, not a direct measurement">
-                      proxy
-                    </Badge>
+                    <Tip label="Heuristic proxy: a rule-based approximation of the construct, not a direct measurement.">
+                      <span tabIndex={0}>
+                        <Badge tone="warn">proxy</Badge>
+                      </span>
+                    </Tip>
                   )}
                 </span>
               </th>
-              <td className="px-4 py-1.5 text-right align-top">
+              <td className="px-4 py-1.5 text-right align-middle">
                 {f.value === null ? (
                   <span className="text-fg-3" title={f.missing_reason ?? undefined}>
                     missing{f.missing_reason ? ` · ${humanize(f.missing_reason)}` : ""}
@@ -162,8 +195,8 @@ function InterventionExplorer({ question }: { question: QuestionValue }) {
       title="Intervention explorer"
       description={
         question.itemId
-          ? "Training question: shows the governed variant recorded in Phase 2, with its audit status."
-          : "Custom question: applies the operator now. The result is ad hoc and unaudited, and is never admitted to any analysis."
+          ? "Benchmark training question: shows the recorded variant, with its validation status."
+          : "Custom question: the operator is applied now. The result is an exploratory transformation, not human validated and never used in an analysis."
       }
     >
       <Panel>
@@ -180,11 +213,12 @@ function InterventionExplorer({ question }: { question: QuestionValue }) {
                   >
                     <input type="radio" name="operator" className="mt-0.5 accent-[var(--accent)]" checked={op === o.operator_id} onChange={() => setOp(o.operator_id)} />
                     <span className="min-w-0">
-                      <span className="flex items-center gap-1.5">
-                        <Mono className="font-semibold text-fg">{o.operator_id}</Mono>
-                        <span className="text-[11px] text-fg-3">{humanize(o.role)}</span>
+                      <span className="flex flex-wrap items-center gap-x-1.5">
+                        <span className="font-semibold text-fg">{operatorTitle(o.operator_id, o.name)}</span>
+                        <Mono className="text-[11px] text-fg-3">{o.operator_id}</Mono>
                       </span>
-                      <span className="block text-fg-2">{o.name}</span>
+                      <span className="block text-fg-2">{OPERATOR_PLAIN[o.operator_id]?.body ?? o.name}</span>
+                      <span className="block text-[11px] text-fg-3">{ROLE_LABEL[o.role] ?? humanize(o.role)}</span>
                     </span>
                   </label>
                 ))}
@@ -194,12 +228,12 @@ function InterventionExplorer({ question }: { question: QuestionValue }) {
         </div>
         {operators.data && (
           <p className="mt-3 text-[11.5px] text-fg-3">
-            {operators.data.note} Quarantined variants excluded: <Mono>{operators.data.quarantined_variants}</Mono>.
+            Meaning preservation is intended by design and checked automatically; the human audit has not happened yet. Meaning-altering operators form a separate robustness track. Quarantined variants excluded: <Mono>{operators.data.quarantined_variants}</Mono>.
           </p>
         )}
         <div className="mt-4 flex justify-end border-t border-line pt-3">
           <Button variant="primary" icon={<Wand2 className="size-3.5" />} disabled={!question.text.trim()} loading={intervene.isPending} onClick={run}>
-            Apply {op}
+            Apply {operatorTitle(op)}
           </Button>
         </div>
       </Panel>
@@ -212,8 +246,18 @@ function InterventionExplorer({ question }: { question: QuestionValue }) {
 }
 
 export default function QueryAnalyzer() {
-  const [question, setQuestion] = useState<QuestionValue>(EMPTY_QUESTION);
+  const [params] = useSearchParams();
+  const initial = params.get("q")?.slice(0, 500) ?? "";
+  const [question, setQuestion] = useState<QuestionValue>(initial ? { text: initial, itemId: null } : EMPTY_QUESTION);
   const analyze = useAnalyze();
+  const started = useRef(false);
+  useEffect(() => {
+    // A question passed in the link (e.g. from the guided demonstration) is analysed live once.
+    if (initial && !started.current) {
+      started.current = true;
+      analyze.mutate(initial);
+    }
+  }, [initial, analyze]);
   const result = analyze.data;
   const tooLong = question.text.length > 500;
 
@@ -221,7 +265,7 @@ export default function QueryAnalyzer() {
     <div className="space-y-6">
       <PageHeader
         title="Query Analyzer"
-        description="The 38 registered linguistic features of a question, the parse they come from, and how the Phase 2 intervention operators change them. Features describe the query; they are not risk scores."
+        description="The linguistic features of a question, the parse they come from, and how controlled interventions change them. Features describe the question; they are not risk scores."
       />
 
       <Panel>
@@ -249,45 +293,42 @@ export default function QueryAnalyzer() {
 
       {result && (
         <>
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
-            <Section title="Tokens and cues">
-              <Panel>
-                <TokenView tokens={result.tokens} entities={result.entities} />
-              </Panel>
-            </Section>
-            <Section title="Analysis record">
-              <Panel>
-                <Meta
-                  columns={1}
-                  items={[
-                    ["Features", <Mono key="f">{result.feature_count - result.missing_count}/{result.feature_count} present</Mono>],
-                    ["Feature set", <Mono key="s">{result.feature_set_id}</Mono>],
-                    ["Registry", <Mono key="r">{result.registry_version}</Mono>],
-                    ["Analyzer", <Mono key="a">{result.analyzer_id}</Mono>],
-                    [
-                      "Embedding",
-                      result.embedding?.available ? (
-                        <span key="e">
-                          <Mono>{result.embedding.encoder}</Mono>
-                          <span className="block text-[11.5px] text-fg-2">
-                            <Mono>{result.embedding.dimension}</Mono>-dim · {result.embedding.normalization ?? (result.embedding.normalized ? "L2-normalised" : "raw")} · ‖v‖ <Mono>{fmtNum(result.embedding.l2_norm, 3)}</Mono>
-                            {result.embedding.truncated ? " · truncated" : ""} · rev <Mono>{result.embedding.revision?.slice(0, 7)}</Mono>
-                          </span>
-                        </span>
-                      ) : (
-                        <span key="e" className="text-fg-2">
-                          unavailable{result.embedding?.reason ? ` · ${result.embedding.reason}` : ""}
-                        </span>
-                      ),
-                    ],
-                  ]}
-                />
-              </Panel>
-            </Section>
-          </div>
+          <AnalysisSummary analysis={result} />
+          <Section title="Tokens and cues">
+            <Panel>
+              <TokenView tokens={result.tokens} entities={result.entities} />
+            </Panel>
+          </Section>
+          <Disclosure summary="Analysis record and embedding" testId="analysis-record">
+            <Meta
+              columns={2}
+              items={[
+                ["Features", <Mono key="f">{result.feature_count - result.missing_count}/{result.feature_count} present</Mono>],
+                ["Feature set", <Mono key="s">{result.feature_set_id}</Mono>],
+                ["Registry", <Mono key="r">{result.registry_version}</Mono>],
+                ["Analyzer", <Mono key="a">{result.analyzer_id}</Mono>],
+                [
+                  "Embedding",
+                  result.embedding?.available ? (
+                    <span key="e">
+                      <Mono>{result.embedding.encoder}</Mono>
+                      <span className="block text-[11.5px] text-fg-2">
+                        <Mono>{result.embedding.dimension}</Mono>-dim · {result.embedding.normalization ?? (result.embedding.normalized ? "L2-normalised" : "raw")} · ‖v‖ <Mono>{fmtNum(result.embedding.l2_norm, 3)}</Mono>
+                        {result.embedding.truncated ? " · truncated" : ""} · rev <Mono>{result.embedding.revision?.slice(0, 7)}</Mono>
+                      </span>
+                    </span>
+                  ) : (
+                    <span key="e" className="text-fg-2">
+                      unavailable{result.embedding?.reason ? ` · ${result.embedding.reason}` : ""}
+                    </span>
+                  ),
+                ],
+              ]}
+            />
+          </Disclosure>
           <Notice>{result.notice}</Notice>
-          <Section title="Features by category" description="Hover the information icon for how each feature is computed. Proxy marks heuristics that approximate a construct.">
-            <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
+          <Section title={`All ${result.feature_count} features by category`} description="Hover the information icon for how each feature is computed. Proxy marks rule-based approximations of a construct.">
+            <div className="gap-4 md:columns-2 2xl:columns-3">
               {result.groups.map((g) => (
                 <FeatureGroup key={g.group} group={g} />
               ))}

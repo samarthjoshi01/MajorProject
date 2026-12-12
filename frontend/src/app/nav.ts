@@ -15,15 +15,15 @@ export const NAV: { group: string; items: NavItem[] }[] = [
   {
     group: "Interactive",
     items: [
-      { to: "/playground", label: "Playground", icon: TerminalSquare, description: "Live generation with the frozen model" },
+      { to: "/playground", label: "Playground", icon: TerminalSquare, description: "Generate with a chosen strategy" },
       { to: "/analyzer", label: "Query Analyzer", icon: ScanText, description: "Linguistic features and interventions" },
-      { to: "/compare", label: "Decoding Comparison", icon: GitCompareArrows, description: "Actions side by side" },
+      { to: "/compare", label: "Decoding Comparison", icon: GitCompareArrows, description: "Strategies side by side" },
     ],
   },
   {
     group: "Recorded results",
     items: [
-      { to: "/experiments", label: "Experiments", icon: FlaskConical, description: "Action-wise pilot results" },
+      { to: "/experiments", label: "Experiments", icon: FlaskConical, description: "Recorded pilot results" },
       { to: "/runs", label: "Run Explorer", icon: Table2, description: "Every recorded generation" },
     ],
   },

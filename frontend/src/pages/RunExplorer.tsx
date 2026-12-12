@@ -2,11 +2,11 @@ import { ArrowDown, ArrowUp, ChevronsUpDown, Download, Search } from "lucide-rea
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
 import { Drawer } from "@/components/ui/Drawer";
-import { Badge, Button, CopyButton, EmptyState, ErrorState, Field, KeyValues, LoadingBlock, Meta, Mono, Notice, PageHeader, Panel, Section, Select, cx, inputClass } from "@/components/ui/primitives";
+import { Badge, Button, CopyButton, Disclosure, EmptyState, ErrorState, Field, KeyValues, LoadingBlock, Meta, Mono, Notice, PageHeader, Panel, Section, Select, cx, inputClass } from "@/components/ui/primitives";
 import { LabelList, statusTone } from "@/features/answers/AnswerViews";
 import { url } from "@/services/api";
-import { fmtInt, fmtNum, fmtSeconds, humanize, shortHash } from "@/services/format";
-import { useEvaluations, useRecord, useRecords, useRun, useRuns } from "@/services/queries";
+import { experimentName, fmtInt, fmtNum, fmtSeconds, humanize, shortHash } from "@/services/format";
+import { useActionNames, useEvaluations, useRecord, useRecords, useRun, useRuns } from "@/services/queries";
 import type { RecordRow } from "@/types/api";
 
 type SortKey = "query_id" | "action_id" | "seed" | "generated_tokens" | "generation_s";
@@ -18,7 +18,7 @@ const COLUMNS: { key: string; label: string; sort?: SortKey; align?: "right" }[]
   { key: "generation_id", label: "Generation" },
   { key: "query_id", label: "Question", sort: "query_id" },
   { key: "model", label: "Model" },
-  { key: "action_id", label: "Action", sort: "action_id" },
+  { key: "action_id", label: "Strategy", sort: "action_id" },
   { key: "replicate", label: "Rep." },
   { key: "seed", label: "Seed", sort: "seed", align: "right" },
   { key: "status", label: "Status" },
@@ -144,7 +144,7 @@ function SortHeader({ col, sort, order, onSort }: { col: (typeof COLUMNS)[number
   );
 }
 
-function Row({ r, onOpen }: { r: RecordRow; onOpen: () => void }) {
+function Row({ r, onOpen, name }: { r: RecordRow; onOpen: () => void; name: (k: string) => string }) {
   return (
     <tr className="cursor-pointer border-b border-line last:border-0 hover:bg-surface-2" onClick={onOpen}>
       <td className="px-3 py-1.5">
@@ -156,7 +156,9 @@ function Row({ r, onOpen }: { r: RecordRow; onOpen: () => void }) {
       <td className={cx("mono max-w-[140px] truncate px-3 py-1.5 text-fg-2", NARROW_HIDDEN)} title={r.model}>
         {r.model.split("/").pop()?.split("@")[0]}
       </td>
-      <td className="mono px-3 py-1.5 text-fg">{r.action_id}</td>
+      <td className="px-3 py-1.5 text-fg" title={r.action_id}>
+        {name(r.action_id)}
+      </td>
       <td className="mono px-3 py-1.5">
         r{r.replicate_index}·s{r.sample_index}
       </td>
@@ -177,6 +179,7 @@ export default function RunExplorer() {
   const [params, setParams] = useSearchParams();
   const runs = useRuns();
   const evaluations = useEvaluations();
+  const name = useActionNames();
   const defaultRun = evaluations.data?.evaluations.find((e) => e.evaluation_id === evaluations.data?.default_evaluation_id)?.run_id;
   const runId = params.get("run") ?? defaultRun ?? runs.data?.runs[0]?.run_id;
   const run = useRun(runId);
@@ -222,7 +225,7 @@ export default function RunExplorer() {
       />
 
       {runs.isError && <ErrorState error={runs.error} onRetry={() => runs.refetch()} />}
-      {runs.data && runs.data.runs.length === 0 && <EmptyState title="No recorded run">Restore the Phase 4 backup and run the verification.</EmptyState>}
+      {runs.data && runs.data.runs.length === 0 && <EmptyState title="No recorded run">Restore the data backup and run the verification.</EmptyState>}
 
       <Panel>
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1.4fr)_150px_150px]">
@@ -231,7 +234,7 @@ export default function RunExplorer() {
               id="run-sel"
               value={runId ?? ""}
               onChange={(v) => setParams({ run: v }, { replace: true })}
-              options={(runs.data?.runs ?? []).map((r) => ({ value: r.run_id, label: `${humanize(r.experiment_id)} · ${r.run_id}` }))}
+              options={(runs.data?.runs ?? []).map((r) => ({ value: r.run_id, label: experimentName(r.experiment_id) }))}
             />
           </Field>
           <Field label="Search" htmlFor="run-search" hint="Question id, generation id or response text">
@@ -240,12 +243,12 @@ export default function RunExplorer() {
               <input id="run-search" value={search} onChange={(e) => setSearch(e.target.value)} className={`${inputClass} h-8 pl-8`} placeholder="Search records" />
             </div>
           </Field>
-          <Field label="Action" htmlFor="run-act">
+          <Field label="Strategy" htmlFor="run-act">
             <Select
               id="run-act"
               value={action}
               onChange={setAction}
-              options={[{ value: "", label: "All actions" }, ...Object.keys(run.data?.generations_by_action ?? {}).map((a) => ({ value: a, label: a }))]}
+              options={[{ value: "", label: "All strategies" }, ...Object.keys(run.data?.generations_by_action ?? {}).map((a) => ({ value: a, label: `${name(a)} (${a})` }))]}
             />
           </Field>
           <Field label="Status" htmlFor="run-status">
@@ -266,17 +269,26 @@ export default function RunExplorer() {
               <Mono className="text-fg">{run.data.unique_questions}</Mono> questions
             </span>
             <span>
-              <Mono className="text-fg">{fmtInt(run.data.counts.action_outcomes)}</Mono> action executions
+              <Mono className="text-fg">{fmtInt(run.data.counts.action_outcomes)}</Mono> strategy executions
             </span>
             <span>
               <Mono className="text-fg">{run.data.counts.failures}</Mono> failures
             </span>
-            <span>
-              content <Mono>{shortHash(run.data.content_hash)}</Mono>
-            </span>
-            <span>{humanize(run.data.experiment_kind)}</span>
-            {run.data.regenerated && <Badge tone="warn">Regenerated</Badge>}
+            {run.data.regenerated ? <Badge tone="warn">Regenerated</Badge> : <Badge tone="ok">Verified research run</Badge>}
           </div>
+        )}
+        {run.data && (
+          <Disclosure summary="Run provenance" className="mt-3" testId="run-provenance">
+            <Meta
+              columns={2}
+              items={[
+                ["Run", <Mono key="r">{run.data.run_id}</Mono>],
+                ["Content hash", <Mono key="h">{shortHash(run.data.content_hash, 24)}</Mono>],
+                ["Experiment", <Mono key="e">{run.data.experiment_id}</Mono>],
+                ["Kind", <span key="k">{humanize(run.data.experiment_kind)}</span>],
+              ]}
+            />
+          </Disclosure>
         )}
       </Panel>
 
@@ -299,7 +311,7 @@ export default function RunExplorer() {
                 </td>
               </tr>
             )}
-            {records.data?.items.map((r) => <Row key={r.generation_id} r={r} onOpen={() => setOpen(r.generation_id)} />)}
+            {records.data?.items.map((r) => <Row key={r.generation_id} r={r} name={name} onOpen={() => setOpen(r.generation_id)} />)}
             {records.data && records.data.items.length === 0 && (
               <tr>
                 <td colSpan={COLUMNS.length} className="px-4 py-8 text-center text-fg-2">

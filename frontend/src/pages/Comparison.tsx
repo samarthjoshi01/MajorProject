@@ -1,13 +1,13 @@
 import { Database, GitBranch, Play, Sparkles } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useSearchParams } from "react-router";
-import { Button, EmptyState, ErrorState, Field, LoadingBlock, Mono, Notice, PageHeader, Panel, Section, Segmented, Select, cx, inputClass } from "@/components/ui/primitives";
+import { Button, Disclosure, EmptyState, ErrorState, Field, LoadingBlock, Notice, PageHeader, Panel, Segmented, Select, Tip, cx, inputClass } from "@/components/ui/primitives";
 import { LiveAnswerCard, RecordedOutcomeCard } from "@/features/answers/AnswerViews";
 import { JobPanel } from "@/features/jobs/JobPanel";
-import { InterventionResult } from "@/features/interventions/InterventionResult";
+import { ChangedFeatures, InterventionResult, MEANING_LABEL, operatorTitle } from "@/features/interventions/InterventionResult";
 import { EMPTY_QUESTION, QuestionInput, type QuestionValue } from "@/features/questions/QuestionInput";
 import { ApiError } from "@/services/api";
-import { actionParams, humanize } from "@/services/format";
+import { actionName, actionNameFromKey, actionParams, experimentName, fmtInt, fmtNum, fmtSeconds } from "@/services/format";
 import { useActions, useEvaluationQuestions, useEvaluations, useHealth, useIntervene, useJob, useOperators, useOutcomes, useSubmitCompare, useSubmitGenerate } from "@/services/queries";
 import type { Action, Job, LiveAnswer } from "@/types/api";
 
@@ -18,12 +18,14 @@ function useActionParams() {
   return useMemo(() => {
     const map = new Map<string, string>();
     for (const a of actions.data?.actions ?? []) map.set(a.action_id, actionParams(a));
-    for (const v of actions.data?.aggregation_variants ?? []) map.set(v.variant_id, `${v.method} · τ=${v.similarity_threshold}`);
-    return { map, actions: actions.data?.actions ?? [], variants: actions.data?.aggregation_variants ?? [], isPending: actions.isPending };
+    for (const v of actions.data?.aggregation_variants ?? []) map.set(v.variant_id, `semantic agreement · τ=${v.similarity_threshold}`);
+    const byId = new Map((actions.data?.actions ?? []).map((a) => [a.action_id, a]));
+    const name = (key: string) => actionNameFromKey(key, byId);
+    return { map, name, actions: actions.data?.actions ?? [], variants: actions.data?.aggregation_variants ?? [], isPending: actions.isPending };
   }, [actions.data, actions.isPending]);
 }
 
-function ActionPicker({ options, value, onChange, max, label }: { options: { key: string; hint: string }[]; value: string[]; onChange: (v: string[]) => void; max: number; label: string }) {
+function ActionPicker({ options, value, onChange, max, label }: { options: { key: string; name: string; hint: string }[]; value: string[]; onChange: (v: string[]) => void; max: number; label: string }) {
   return (
     <fieldset>
       <legend className="mb-1.5 text-[12.5px] font-medium text-fg">
@@ -39,14 +41,14 @@ function ActionPicker({ options, value, onChange, max, label }: { options: { key
               type="button"
               aria-pressed={on}
               disabled={disabled}
-              title={o.hint}
+              title={`${o.key} · ${o.hint}`}
               onClick={() => onChange(on ? value.filter((v) => v !== o.key) : [...value, o.key])}
               className={cx(
                 "h-7 rounded-md border px-2 text-[12px] transition-colors disabled:opacity-40",
                 on ? "border-accent bg-accent-muted font-semibold text-accent-fg" : "border-line text-fg-2 hover:border-line-strong hover:bg-surface-2",
               )}
             >
-              <span className="mono">{o.key}</span>
+              {o.name}
             </button>
           );
         })}
@@ -66,7 +68,7 @@ function Columns({ count, children }: { count: number; children: ReactNode }) {
 function RecordedMode() {
   const [params, setParams] = useSearchParams();
   const evaluations = useEvaluations();
-  const { map, actions, variants } = useActionParams();
+  const { map, name, actions, variants } = useActionParams();
   const evalId = params.get("evaluation") ?? evaluations.data?.default_evaluation_id ?? undefined;
   const questions = useEvaluationQuestions(evalId);
   const queryId = params.get("q") ?? questions.data?.questions[0]?.item_id;
@@ -93,7 +95,7 @@ function RecordedMode() {
               id="cmp-eval"
               value={evalId ?? ""}
               onChange={(v) => set("evaluation", v)}
-              options={(evaluations.data?.evaluations ?? []).map((e) => ({ value: e.evaluation_id, label: `${humanize(e.experiment_id)} · ${e.counts.queries} q` }))}
+              options={(evaluations.data?.evaluations ?? []).map((e) => ({ value: e.evaluation_id, label: `${experimentName(e.experiment_id)} · ${e.counts.queries} questions` }))}
             />
           </Field>
           <Field label="Question (training partition)" htmlFor="cmp-q">
@@ -104,17 +106,17 @@ function RecordedMode() {
               options={(questions.data?.questions ?? []).map((q) => ({ value: q.item_id, label: q.question ?? q.item_id }))}
             />
           </Field>
-          <Field label="Replicate" htmlFor="cmp-rep" hint="Stochastic actions: 3">
-            <Select id="cmp-rep" value={replicate} onChange={setReplicate} options={["0", "1", "2"].map((r) => ({ value: r, label: `r${r}` }))} />
+          <Field label="Replicate" htmlFor="cmp-rep" hint="Stochastic strategies were run 3 times">
+            <Select id="cmp-rep" value={replicate} onChange={setReplicate} options={["0", "1", "2"].map((r) => ({ value: r, label: `Replicate ${Number(r) + 1}` }))} />
           </Field>
         </div>
         <div className="mt-4 border-t border-line pt-3">
           <ActionPicker
-            label="Actions"
+            label="Decoding strategies"
             max={4}
             value={selected}
             onChange={setSelected}
-            options={[...actions.map((a) => ({ key: a.action_id, hint: actionParams(a) })), ...variants.map((v) => ({ key: v.variant_id, hint: `${v.method} (experimental)` }))]}
+            options={[...actions.map((a) => ({ key: a.action_id, name: actionName(a), hint: actionParams(a) })), ...variants.map((v) => ({ key: v.variant_id, name: name(v.variant_id), hint: `${v.method} (experimental)` }))]}
           />
         </div>
       </Panel>
@@ -122,22 +124,24 @@ function RecordedMode() {
       {outcomes.data?.question && (
         <div className="rounded-lg border border-line bg-surface px-4 py-3">
           <p className="mb-1 text-[11.5px] text-fg-3">
-            Question · <Mono>{queryId}</Mono>
+            <Tip label={`Training item ${queryId}`}>
+              <span tabIndex={0}>Benchmark question · training partition</span>
+            </Tip>
           </p>
           <p className="text-[14px] leading-relaxed text-fg">{outcomes.data.question}</p>
         </div>
       )}
       {outcomes.isError && <ErrorState error={outcomes.error} onRetry={() => outcomes.refetch()} />}
-      {selected.length === 0 && <EmptyState title="No action selected">Choose up to four actions to compare.</EmptyState>}
+      {selected.length === 0 && <EmptyState title="No strategy selected">Choose up to four decoding strategies to compare.</EmptyState>}
       {outcomes.isPending && selected.length > 0 && <LoadingBlock rows={4} />}
       {ordered.length > 0 && (
         <>
           <Columns count={ordered.length}>
             {ordered.map((o) => (
-              <RecordedOutcomeCard key={o.evaluation_record_id} outcome={o} params={map.get(o.action_key)} />
+              <RecordedOutcomeCard key={o.evaluation_record_id} outcome={o} name={name(o.action_key)} params={map.get(o.action_key)} />
             ))}
           </Columns>
-          <Notice>{outcomes.data?.note}</Notice>
+          {outcomes.data?.note && <p className="text-[11.5px] leading-relaxed text-fg-3">{outcomes.data.note}</p>}
         </>
       )}
     </div>
@@ -157,7 +161,7 @@ function confirmationNeeded(error: unknown): number | null {
 function ConfirmNotice({ count, onConfirm, onCancel }: { count: number; onConfirm: () => void; onCancel: () => void }) {
   return (
     <Notice tone="warn" title={`This comparison needs ${count} CPU generations`}>
-      <p>Each sample of each action is generated on the CPU, one at a time. Generations already in the Studio cache are reused. Confirm to start.</p>
+      <p>Each sample of each strategy is generated on the CPU, one at a time. Generations already in the Studio cache are reused. Confirm to start.</p>
       <div className="mt-2 flex gap-2">
         <Button size="sm" variant="primary" onClick={onConfirm}>
           Run {count} generations
@@ -234,7 +238,7 @@ function LiveMode({ disabledReason }: { disabledReason: string | null }) {
       <Panel>
         <QuestionInput value={question} onChange={setQuestion} />
         <div className="mt-4 flex flex-col gap-4 border-t border-line pt-3 lg:flex-row lg:items-end lg:justify-between">
-          <ActionPicker label="Actions (2–4)" max={4} value={selected} onChange={setSelected} options={actions.map((a: Action) => ({ key: a.action_id, hint: `${actionParams(a)} · ${a.samples} generation(s)` }))} />
+          <ActionPicker label="Decoding strategies (2–4)" max={4} value={selected} onChange={setSelected} options={actions.map((a: Action) => ({ key: a.action_id, name: actionName(a), hint: `${actionParams(a)} · ${a.samples} generation(s)` }))} />
           <div className="flex flex-wrap items-end gap-3">
             <LiveSettings seed={seed} setSeed={setSeed} maxTokens={maxTokens} setMaxTokens={setMaxTokens} />
             <Button
@@ -249,7 +253,7 @@ function LiveMode({ disabledReason }: { disabledReason: string | null }) {
           </div>
         </div>
         <p className="mt-3 text-[11.5px] text-fg-3">
-          Single-sample actions need one generation each; A09 and A10 need one per sample. Requests above three generations ask for confirmation first.
+          Single-sample strategies need one generation each; consistency strategies need one per sample. Requests above three generations ask for confirmation first.
         </p>
       </Panel>
       {confirm !== null ? (
@@ -259,7 +263,7 @@ function LiveMode({ disabledReason }: { disabledReason: string | null }) {
       )}
       {!job.data && !submit.isPending && (
         <EmptyState icon={<Sparkles className="size-6" />} title="Nothing generated yet">
-          Defaults to two actions. Every run is started explicitly and labelled as a live demonstration.
+          Defaults to two strategies. Every run is started explicitly, and each response is labelled as freshly generated or cached.
         </EmptyState>
       )}
       <LiveResults job={job.data} map={map} onRetry={() => body && send(body)} />
@@ -268,6 +272,55 @@ function LiveMode({ disabledReason }: { disabledReason: string | null }) {
 }
 
 /* ------------------------------------------------------------- intervention */
+
+function CostDifference({ a, b, name }: { a?: LiveAnswer; b?: LiveAnswer; name: string }) {
+  if (!a || !b) return null;
+  const rows: [string, (x: LiveAnswer) => number | null | undefined, (v: number | null | undefined) => string][] = [
+    ["Input tokens", (x) => x.cost?.input_tokens, fmtInt],
+    ["Output tokens", (x) => x.cost?.output_tokens, fmtInt],
+    ["Measured latency", (x) => x.cost?.total_s, fmtSeconds],
+    ["Throughput (tokens/s)", (x) => (x.cost && x.cost.generation_s > 0 ? x.cost.output_tokens / x.cost.generation_s : null), (v) => fmtNum(v, 1)],
+  ];
+  return (
+    <Panel padded={false}>
+      <div className="border-b border-line px-4 py-2.5">
+        <h3 className="text-[13px] font-semibold text-fg">Computational differences</h3>
+        <p className="text-[11.5px] text-fg-2">{name}, one generation each. Single measurements on a shared CPU; not an estimate of an effect.</p>
+      </div>
+      <div tabIndex={0} role="region" aria-label="Computational differences (scrolls horizontally)" className="scroll-thin overflow-x-auto">
+        <table className="w-full min-w-[420px] text-[12.5px]">
+          <caption className="sr-only">Tokens and latency for the original and the transformed question</caption>
+          <thead className="text-left text-fg-3">
+            <tr className="border-b border-line">
+              <th className="px-4 py-2 font-medium">Measure</th>
+              <th className="px-3 py-2 text-right font-medium">Original</th>
+              <th className="px-3 py-2 text-right font-medium">Transformed</th>
+              <th className="px-4 py-2 text-right font-medium">Difference</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(([label, get, fmt]) => {
+              const va = get(a);
+              const vb = get(b);
+              const d = va != null && vb != null ? vb - va : null;
+              return (
+                <tr key={label} className="border-b border-line last:border-0">
+                  <td className="px-4 py-2 text-fg">{label}</td>
+                  <td className="mono px-3 py-2 text-right">{fmt(va)}</td>
+                  <td className="mono px-3 py-2 text-right">{fmt(vb)}</td>
+                  <td className="mono px-4 py-2 text-right">{d == null ? "—" : `${d > 0 ? "+" : d < 0 ? "−" : "±"}${fmt(Math.abs(d))}`}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      {(a.cache_status !== "all_new" || b.cache_status !== "all_new") && (
+        <p className="border-t border-line px-4 py-2 text-[11.5px] text-fg-3">At least one response was reused from the demo cache; its latency is the originally measured one.</p>
+      )}
+    </Panel>
+  );
+}
 
 function InterventionMode({ disabledReason }: { disabledReason: string | null }) {
   const { map, actions } = useActionParams();
@@ -289,6 +342,8 @@ function InterventionMode({ disabledReason }: { disabledReason: string | null })
   }, [question.text, op]);
 
   const single = actions.filter((a) => a.samples === 1);
+  const selectedAction = single.find((a) => a.action_id === action);
+  const strategyName = selectedAction ? actionName(selectedAction) : action;
   const prepare = () =>
     intervene.mutate(question.itemId ? { operator_id: op, item_id: question.itemId } : { operator_id: op, question: question.text.trim() });
   const run = () => {
@@ -299,26 +354,25 @@ function InterventionMode({ disabledReason }: { disabledReason: string | null })
   };
   const ops = (operators.data?.operators ?? []).filter((o) => o.meaning !== "control");
   const runnable = variant?.applicable && !variant.withheld && !!variant.transformed_question;
+  const answerA = jobA.data?.state === "completed" ? jobA.data.result?.answers[0] : undefined;
+  const answerB = jobB.data?.state === "completed" ? jobB.data.result?.answers[0] : undefined;
 
   return (
     <div className="space-y-5">
-      <Notice tone="warn" title="Exploratory">
-        Compares one action on an original question and one transformed variant. It is a demonstration of the Phase 2 operators, not an experiment: ad hoc variants are unaudited, and a difference between two single outputs is not evidence of an effect.
-      </Notice>
       {disabledReason && <Notice tone="warn" title="Live generation unavailable">{disabledReason}</Notice>}
       <Panel>
         <QuestionInput value={question} onChange={setQuestion} />
         <div className="mt-4 grid gap-3 border-t border-line pt-3 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_auto] md:items-end">
-          <Field label="Operator" htmlFor="iv-op">
+          <Field label="Transformation" htmlFor="iv-op">
             <Select
               id="iv-op"
               value={op}
               onChange={setOp}
-              options={ops.map((o) => ({ value: o.operator_id, label: `${o.operator_id} · ${o.name} (${o.meaning === "meaning_preserving" ? "meaning-preserving" : "meaning-altering"})` }))}
+              options={ops.map((o) => ({ value: o.operator_id, label: `${operatorTitle(o.operator_id, o.name)} · ${MEANING_LABEL[o.meaning].toLowerCase()}` }))}
             />
           </Field>
-          <Field label="Action (single sample)" htmlFor="iv-act">
-            <Select id="iv-act" value={action} onChange={setAction} options={single.map((a) => ({ value: a.action_id, label: `${a.action_id} · ${actionParams(a)}` }))} />
+          <Field label="Decoding strategy (single sample)" htmlFor="iv-act">
+            <Select id="iv-act" value={action} onChange={setAction} options={single.map((a) => ({ value: a.action_id, label: actionName(a) }))} />
           </Field>
           <Button icon={<GitBranch className="size-3.5" />} disabled={!question.text.trim()} loading={intervene.isPending} onClick={prepare}>
             Prepare variant
@@ -328,17 +382,17 @@ function InterventionMode({ disabledReason }: { disabledReason: string | null })
       {intervene.isError && <ErrorState error={intervene.error} />}
       {variant && (
         <Panel>
-          <InterventionResult r={variant} />
+          <InterventionResult r={variant} compact hideFeatures />
         </Panel>
       )}
       {runnable && (
         <Panel>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="max-w-prose text-[12.5px] leading-relaxed text-fg-2">
-              Runs {action} once on the original and once on the transformed question with the same root seed. The two outputs are exploratory live demonstrations: they are not stored with the research runs and are not evaluated.
+              Runs <span className="font-medium text-fg">{strategyName}</span> once on each question with the same root seed. Both outputs are exploratory demonstrations: not stored with the research runs and not evaluated.
             </p>
             <Button variant="primary" icon={<Play className="size-3.5" />} disabled={!!disabledReason} loading={submitA.isPending || submitB.isPending} onClick={run}>
-              Run {action} on both (2 generations)
+              Run on both questions (2 generations)
             </Button>
           </div>
         </Panel>
@@ -347,13 +401,22 @@ function InterventionMode({ disabledReason }: { disabledReason: string | null })
       {(jobA.data || jobB.data) && (
         <div className="grid items-start gap-4 md:grid-cols-2">
           <div className="min-w-0 space-y-3">
-            <p className="eyebrow">Original · exploratory live output</p>
+            <p className="eyebrow">Original question · exploratory output</p>
             <LiveResults job={jobA.data} map={map} onRetry={run} />
           </div>
           <div className="min-w-0 space-y-3">
-            <p className="eyebrow">Transformed · exploratory live output</p>
+            <p className="eyebrow">Transformed question · exploratory output</p>
             <LiveResults job={jobB.data} map={map} onRetry={run} />
           </div>
+        </div>
+      )}
+      {variant && runnable && (
+        <div className="grid items-start gap-4 *:min-w-0 grid-cols-[minmax(0,1fr)] lg:grid-cols-2">
+          <Panel>
+            <p className="mb-1.5 text-[13px] font-semibold text-fg">Changed features</p>
+            <ChangedFeatures r={variant} />
+          </Panel>
+          <CostDifference a={answerA} b={answerB} name={strategyName} />
         </div>
       )}
     </div>
@@ -361,6 +424,30 @@ function InterventionMode({ disabledReason }: { disabledReason: string | null })
 }
 
 /* ------------------------------------------------------------- page */
+
+const CONTEXT: Record<Mode, { title: string; body: string }> = {
+  recorded: { title: "Recorded experiment", body: "Responses come from the finalised pilot run on benchmark training questions. Nothing is generated to show them." },
+  live: { title: "Exploratory demonstration", body: "Responses are generated by the lightweight demonstration model (or reused from its demo cache) and never enter an experiment." },
+  intervention: { title: "Exploratory demonstration", body: "One transformation and one strategy on two questions. A difference between two single outputs is not evidence of an effect." },
+};
+
+function ContextNotice({ mode }: { mode: Mode }) {
+  return (
+    <div className="space-y-2">
+      <Notice tone="warn" title={CONTEXT[mode].title}>
+        {CONTEXT[mode].body} No strategy is ranked: correctness is not evaluated.
+      </Notice>
+      <Disclosure summary="What these comparisons can and cannot show" testId="comparison-context">
+        <ul className="list-disc space-y-1 pl-4 leading-relaxed">
+          <li>Agreement between samples (exact match or the experimental semantic variant) measures consistency, not truth.</li>
+          <li>Factual correctness is pending for every output until a validated evaluator or human annotation exists; it is shown as Not evaluated, never as a score.</li>
+          <li>Transformations are rule-based. Meaning preservation is intended and checked automatically; human validation has not happened yet. Custom-question transformations are never stored or analysed.</li>
+          <li>Latency is measured on a shared CPU, one request at a time. Cached demonstration responses report the originally measured latency.</li>
+        </ul>
+      </Disclosure>
+    </div>
+  );
+}
 
 export default function Comparison() {
   const [params, setParams] = useSearchParams();
@@ -372,7 +459,7 @@ export default function Comparison() {
     : !live?.enabled
       ? "Live inference is disabled on this server (started with --no-live). Recorded comparisons remain available."
       : live.state === "not_installed"
-        ? live.unavailable_reason ?? "The engineering model is not installed."
+        ? live.unavailable_reason ?? "The demonstration model is not installed."
         : null;
   const setMode = (m: Mode) => {
     const next = new URLSearchParams(params);
@@ -383,7 +470,7 @@ export default function Comparison() {
     <div className="space-y-6">
       <PageHeader
         title="Decoding Comparison"
-        description="The same question under different decoding actions, side by side. Recorded mode reads the finalised research runs; live modes generate new demonstration outputs on request. No action is marked best: correctness is not evaluated."
+        description="The same question under different decoding strategies, side by side, or one strategy on an original and a transformed question."
         actions={
           <Segmented
             label="Comparison mode"
@@ -397,12 +484,8 @@ export default function Comparison() {
           />
         }
       />
+      <ContextNotice mode={mode} />
       {mode === "recorded" ? <RecordedMode /> : mode === "live" ? <LiveMode disabledReason={disabledReason} /> : <InterventionMode disabledReason={disabledReason} />}
-      <Section>
-        <p className="text-[11.5px] leading-relaxed text-fg-3">
-          Agreement between samples (exact match or the experimental semantic variant) measures consistency, not truth. Factual correctness is <Mono>pending</Mono> for every output until a validated judge or human annotation exists.
-        </p>
-      </Section>
     </div>
   );
 }

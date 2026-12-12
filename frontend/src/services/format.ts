@@ -22,6 +22,12 @@ export const fmtTime = (iso: string | null | undefined) => {
     : d.toLocaleString("en-GB", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 };
 
+export const fmtDate = (iso: string | null | undefined) => {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+};
+
 export const humanize = (s: string | null | undefined) => (s ? s.replace(/_/g, " ") : "—");
 
 export function actionParams(a: { strategy: string; temperature?: number | null; top_p?: number | null; min_p?: number | null; samples?: number; base_action?: string }): string {
@@ -64,3 +70,43 @@ export function downloadBlob(name: string, content: string, type = "application/
   a.remove();
   URL.revokeObjectURL(href);
 }
+
+type ActionLike = { action_id?: string; strategy: string; temperature?: number | null; top_p?: number | null; min_p?: number | null; samples?: number };
+
+const SAMPLE_WORD: Record<number, string> = { 2: "Two", 3: "Three", 4: "Four", 5: "Five", 6: "Six", 7: "Seven" };
+
+/** Readable decoding-strategy name derived from the action's parameters (the ID stays secondary). */
+export function actionName(a: ActionLike): string {
+  switch (a.strategy) {
+    case "greedy":
+      return "Greedy";
+    case "temperature":
+      return a.temperature == null ? "Temperature" : `Temperature ${a.temperature.toFixed(1)}`;
+    case "top_p":
+      return a.top_p == null ? "Top-P" : `Top-P ${a.top_p.toFixed(2)}`;
+    case "min_p":
+      return a.min_p == null ? "Min-P" : `Min-P ${a.min_p.toFixed(2)}`;
+    case "consistency":
+      return a.samples ? `${SAMPLE_WORD[a.samples] ?? a.samples}-sample consistency` : "Multi-sample consistency";
+    default:
+      return a.action_id ?? a.strategy;
+  }
+}
+
+/** Name for an action key; experimental aggregation variants (e.g. A09-SA1) are named after their base. */
+export function actionNameFromKey(key: string, byId: Map<string, ActionLike>): string {
+  const [base, variant] = key.split("-");
+  const action = byId.get(base);
+  if (!action) return key;
+  const name = actionName(action);
+  return variant ? `${name} · semantic agreement (experimental)` : name;
+}
+
+/** Readable names for recorded experiments; the experiment ID stays available in technical details. */
+export const EXPERIMENT_LABEL: Record<string, string> = {
+  "phase4-pilot-completed-qwen05-v1": "Pilot evaluation · completed questions",
+  "phase3-smoke-qwen05-v1": "Smoke run · regenerated outputs",
+  "phase4-pilot-qwen05-v1": "30-question pilot · paused",
+};
+
+export const experimentName = (id: string) => EXPERIMENT_LABEL[id] ?? humanize(id);

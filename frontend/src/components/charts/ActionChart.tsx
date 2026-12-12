@@ -7,6 +7,8 @@ import type { Family } from "@/types/api";
 
 export interface ChartRow {
   key: string;
+  /** Readable strategy name (e.g. "Top-P 0.95"); the key stays visible as a short axis label. */
+  name?: string;
   family: Family;
   value: number | null;
   /** Display text for the value, including the denominator where it is a rate. */
@@ -34,8 +36,11 @@ function ChartTooltip({ active, payload }: { active?: boolean; payload?: { paylo
   const row = payload[0].payload;
   return (
     <div className="rounded-md border border-line bg-surface px-2.5 py-2 text-[12px] shadow-pop">
-      <p className="mono font-medium text-fg">{row.key}</p>
-      <p className="text-fg-2">{FAMILY_LABEL[row.family]}</p>
+      <p className="font-medium text-fg">{row.name ?? row.key}</p>
+      <p className="text-fg-2">
+        {row.name && <span className="mono">{row.key} · </span>}
+        {FAMILY_LABEL[row.family]}
+      </p>
       <p className="mt-1 text-fg">{row.display}</p>
       {row.ciLow != null && row.ciHigh != null && (
         <p className="mono text-fg-2">
@@ -44,6 +49,24 @@ function ChartTooltip({ active, payload }: { active?: boolean; payload?: { paylo
       )}
       {row.detail && <p className="mt-0.5 text-fg-2">{row.detail}</p>}
     </div>
+  );
+}
+
+/** Maps the short axis keys to readable strategy names, so charts stay legible on laptops. */
+export function ActionKeyLegend({ rows }: { rows: { key: string; name?: string }[] }) {
+  const named = rows.filter((r) => r.name && r.name !== r.key);
+  if (!named.length) return null;
+  return (
+    <dl className="grid grid-cols-[repeat(auto-fill,minmax(190px,1fr))] gap-x-4 gap-y-0.5 text-[11.5px]" aria-label="Action key">
+      {named.map((r) => (
+        <div key={r.key} className="flex min-w-0 gap-1.5">
+          <dt className="mono shrink-0 text-fg-3">{r.key}</dt>
+          <dd className="truncate text-fg-2" title={r.name}>
+            {r.name?.replace(" · semantic agreement (experimental)", " · semantic")}
+          </dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
@@ -85,7 +108,7 @@ export function ActionChart({
   }));
   const hasCi = plotted.some((r) => r.err);
   const exportCsv = () => {
-    const lines = ["action,family,value,ci_low,ci_high,display", ...rows.map((r) => [r.key, r.family, r.value ?? "", r.ciLow ?? "", r.ciHigh ?? "", `"${r.display}"`].join(","))];
+    const lines = ["action,name,family,value,ci_low,ci_high,display", ...rows.map((r) => [r.key, `"${r.name ?? r.key}"`, r.family, r.value ?? "", r.ciLow ?? "", r.ciHigh ?? "", `"${r.display}"`].join(","))];
     downloadBlob(`${exportName}.csv`, lines.join("\n"), "text/csv");
   };
   return (
@@ -154,7 +177,10 @@ export function ActionChart({
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.key} className="border-t border-line">
-                    <td className="mono py-1.5 text-fg">{r.key}</td>
+                    <td className="py-1.5 text-fg">
+                      {r.name ?? <span className="mono">{r.key}</span>}
+                      {r.name && <span className="mono ml-1.5 text-fg-3">{r.key}</span>}
+                    </td>
                     <td className="py-1.5 text-fg-2">{FAMILY_LABEL[r.family]}</td>
                     <td className="mono py-1.5 text-right text-fg">{r.display}</td>
                   </tr>
@@ -167,6 +193,11 @@ export function ActionChart({
       <figcaption className={cx("flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-2")}>
         <FamilyLegend families={families} />
         {footnote && <span className="text-[11.5px] text-fg-3">{footnote}</span>}
+        {view === "chart" && (
+          <div className="w-full border-t border-line pt-2">
+            <ActionKeyLegend rows={rows} />
+          </div>
+        )}
       </figcaption>
     </figure>
   );

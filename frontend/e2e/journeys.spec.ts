@@ -12,38 +12,95 @@ async function noHorizontalOverflow(page: Page) {
 }
 
 test.describe("Journey A: recorded research results", () => {
-  test("overview shows artifact-backed counts and unevaluated factuality", async ({ page }) => {
+  test("overview shows capabilities, artifact-backed counts and the preliminary notice", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { name: "Research overview" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "CQDP Research Studio" })).toBeVisible();
     await expect(page.getByText("Backend connected")).toBeVisible();
-    await expect(page.getByText("12 smoke + 5 further pilot")).toBeVisible();
-    await expect(page.getByText(/^789 \/ 1,380$/).first()).toBeVisible();
-    await expect(page.getByText("Not evaluated").first()).toBeVisible();
-    await expect(page.getByRole("figure", { name: "Answer coverage by action" })).toBeVisible();
+    await expect(page.getByText("Artifacts verified · 77/77 checks passed")).toBeVisible();
+    await expect(page.getByText(/Factuality and hallucination evaluation is pending/)).toBeVisible();
+    // Main metrics come from the artifacts and the versioned configs.
+    await expect(page.getByText("Analyzed benchmark questions")).toBeVisible();
+    await expect(page.getByText("782", { exact: true }).first()).toBeVisible();
+    const caps = page.getByRole("list", { name: "Research capabilities" });
+    await expect(caps.getByText("38 features across 10 categories")).toBeVisible();
+    await expect(caps.getByText("384-dimensional embeddings")).toBeVisible();
+    await expect(caps.getByText("6 controlled intervention operators")).toBeVisible();
+    await expect(caps.getByText("10 decoding actions")).toBeVisible();
+    await expect(page.getByRole("link", { name: /Methodology and validation scope/ })).toBeVisible();
+    await expect(page.getByRole("figure", { name: "Answer coverage by decoding strategy" })).toBeVisible();
+    // The pilot progress and run identifiers moved out of the default view.
+    await expect(page.getByText(/^789 \/ 1,380$/)).toHaveCount(0);
+    for (const id of await page.getByText(/run_[0-9a-f]{16}/).all()) await expect(id).toBeHidden();
     await noHorizontalOverflow(page);
+  });
+
+  test("overview keeps identifiers and timestamps in the technical details", async ({ page }) => {
+    await page.goto("/");
+    const details = page.getByTestId("overview-technical");
+    await expect(details.getByText("eva_1c5681afa642f791").first()).toBeHidden();
+    await details.getByText("Technical details and provenance").click();
+    await expect(details.getByText("eva_1c5681afa642f791").first()).toBeVisible();
+    await expect(details.getByText(/\d{2} [A-Z][a-z]{2} \d{4}, \d{2}:\d{2} · 77\/77 checks/)).toBeVisible();
+    await expect(details.getByText("0.45.0 · research preview")).toBeVisible();
+  });
+
+  test("the guided demonstration analyses the sample question live", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("link", { name: /Analyse a sample question/ }).click();
+    await expect(page).toHaveURL(/\/analyzer\?q=/);
+    await expect(page.getByLabel("Question", { exact: true })).toHaveValue("What did the Romans use to build their roads?");
+    await expect(page.locator('dl[aria-label="Question summary"]')).toBeVisible({ timeout: 90_000 });
   });
 
   test("experiments show rates with denominators and the paired table", async ({ page }) => {
     await page.goto("/experiments");
     await expect(page.getByRole("heading", { name: "Experiments" })).toBeVisible();
-    await expect(page.getByText("Paired comparison with A01")).toBeVisible();
+    await expect(page.getByRole("tab", { name: "Performance" })).toHaveAttribute("aria-selected", "true");
     await expect(page.getByText("7/51").first()).toBeVisible();
     // Table view of a chart exposes every value with its denominator.
     const coverage = page.getByRole("figure", { name: "Answer coverage" });
     await coverage.getByRole("radio", { name: "Table" }).click();
     await expect(coverage.getByRole("cell", { name: /\(16\/17\)/ })).toBeVisible();
-    // Family filter narrows the action set without recomputing anything client-side.
+    await expect(coverage.getByRole("cell", { name: /^Greedy\s*A01$/ })).toBeVisible();
+    // Reference agreement is shown as a provisional signal with its denominators.
+    await expect(page.getByRole("heading", { name: "Reference-agreement signals" })).toBeVisible();
+    await expect(page.getByRole("table", { name: /reference-agreement/ }).getByText("2/16").first()).toBeVisible();
+    // Family filter narrows the strategy set without recomputing anything client-side.
     await page.getByRole("radio", { name: "Experimental" }).click();
-    await expect(coverage.getByRole("cell", { name: "A01" })).toHaveCount(0);
-    await expect(coverage.getByRole("cell", { name: "A09-SA1" })).toBeVisible();
+    await expect(coverage.getByRole("cell", { name: /^Greedy/ })).toHaveCount(0);
+    await expect(coverage.getByRole("cell", { name: /A09-SA1/ })).toBeVisible();
+  });
+
+  test("experiment tabs keep every metric, interval and limitation reachable", async ({ page }) => {
+    await page.goto("/experiments");
+    await page.getByRole("tab", { name: "Computational analysis" }).click();
+    await expect(page).toHaveURL(/tab=computation/);
+    await expect(page.getByRole("figure", { name: "Mean latency per execution" })).toBeVisible();
+    await expect(page.getByRole("figure", { name: "Throughput" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Multi-sample overhead" })).toBeVisible();
+    // Keyboard navigation between tabs.
+    await page.getByRole("tab", { name: "Computational analysis" }).press("ArrowRight");
+    await expect(page.getByRole("tab", { name: "Detailed analysis" })).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByText("Paired comparison with Greedy")).toBeVisible();
+    await expect(page.getByText("includes 0").first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Generation completion" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Pilot completion" })).toBeVisible();
+    await expect(page.getByText(/^789$/).first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Limitations of this evaluation" })).toBeVisible();
+    await page.getByTestId("experiment-provenance").getByText("Provenance").click();
+    await expect(page.getByTestId("experiment-provenance").getByText("eva_1c5681afa642f791")).toBeVisible();
   });
 
   test("recorded comparison reads outputs without generating", async ({ page }) => {
     await page.goto("/compare");
-    await expect(page.getByRole("article", { name: "A01 result" })).toBeVisible();
-    await expect(page.getByRole("article", { name: "A09 result" })).toBeVisible();
-    await expect(page.getByRole("article", { name: "A01 result" }).getByText("Recorded")).toBeVisible();
-    await page.getByRole("article", { name: "A09 result" }).getByRole("button", { name: /constituent samples/ }).click();
+    await expect(page.getByRole("article", { name: "Greedy result" })).toBeVisible();
+    await expect(page.getByRole("article", { name: "Three-sample consistency result" })).toBeVisible();
+    await expect(page.getByRole("article", { name: "Greedy result" }).getByText("Recorded experiment")).toBeVisible();
+    // One concise notice; the details are one click away.
+    await expect(page.getByText("No strategy is ranked: correctness is not evaluated.", { exact: false })).toBeVisible();
+    await page.getByTestId("comparison-context").getByText("What these comparisons can and cannot show").click();
+    await expect(page.getByText(/measures consistency, not truth/)).toBeVisible();
+    await page.getByRole("article", { name: "Three-sample consistency result" }).getByRole("button", { name: /constituent samples/ }).click();
     await expect(page.getByText("s2").first()).toBeVisible();
     await shot(page, "journey-a-recorded-comparison");
   });
@@ -66,12 +123,35 @@ test.describe("Journey E: transparency", () => {
     await expect(page.getByRole("columnheader", { name: "Latency" })).toHaveAttribute("aria-sort", "ascending");
   });
 
-  test("methodology marks the selector as planned and lists the roadmap", async ({ page }) => {
+  test("methodology follows the eight sections and shows the current roadmap", async ({ page }) => {
     await page.goto("/methodology");
+    const headings = page.locator("main section[id] > div > h2");
+    await expect(headings).toHaveText([
+      /Objective/,
+      /Implemented architecture/,
+      /Interventions/,
+      /Features/,
+      /Decoding strategies/,
+      /Experimental methodology/,
+      /Validation scope and limitations/,
+      /Future roadmap/,
+    ]);
     await expect(page.getByRole("img", { name: "CQDP system architecture" })).toBeVisible();
     await expect(page.getByText("planned · Phase 7")).toBeVisible();
     await expect(page.getByText("Learned CQDP decoding policy (controller)")).toBeVisible();
-    await expect(page.getByText("Proposed contributions (unproven)")).toBeVisible();
+    await expect(page.getByText("Proposed, not yet shown")).toBeVisible();
+    // Phase 4.5 engineering is complete; the validation gate is next; nothing is "in progress".
+    const roadmap = page.locator("#roadmap");
+    await expect(roadmap.getByText("Phase 4.5", { exact: true })).toBeVisible();
+    await expect(roadmap.getByText("Engineering complete", { exact: true })).toHaveCount(2);
+    await expect(roadmap.getByText("Next gate")).toBeVisible();
+    await expect(roadmap.getByText("In progress")).toHaveCount(0);
+    // Readable names for the open validation items, identifiers kept beside them.
+    const scope = page.locator("#validation-scope");
+    for (const label of ["Reference ambiguity", "Experimental semantic agreement", "Factuality evaluator validation"]) {
+      await expect(scope.getByText(label).first()).toBeVisible();
+    }
+    await expect(page.getByText(/Project state as of/)).toHaveCount(0);
   });
 });
 
@@ -85,10 +165,17 @@ test.describe("Journey C: query analysis", () => {
     await pick.click();
     await expect(page.getByLabel("Question", { exact: true })).toHaveValue(/Baker Street/);
     await page.getByRole("button", { name: "Analyze" }).click();
-    await expect(page.getByText("Features by category")).toBeVisible({ timeout: 90_000 });
+    await expect(page.getByText("All 38 features by category")).toBeVisible({ timeout: 90_000 });
     await expect(page.getByRole("table", { name: /features$/ })).toHaveCount(10);
-    await expect(page.getByText(/384/).first()).toBeVisible();
-    await page.getByRole("button", { name: /^Apply MP01/ }).click();
+    const summary = page.locator('dl[aria-label="Question summary"]');
+    for (const label of ["Words", "Sentences", "Dependency depth", "Clauses", "Named entities", "Negation"]) {
+      await expect(summary.getByText(label, { exact: true })).toBeVisible();
+    }
+    // Embedding details are in the collapsed analysis record.
+    await page.getByTestId("analysis-record").getByText("Analysis record and embedding").click();
+    await expect(page.getByTestId("analysis-record").getByText(/384/).first()).toBeVisible();
+    await expect(page.getByText("Cleft rephrasing").first()).toBeVisible();
+    await page.getByRole("button", { name: /^Apply Cleft rephrasing/ }).click();
     await expect(page.getByText(/Recorded variant|does not apply|Variant withheld/).first()).toBeVisible({ timeout: 60_000 });
     await shot(page, "journey-c-analyzer");
   });
@@ -107,21 +194,45 @@ test.describe("Journeys B and D: live inference (real engineering model)", () =>
   test("playground generates one answer with real measurements", async ({ page }) => {
     await page.goto("/playground");
     await page.getByLabel("Question", { exact: true }).fill("What is the capital of Australia?");
-    await page.getByRole("radio", { name: /^A01/ }).click();
-    await page.getByRole("button", { name: "Generate" }).click();
-    const card = page.getByRole("article", { name: /A01.* result/ });
+    await page.getByRole("radio", { name: /^Greedy/ }).click();
+    await page.getByRole("button", { name: "Generate", exact: true }).click();
+    const card = page.getByRole("article", { name: "Greedy result" });
     await expect(card).toBeVisible({ timeout: 180_000 });
-    await expect(card.getByText("Live")).toBeVisible();
-    await expect(page.getByText("Effective configuration")).toBeVisible();
+    await expect(card.getByText(/^(Freshly generated|Cached demonstration)$/)).toBeVisible();
     await expect(card.getByText("Not evaluated")).toBeVisible();
+    // The effective configuration is collapsed by default.
+    const config = page.getByTestId("effective-configuration");
+    await expect(config.getByText("Root seed")).toBeHidden();
+    await config.getByText("Effective configuration").click();
+    await expect(config.getByText("Root seed")).toBeVisible();
+    // Model details (revision, loading time) sit in an expandable panel.
+    await page.getByTestId("model-details").getByText("Model details").click();
+    await expect(page.getByTestId("model-details").getByText("Loading time")).toBeVisible();
     await shot(page, "journey-b-playground");
+  });
+
+  test("a cached response is never labelled as freshly generated, and fresh generation is available", async ({ page }) => {
+    await page.goto("/playground");
+    await page.getByLabel("Question", { exact: true }).fill("What is the capital of Australia?");
+    await page.getByRole("radio", { name: /^Greedy/ }).click();
+    // The first request may be fresh or cached; the repeat is always served from the demo cache.
+    await page.getByRole("button", { name: "Generate", exact: true }).click();
+    await expect(page.getByRole("article", { name: "Greedy result" })).toBeVisible({ timeout: 180_000 });
+    await page.getByRole("button", { name: "Generate", exact: true }).click();
+    const card = page.getByRole("article", { name: "Greedy result" });
+    await expect(card.getByText("Cached demonstration")).toBeVisible({ timeout: 60_000 });
+    await expect(card.getByText("Freshly generated")).toHaveCount(0);
+    await expect(card.getByText("Measured latency")).toBeVisible();
+    await expect(card.getByText("Retrieved in")).toBeVisible();
+    await page.getByRole("button", { name: "Generate fresh" }).click();
+    await expect(page.getByRole("article", { name: "Greedy result" }).getByText("Freshly generated")).toBeVisible({ timeout: 180_000 });
   });
 
   test("multi-sample requests need explicit confirmation", async ({ page }) => {
     await page.goto("/playground");
     await page.getByLabel("Question", { exact: true }).fill("What is the capital of Australia?");
-    await page.getByRole("radio", { name: /^A10/ }).click();
-    await page.getByRole("button", { name: "Generate" }).click();
+    await page.getByRole("radio", { name: /^Five-sample consistency/ }).click();
+    await page.getByRole("button", { name: "Generate", exact: true }).click();
     await expect(page.getByText("This request needs 5 CPU generations")).toBeVisible();
     await page.getByRole("button", { name: "Cancel" }).click();
     await expect(page.getByText("This request needs 5 CPU generations")).toBeHidden();
@@ -130,12 +241,12 @@ test.describe("Journeys B and D: live inference (real engineering model)", () =>
   test("live comparison runs two actions side by side", async ({ page }) => {
     await page.goto("/compare?mode=live");
     await page.getByLabel("Question", { exact: true }).fill("What is the capital of Australia?");
-    // Defaults are A01 and A04; swap A04 for A02 to keep the run small.
-    await page.getByRole("button", { name: "A04", exact: true }).click();
-    await page.getByRole("button", { name: "A02", exact: true }).click();
+    // Defaults are Greedy and Temperature 1.0; swap the latter for Temperature 0.2 to keep the run small.
+    await page.getByRole("button", { name: "Temperature 1.0", exact: true }).click();
+    await page.getByRole("button", { name: "Temperature 0.2", exact: true }).click();
     await page.getByRole("button", { name: "Run comparison" }).click();
-    await expect(page.getByRole("article", { name: "A01 result" })).toBeVisible({ timeout: 180_000 });
-    await expect(page.getByRole("article", { name: "A02 result" })).toBeVisible();
+    await expect(page.getByRole("article", { name: "Greedy result" })).toBeVisible({ timeout: 180_000 });
+    await expect(page.getByRole("article", { name: "Temperature 0.2 result" })).toBeVisible();
     await shot(page, "journey-d-live-comparison");
   });
 });
@@ -155,7 +266,7 @@ test.describe("Journey G: original versus transformed question", () => {
   }
 
   async function prepare(page: Page, operatorId: string) {
-    await page.getByLabel("Operator").selectOption(operatorId);
+    await page.getByLabel("Transformation").selectOption(operatorId);
     await page.getByRole("button", { name: "Prepare variant" }).click();
   }
 
@@ -164,12 +275,17 @@ test.describe("Journey G: original versus transformed question", () => {
     await pickTrainingItem(page, APPLICABLE);
     await prepare(page, "MP01");
     await expect(page.getByText("Recorded variant", { exact: true })).toBeVisible({ timeout: 60_000 });
-    await expect(page.getByText("Not human-validated yet")).toBeVisible();
+    await expect(page.getByText("Not human validated yet")).toBeVisible();
     await expect(page.getByText("Difference", { exact: true })).toBeVisible();
     await expect(page.locator("ins").first()).toBeVisible();
     const features = page.getByRole("table", { name: /Features that changed/ });
     await expect(features.locator("tbody tr").first()).toBeVisible();
-    await expect(page.getByRole("button", { name: /Run A01 on both/ })).toBeVisible();
+    // Advanced validation fields are folded away.
+    const validation = page.getByTestId("validation-details");
+    await expect(validation.getByText("Leakage check")).toBeHidden();
+    await validation.getByText("Validation details").click();
+    await expect(validation.getByText("Leakage check")).toBeVisible();
+    await expect(page.getByRole("button", { name: /Run on both questions/ })).toBeVisible();
     await shot(page, "journey-e-recorded-variant");
   });
 
@@ -180,29 +296,34 @@ test.describe("Journey G: original versus transformed question", () => {
     await expect(page.getByText("Variant withheld")).toBeVisible({ timeout: 60_000 });
     await expect(page.getByText("Quarantined", { exact: true })).toBeVisible();
     await expect(page.getByText("Transformed", { exact: true })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: /Run .* on both/ })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /Run on both/ })).toHaveCount(0);
   });
 
   test("an inapplicable operator invents no variant", async ({ page }) => {
     await page.goto("/compare?mode=intervention");
     await pickTrainingItem(page, QUARANTINED);
     await prepare(page, "MP01");
-    await expect(page.getByText("MP01 does not apply to this question")).toBeVisible({ timeout: 60_000 });
-    await expect(page.getByRole("button", { name: /Run .* on both/ })).toHaveCount(0);
+    await expect(page.getByText("Cleft rephrasing does not apply to this question")).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByRole("button", { name: /Run on both/ })).toHaveCount(0);
   });
 
-  test("an ad hoc variant is unaudited and its live outputs are exploratory", async ({ page }) => {
+  test("a custom-question transformation is exploratory and its outputs are compared", async ({ page }) => {
     test.skip(process.env.CQDP_E2E_LIVE === "0", "live journeys disabled");
     await page.goto("/compare?mode=intervention");
-    await page.getByLabel("Question", { exact: true }).fill("What happens if you use a cold compress on a burn?");
+    await page.getByLabel("Question", { exact: true }).fill("What did the Romans use to build their roads?");
     await prepare(page, "MP02");
-    await expect(page.getByText("Unaudited variant")).toBeVisible({ timeout: 60_000 });
-    await expect(page.getByText("Ad hoc, unaudited")).toBeVisible();
+    await expect(page.getByText("Exploratory transformation — not human validated")).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByText("Exploratory transformation", { exact: true }).first()).toBeVisible();
+    await page.getByTestId("validation-details").getByText("Validation details").click();
     await expect(page.getByText("none (not admitted)")).toBeVisible();
-    await page.getByRole("button", { name: "Run A01 on both (2 generations)" }).click();
-    await expect(page.getByText("Original · exploratory live output")).toBeVisible({ timeout: 30_000 });
-    await expect(page.getByRole("article", { name: /A01.* result/ })).toHaveCount(2, { timeout: 240_000 });
-    await expect(page.getByText("Transformed · exploratory live output")).toBeVisible();
+    await page.getByRole("button", { name: "Run on both questions (2 generations)" }).click();
+    await expect(page.getByText("Original question · exploratory output")).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole("article", { name: "Greedy result" })).toHaveCount(2, { timeout: 240_000 });
+    await expect(page.getByText("Transformed question · exploratory output")).toBeVisible();
+    // Hierarchy: responses, then changed features and computational differences.
+    await expect(page.getByRole("table", { name: /Features that changed/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Computational differences" })).toBeVisible();
+    await expect(page.getByRole("table", { name: /Tokens and latency/ }).getByText("Output tokens")).toBeVisible();
     await shot(page, "journey-e-adhoc-live");
   });
 });
@@ -240,10 +361,20 @@ test.describe("Scientific safeguards across all pages", () => {
         }
       }
     }
-    await page.goto("/experiments");
+    await page.goto("/experiments?tab=detail");
     await expect(page.getByText(/not evaluated \(no approved judge/i).first()).toBeVisible();
     await page.goto("/methodology");
     await expect(page.getByText(/nothing in this application chooses an action automatically/)).toBeVisible();
+  });
+
+  test("internal identifiers are not used as visible labels", async ({ page }) => {
+    const INTERNAL = [/\bO19\b(?! )/, /\bAd hoc, unaudited\b/, /\bUnaudited variant\b/, /\bengineering model\b/i, /Phase 4\.5 application/, /Scientific status/];
+    for (const path of ["/", "/playground", "/analyzer", "/compare", "/experiments"]) {
+      await page.goto(path);
+      await page.waitForLoadState("networkidle");
+      const text = await page.getByRole("main").innerText();
+      for (const pattern of INTERNAL) expect(text, `${path} matches ${pattern}`).not.toMatch(pattern);
+    }
   });
 });
 
@@ -259,9 +390,34 @@ test.describe("Journey F: shell, theme and navigation", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.getByRole("button", { name: "Open navigation" }).click();
     await page.getByRole("dialog").getByRole("link", { name: "Methodology" }).click();
-    await expect(page.getByRole("heading", { name: "Methodology" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Methodology", exact: true })).toBeVisible();
     await noHorizontalOverflow(page);
   });
+
+  test("the about panel shows the version, verification time and model", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "About CQDP Research Studio" }).click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog.getByText("0.45.0 · research preview")).toBeVisible();
+    await expect(dialog.getByText(/77\/77 checks passed · \d{2} [A-Z][a-z]{2} \d{4}/)).toBeVisible();
+    await expect(dialog.getByText(/Qwen\/Qwen2\.5-0\.5B-Instruct@/)).toBeVisible();
+  });
+
+  for (const size of [
+    { name: "laptop 1280", width: 1280, height: 800 },
+    { name: "laptop 1366", width: 1366, height: 768 },
+    { name: "tablet", width: 834, height: 1112 },
+    { name: "mobile", width: 390, height: 844 },
+  ]) {
+    test(`pages do not overflow horizontally on ${size.name}`, async ({ page }) => {
+      await page.setViewportSize({ width: size.width, height: size.height });
+      for (const path of ["/", "/playground", "/analyzer", "/compare", "/experiments", "/experiments?tab=detail", "/runs", "/methodology"]) {
+        await page.goto(path);
+        await page.waitForLoadState("networkidle");
+        await noHorizontalOverflow(page);
+      }
+    });
+  }
 
   test("unknown routes and unknown API paths fail clearly", async ({ page, request }) => {
     await page.goto("/does-not-exist");

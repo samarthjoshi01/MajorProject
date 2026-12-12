@@ -1,14 +1,14 @@
-import { Download, Play, RotateCcw, SlidersHorizontal } from "lucide-react";
+import { Download, Play, RefreshCw, RotateCcw, SlidersHorizontal } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
 import { Drawer } from "@/components/ui/Drawer";
-import { Badge, Button, ErrorState, Field, KeyValues, LoadingBlock, Meta, Mono, Notice, PageHeader, Panel, Section, Select, Status, inputClass } from "@/components/ui/primitives";
-import { LiveAnswerCard } from "@/features/answers/AnswerViews";
+import { Button, Disclosure, ErrorState, Field, KeyValues, LoadingBlock, Meta, Mono, Notice, PageHeader, Panel, Section, Select, Status, inputClass } from "@/components/ui/primitives";
+import { LiveAnswerCard, SOURCE_LABEL, liveSource } from "@/features/answers/AnswerViews";
 import { JobPanel } from "@/features/jobs/JobPanel";
 import { EMPTY_QUESTION, QuestionInput, type QuestionValue } from "@/features/questions/QuestionInput";
 import { ApiError } from "@/services/api";
-import { STRATEGY_LABEL, actionParams, downloadBlob, fmtInt, fmtSeconds, fmtTime, shortHash } from "@/services/format";
-import { useActions, useHealth, useInferenceStatus, useJob, useModels, useSubmitGenerate } from "@/services/queries";
+import { STRATEGY_LABEL, actionName, actionParams, downloadBlob, fmtInt, fmtSeconds, fmtTime, shortHash } from "@/services/format";
+import { useActions, useHealth, useInferenceStatus, useJob, useSubmitGenerate } from "@/services/queries";
 import type { Action, ModelStatus } from "@/types/api";
 
 type Strategy = "greedy" | "temperature" | "top_p" | "min_p";
@@ -38,13 +38,12 @@ const DEFAULT_ADVANCED: Advanced = {
 };
 
 function ModelPanel({ model, enabled }: { model?: ModelStatus; enabled: boolean }) {
-  const models = useModels();
   if (!model) return <LoadingBlock rows={4} label="Loading model status" />;
   const state =
     !enabled ? (
       <Status tone="pending">Live inference disabled</Status>
     ) : model.state === "loaded" ? (
-      <Status tone="ok">Loaded{model.load_s != null ? ` in ${fmtSeconds(model.load_s)}` : ""}</Status>
+      <Status tone="ok">Model ready</Status>
     ) : model.state === "loading" ? (
       <Status tone="info">Loading</Status>
     ) : model.state === "not_installed" ? (
@@ -56,22 +55,11 @@ function ModelPanel({ model, enabled }: { model?: ModelStatus; enabled: boolean 
     );
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-[13px] font-medium text-fg">{model.repo_id}</p>
-        <Badge tone="outline">engineering model</Badge>
+      <div>
+        <p className="text-[13px] font-medium text-fg">Qwen2.5-0.5B-Instruct</p>
+        <p className="text-[12px] text-fg-2">Lightweight demonstration model · CPU</p>
       </div>
       {state}
-      <Meta
-        columns={2}
-        items={[
-          ["Revision", <Mono key="r">{shortHash(model.revision, 12)}</Mono>],
-          ["Parameters", <Mono key="p">{(model.parameters / 1e6).toFixed(0)} M</Mono>],
-          ["Device", <Mono key="d">{model.device}</Mono>],
-          ["Precision", <Mono key="t">{model.dtype}</Mono>],
-          ["Quantization", <Mono key="q">{model.quantization}</Mono>],
-          ["Loaded at", <Mono key="l">{fmtTime(model.loaded_at)}</Mono>],
-        ]}
-      />
       {model.error && <p className="text-[12px] text-err">{model.error}</p>}
       {(model.unavailable_reason || model.setup) && (
         <Notice tone="warn" title="Live generation unavailable">
@@ -83,22 +71,24 @@ function ModelPanel({ model, enabled }: { model?: ModelStatus; enabled: boolean 
           )}
         </Notice>
       )}
-      {models.data && (
-        <div className="border-t border-line pt-3">
-          <p className="mb-1.5 text-[11.5px] font-medium text-fg-2">Other registered models</p>
-          <ul className="space-y-1 text-[12px]">
-            {models.data.models
-              .filter((m) => m.repo_id !== model.repo_id)
-              .map((m) => (
-                <li key={m.key} className="flex items-start justify-between gap-2">
-                  <Mono className="min-w-0 break-all text-fg-2">{m.repo_id}</Mono>
-                  <span className="shrink-0 whitespace-nowrap text-right text-fg-3">{m.selectable ? "available" : "not authorised"}</span>
-                </li>
-              ))}
-          </ul>
-          <p className="mt-2 text-[11.5px] leading-relaxed text-fg-3">The 7B research models are not downloaded or executed in this milestone.</p>
-        </div>
-      )}
+      <Disclosure summary="Model details" testId="model-details">
+        <Meta
+          columns={2}
+          items={[
+            ["Repository", <Mono key="repo" className="break-all">{model.repo_id}</Mono>],
+            ["Revision", <Mono key="r">{shortHash(model.revision, 12)}</Mono>],
+            ["Parameters", <Mono key="p">{(model.parameters / 1e6).toFixed(0)} M</Mono>],
+            ["Device", <Mono key="d">{model.device}</Mono>],
+            ["Precision", <Mono key="t">{model.dtype}</Mono>],
+            ["Quantization", <Mono key="q">{model.quantization}</Mono>],
+            ["Loading time", <Mono key="ls">{fmtSeconds(model.load_s)}</Mono>],
+            ["Loaded", <span key="l">{fmtTime(model.loaded_at)}</span>],
+          ]}
+        />
+        <p className="mt-3 text-[11.5px] leading-relaxed text-fg-3">
+          The planned 7B research models are not downloaded or run yet; see <Link className="underline underline-offset-2" to="/methodology#roadmap">the roadmap</Link>.
+        </p>
+      </Disclosure>
     </div>
   );
 }
@@ -111,7 +101,7 @@ function AdvancedDrawer({ open, onOpenChange, value, onChange, maxTokensLimit }:
       open={open}
       onOpenChange={onOpenChange}
       title="Advanced decoding"
-      description="A custom configuration is labelled as custom and is not one of the registered research actions."
+      description="A custom configuration is labelled as custom and is not one of the registered research strategies."
       width="w-[min(420px,100vw)]"
       footer={
         <div className="flex justify-between gap-2">
@@ -129,7 +119,7 @@ function AdvancedDrawer({ open, onOpenChange, value, onChange, maxTokensLimit }:
           <input type="checkbox" className="mt-0.5 accent-[var(--accent)]" checked={value.enabled} onChange={(e) => set({ enabled: e.target.checked })} />
           <span>
             <span className="font-medium text-fg">Use a custom decoding configuration</span>
-            <span className="block text-[12px] text-fg-2">Overrides the selected action. Multi-sample custom runs use exact-match majority aggregation.</span>
+            <span className="block text-[12px] text-fg-2">Overrides the selected strategy. Multi-sample custom runs use exact-match majority aggregation.</span>
           </span>
         </label>
         <fieldset disabled={!value.enabled} className="space-y-4 disabled:opacity-50">
@@ -165,7 +155,7 @@ function AdvancedDrawer({ open, onOpenChange, value, onChange, maxTokensLimit }:
           </Field>
           <label className="flex items-center gap-2.5 text-[13px] text-fg">
             <input type="checkbox" className="accent-[var(--accent)]" checked={value.useCache} onChange={(e) => set({ useCache: e.target.checked })} />
-            Reuse identical earlier Studio generations (demo cache)
+            Reuse identical earlier Studio generations (demo cache). Turn off to always generate fresh.
           </label>
         </div>
       </div>
@@ -241,12 +231,9 @@ export default function Playground() {
     <div className="space-y-6">
       <PageHeader
         title="Playground"
-        description="Ask the frozen engineering model a question with one decoding action. Outputs here are live demonstrations, stored apart from the research artifacts and never added to any experiment."
+        description="Ask the lightweight demonstration model a question with one decoding strategy. Outputs here are demonstrations, stored apart from the research artifacts and never added to any experiment."
         meta={
           <>
-            <span>
-              Mode <Badge tone="info">Live</Badge>
-            </span>
             <span>
               Recorded research outputs are in <Link className="text-accent-fg underline underline-offset-2" to="/compare">Decoding Comparison</Link> and{" "}
               <Link className="text-accent-fg underline underline-offset-2" to="/runs">Run Explorer</Link>.
@@ -262,11 +249,11 @@ export default function Playground() {
             <div className="mt-5 border-t border-line pt-4">
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div className="min-w-0 flex-1">
-                  <p className="mb-1.5 text-[12.5px] font-medium text-fg">Decoding action</p>
+                  <p className="mb-1.5 text-[12.5px] font-medium text-fg">Decoding strategy</p>
                   {actions.isPending ? (
                     <LoadingBlock rows={1} />
                   ) : (
-                    <div role="radiogroup" aria-label="Decoding action" className="grid grid-cols-2 gap-1.5 sm:grid-cols-5">
+                    <div role="radiogroup" aria-label="Decoding strategy" className="grid grid-cols-2 gap-1.5 sm:grid-cols-5">
                       {coreActions.map((a) => (
                         <button
                           key={a.action_id}
@@ -279,8 +266,8 @@ export default function Playground() {
                             !advanced.enabled && actionId === a.action_id ? "border-accent bg-accent-muted" : "border-line hover:border-line-strong hover:bg-surface-2"
                           }`}
                         >
-                          <span className="mono block text-[12.5px] font-semibold text-fg">{a.action_id}</span>
-                          <span className="mono block truncate text-[10.5px] text-fg-2">{actionParams(a)}</span>
+                          <span className="block text-[12.5px] font-semibold leading-tight text-fg">{actionName(a)}</span>
+                          <span className="mono block truncate text-[10.5px] text-fg-2">{a.action_id}</span>
                         </button>
                       ))}
                     </div>
@@ -295,7 +282,7 @@ export default function Playground() {
                     </>
                   ) : selected ? (
                     <>
-                      <Mono>{selected.action_id}</Mono> {STRATEGY_LABEL[selected.strategy]} · {selected.samples} generation{selected.samples > 1 ? "s" : ""}
+                      {actionName(selected)} · <Mono>{actionParams(selected)}</Mono> · {selected.samples} generation{selected.samples > 1 ? "s" : ""}
                       {selected.stochastic ? " · stochastic" : " · deterministic"}
                     </>
                   ) : null}
@@ -321,7 +308,7 @@ export default function Playground() {
 
           {confirmCount !== null ? (
             <Notice tone="warn" title={`This request needs ${confirmCount} CPU generations`}>
-              <p>Multi-sample actions run every sample on the CPU and can take a minute or more. Confirm to start it.</p>
+              <p>Multi-sample strategies run every sample on the CPU and can take a minute or more. Confirm to start it.</p>
               <div className="mt-2 flex gap-2">
                 <Button size="sm" variant="primary" onClick={() => run(true, lastBody ?? undefined)}>
                   Run {confirmCount} generations
@@ -342,33 +329,44 @@ export default function Playground() {
               title="Result"
               description={answer.label}
               actions={
-                <Button
-                  size="sm"
-                  icon={<Download className="size-3.5" />}
-                  onClick={() => downloadBlob(`cqdp_live_${job.data?.job_id}.json`, JSON.stringify(job.data?.result, null, 2))}
-                >
-                  Export JSON
-                </Button>
+                <div className="flex flex-wrap gap-2">
+                  {liveSource(answer) !== "fresh" && (
+                    <Button size="sm" variant="primary" icon={<RefreshCw className="size-3.5" />} disabled={unavailable || !lastBody} onClick={() => lastBody && run(Boolean(lastBody.confirm_expensive), { ...lastBody, use_cache: false })}>
+                      Generate fresh
+                    </Button>
+                  )}
+                  <Button
+                    size="sm"
+                    icon={<Download className="size-3.5" />}
+                    onClick={() => downloadBlob(`cqdp_live_${job.data?.job_id}.json`, JSON.stringify(job.data?.result, null, 2))}
+                  >
+                    Export JSON
+                  </Button>
+                </div>
               }
             >
-              <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">
+              <div className="space-y-3">
+                {liveSource(answer) !== "fresh" && (
+                  <Notice tone="warn" title={SOURCE_LABEL[liveSource(answer)]}>
+                    This response was reused from an earlier identical Studio generation. Measured latency is the original generation time; retrieval took {fmtSeconds(answer.request_wall_s)}. Press Generate fresh to run the model again with the same settings and seed.
+                  </Notice>
+                )}
                 <LiveAnswerCard answer={answer} params={answer.action.custom ? undefined : actionParams(answer.action)} />
-                <Panel>
-                  <p className="mb-2 text-[12.5px] font-medium text-fg">Effective configuration</p>
+                <Disclosure summary="Effective configuration" testId="effective-configuration">
                   <Meta
-                    columns={1}
+                    columns={2}
                     items={[
-                      ["Action", <Mono key="a">{answer.action.custom ? "custom" : answer.action.action_id}</Mono>],
+                      ["Strategy", <span key="a">{answer.action.custom ? "custom" : `${actionName(answer.action)} (${answer.action.action_id})`}</span>],
                       ["Root seed", <Mono key="s">{answer.root_seed} ({answer.seed_namespace})</Mono>],
                       ["Max new tokens", <Mono key="m">{answer.max_new_tokens}</Mono>],
                       ["Model", <Mono key="mo">{answer.model.repo_id}@{shortHash(answer.model.revision, 7)}</Mono>],
                       ["Runtime", <Mono key="r">{answer.model.device_type} · {answer.model.dtype}</Mono>],
                       ["Request wall time", <Mono key="w">{fmtSeconds(answer.request_wall_s)}</Mono>],
-                      ["Generations", <Mono key="g">{fmtInt(answer.generations.length)} ({answer.cache_status.replace("_", " ")})</Mono>],
+                      ["Generations", <Mono key="g">{fmtInt(answer.generations.length)} ({SOURCE_LABEL[liveSource(answer)].toLowerCase()})</Mono>],
                     ]}
                   />
                   {answer.effective_decoding && <KeyValues single className="mt-3" data={answer.effective_decoding} />}
-                </Panel>
+                </Disclosure>
               </div>
             </Section>
           ) : (
@@ -385,7 +383,7 @@ export default function Playground() {
             <Panel>{health.isError ? <ErrorState compact error={health.error} /> : <ModelPanel model={model} enabled={liveEnabled} />}</Panel>
           </Section>
           <Notice>
-            Factual correctness of live answers is not evaluated: no validated judge exists yet and human annotation is pending. Use the Playground to inspect behaviour, not to rank actions.
+            Factual correctness of these answers is not evaluated yet. Use the Playground to inspect behaviour, not to rank strategies.
           </Notice>
         </aside>
       </div>

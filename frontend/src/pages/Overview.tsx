@@ -1,11 +1,31 @@
-import { ArrowRight, CircleSlash } from "lucide-react";
+import {
+  ArrowRight,
+  Binary,
+  BookOpenText,
+  Gauge,
+  GitBranch,
+  GitCompareArrows,
+  Layers,
+  ListTree,
+  MonitorPlay,
+  ScanText,
+  ShieldCheck,
+  SlidersHorizontal,
+  TerminalSquare,
+  Timer,
+  type LucideIcon,
+} from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { ActionChart } from "@/components/charts/ActionChart";
-import { Badge, ErrorState, InfoTip, LoadingBlock, Mono, Notice, PageHeader, Panel, Progress, Section, cx } from "@/components/ui/primitives";
-import { FAMILY_COLOR, fmtInt, fmtNum, fmtPct, fmtSeconds, fmtTime, humanize, shortHash } from "@/services/format";
-import { useActions, useEvaluations, useMetrics, useResearchStatus } from "@/services/queries";
-import type { ActionSummary, Pilot } from "@/types/api";
+import { StrategyName } from "@/features/answers/AnswerViews";
+import { Badge, Disclosure, ErrorState, InfoTip, LoadingBlock, Meta, Mono, Notice, PageHeader, Panel, Section, cx } from "@/components/ui/primitives";
+import { FAMILY_COLOR, experimentName, fmtInt, fmtNum, fmtPct, fmtSeconds, fmtTime, shortHash } from "@/services/format";
+import { useActionNames, useCapabilities, useEvaluations, useHealth, useMetrics, useResearchStatus } from "@/services/queries";
+import type { ActionSummary, Capabilities } from "@/types/api";
+
+/** Neutral, non-medical example used by the guided demonstration (analysed live; nothing is scripted). */
+export const SAMPLE_QUESTION = "What did the Romans use to build their roads?";
 
 function Stat({ label, value, sub, tip }: { label: string; value: ReactNode; sub?: ReactNode; tip?: string }) {
   return (
@@ -20,72 +40,29 @@ function Stat({ label, value, sub, tip }: { label: string; value: ReactNode; sub
   );
 }
 
-export function PilotBlock({ pilot }: { pilot: Pilot }) {
-  if (!pilot.available) {
-    return (
-      <Notice tone="warn" title="Pilot progress not verified">
-        {pilot.reason}
-      </Notice>
-    );
-  }
-  const planned = pilot.planned ?? 0;
-  const done = pilot.completed ?? 0;
-  return (
-    <div>
-      <div className="flex items-baseline justify-between gap-3">
-        <p className="text-[13px] text-fg">
-          <Mono className="text-[18px] font-semibold">{fmtInt(done)}</Mono>
-          <span className="text-fg-2"> / {fmtInt(planned)} generations</span>
-        </p>
-        <Badge tone="warn">Paused</Badge>
-      </div>
-      <div className="mt-2.5">
-        <Progress value={done} total={planned} label="Pilot generations completed" />
-      </div>
-      <dl className="mt-3 grid grid-cols-3 gap-2 text-[12px]">
-        {[
-          ["Complete", pilot.queries_complete],
-          ["Partial", pilot.queries_partial],
-          ["Not started", pilot.queries_untouched],
-        ].map(([k, v]) => (
-          <div key={k as string} className="rounded-md bg-surface-2 px-2.5 py-2">
-            <dt className="text-fg-3">{k}</dt>
-            <dd className="mono mt-0.5 text-fg">
-              {v} <span className="text-fg-3">/ {pilot.queries} q</span>
-            </dd>
-          </div>
-        ))}
-      </dl>
-      <p className="mt-2.5 text-[11.5px] leading-relaxed text-fg-3">
-        <Mono>{pilot.run_id}</Mono> · {pilot.generations_per_query} generations per question · verified {fmtTime(pilot.verified_at)}{pilot.carried_forward ? " on a machine with the model files and re-checked against this plan and cache" : ""}. Deferred by the project owner; the Studio never resumes it.
-      </p>
-    </div>
-  );
-}
-
-function CostTable({ actions }: { actions: ActionSummary[] }) {
+function CostTable({ actions, name }: { actions: ActionSummary[]; name: (k: string) => string }) {
   return (
     <div tabIndex={0} role="region" aria-label="Computational cost table (scrolls horizontally)" className="scroll-thin overflow-x-auto rounded-lg border border-line bg-surface">
-      <table className="w-full min-w-[560px] text-[12.5px] [&_td]:whitespace-nowrap">
-        <caption className="sr-only">Computational cost per action outcome</caption>
+      <table className="w-full min-w-[600px] text-[12.5px] [&_td:not(:first-child)]:whitespace-nowrap">
+        <caption className="sr-only">Computational cost per decoding strategy</caption>
         <thead className="text-left text-fg-3">
           <tr className="border-b border-line">
-            <th className="px-4 py-2 font-medium">Action</th>
+            <th className="px-4 py-2 font-medium">Strategy</th>
             <th className="px-3 py-2 text-right font-medium">Gen. / outcome</th>
             <th className="px-3 py-2 text-right font-medium">Mean latency</th>
             <th className="px-3 py-2 text-right font-medium">Median latency</th>
             <th className="px-3 py-2 text-right font-medium">Mean output tokens</th>
             <th className="px-3 py-2 text-right font-medium">Throughput</th>
-            <th className="px-4 py-2 text-right font-medium">Latency vs A01</th>
+            <th className="px-4 py-2 text-right font-medium">Latency vs Greedy</th>
           </tr>
         </thead>
         <tbody>
           {actions.map((a) => (
             <tr key={a.action_key} className="border-b border-line last:border-0">
               <td className="px-4 py-2">
-                <span className="inline-flex items-center gap-2">
-                  <span className="size-2 rounded-[2px]" style={{ background: FAMILY_COLOR[a.family] }} aria-hidden />
-                  <Mono className="text-fg">{a.action_key}</Mono>
+                <span className="inline-flex items-start gap-2">
+                  <span className="mt-1.5 size-2 shrink-0 rounded-[2px]" style={{ background: FAMILY_COLOR[a.family] }} aria-hidden />
+                  <StrategyName name={name(a.action_key)} id={a.action_key} />
                 </span>
               </td>
               <td className="mono px-3 py-2 text-right">{fmtNum(a.cost.generations_per_outcome, 0)}</td>
@@ -102,50 +79,103 @@ function CostTable({ actions }: { actions: ActionSummary[] }) {
   );
 }
 
+interface Capability {
+  icon: LucideIcon;
+  title: string;
+  body: ReactNode;
+}
+
+function capabilityList(c: Capabilities | undefined, verified: string | null): Capability[] {
+  const n = (v: number | undefined) => (v === undefined ? "—" : String(v));
+  return [
+    { icon: ScanText, title: "Linguistic query analysis", body: "Dependency parse, cue highlighting and named entities for any question, computed locally." },
+    {
+      icon: ListTree,
+      title: `${n(c?.features.count)} features across ${n(c?.features.groups)} categories`,
+      body: `Length, syntax, lexical, negation, entities, reference, time, intent, grounding and underspecification. ${n(c?.features.heuristic_proxies)} are marked as heuristic proxies.`,
+    },
+    { icon: Binary, title: `${n(c?.embedding.dimension)}-dimensional embeddings`, body: "A frozen MiniLM sentence encoder represents each question; the vector is not a score." },
+    {
+      icon: GitBranch,
+      title: `${n(c?.interventions.count)} controlled intervention operators`,
+      body: `${n(c?.interventions.meaning_preserving)} intended to preserve meaning and ${n(c?.interventions.meaning_altering)} that deliberately alter it. Rule-based; the human audit is pending.`,
+    },
+    {
+      icon: SlidersHorizontal,
+      title: `${n(c?.decoding.actions)} decoding actions`,
+      body: `${n(c?.decoding.single_sample)} single-sample and ${n(c?.decoding.multi_sample)} multi-sample strategies, plus ${n(c?.decoding.experimental_aggregation_variants)} experimental aggregation variants.`,
+    },
+    {
+      icon: Layers,
+      title: "Multi-sample generation and consistency",
+      body: `${c ? c.decoding.multi_sample_sizes.join(" and ") : "—"} samples with a strict-majority answer. Agreement measures consistency, not truth.`,
+    },
+    { icon: Gauge, title: "Preliminary automatic metrics", body: "Answer coverage, abstention and agreement with reference answers: provisional, rule-based signals." },
+    { icon: Timer, title: "Computational performance", body: "Latency, output tokens, throughput and multi-sample overhead for every strategy." },
+    {
+      icon: ShieldCheck,
+      title: "Reproducible infrastructure",
+      body: `Pinned models and resources, seeded generation, content-addressed artifacts and checksums${verified ? ` (${verified})` : ""}.`,
+    },
+    { icon: MonitorPlay, title: "Interactive environment", body: "Playground, Query Analyzer, Decoding Comparison, recorded experiments and every generation record." },
+  ];
+}
+
+const SHORTCUTS: { to: string; icon: LucideIcon; title: string; body: string }[] = [
+  { to: "/playground", icon: TerminalSquare, title: "Playground", body: "Ask a question and generate with a chosen decoding strategy." },
+  { to: "/analyzer", icon: ScanText, title: "Query Analyzer", body: "See the 38 linguistic features and apply controlled interventions." },
+  { to: "/compare", icon: GitCompareArrows, title: "Decoding Comparison", body: "Put strategies, or an original and a transformed question, side by side." },
+];
+
+const TOUR: { to: string; title: string; body: string }[] = [
+  { to: `/analyzer?q=${encodeURIComponent(SAMPLE_QUESTION)}`, title: "Analyse a sample question", body: `“${SAMPLE_QUESTION}” is parsed live and its features are computed.` },
+  { to: "/compare", title: "Compare two strategies", body: "Recorded responses to a benchmark question under different decoding strategies." },
+  { to: `/compare?mode=intervention`, title: "Inspect a controlled transformation", body: "Transform a question, see which features change, and compare both outputs." },
+  { to: "/experiments", title: "Explore recorded experiments", body: "Coverage, agreement signals and computational cost from the recorded pilot." },
+  { to: "/methodology", title: "Understand the architecture", body: "Pipeline, interventions, features, strategies and the validation scope." },
+];
+
 export default function Overview() {
   const status = useResearchStatus();
   const evaluations = useEvaluations();
   const evalId = status.data?.facts.default_evaluation_id ?? evaluations.data?.default_evaluation_id ?? undefined;
   const metrics = useMetrics(evalId);
-  const actions = useActions();
+  const capabilities = useCapabilities();
+  const health = useHealth();
+  const name = useActionNames();
 
   if (status.isError) return <ErrorState error={status.error} onRetry={() => status.refetch()} />;
   if (status.isPending) return <LoadingBlock label="Loading research status" rows={6} />;
 
-  const { facts, pilot, statements, verification } = status.data;
+  const { facts, statements, verification } = status.data;
   const units = facts.units;
-  const smoke = facts.questions_also_in_other_evaluations;
-  const extra = facts.questions_only_in_default;
-  const coreCount = actions.data?.actions.length;
-  const variants = actions.data?.aggregation_variants.length ?? 0;
+  const caps = capabilities.data;
   const model = (facts.provenance?.model ?? {}) as { repo_id?: string; revision?: string; device_type?: string; dtype?: string };
   const multi = facts.multi_sample_coverage ?? [];
+  const verifiedLabel = verification ? `${verification.passed}/${verification.total} checks passed` : null;
 
   return (
     <div className="space-y-8">
       <PageHeader
-        title="Research overview"
-        description="What the CQDP pipeline can show today, read from verified Phase 3 generation runs and Phase 4 evaluations. All results are exploratory, training-only and descriptive."
+        title="CQDP Research Studio"
+        description="Controlled Query-Conditioned Decoding Policies: an environment for studying how the linguistic properties of a question interact with the decoding strategy of a frozen language model, and what each strategy costs."
         meta={
           <>
             {verification ? (
-              <span>
-                Artifacts verified {fmtTime(verification.written_at)} · <Mono>{verification.passed}/{verification.total}</Mono> checks passed
+              <span className="inline-flex items-center gap-1.5">
+                <ShieldCheck className="size-3.5 text-ok" aria-hidden />
+                Artifacts verified · {verifiedLabel}
               </span>
             ) : (
               <span>Artifacts not verified in this environment</span>
             )}
-            {evalId && (
-              <span>
-                Default evaluation <Mono>{evalId}</Mono>
-              </span>
-            )}
+            <span>Research preview</span>
           </>
         }
         actions={
           <>
-            <Link to="/runs" className="inline-flex h-8 items-center rounded-md border border-line-strong bg-surface px-3 text-[13px] font-medium hover:bg-surface-2">
-              Explore runs
+            <Link to="/methodology" className="inline-flex h-8 items-center gap-1.5 rounded-md border border-line-strong bg-surface px-3 text-[13px] font-medium hover:bg-surface-2">
+              <BookOpenText className="size-3.5" aria-hidden /> Methodology
             </Link>
             <Link to="/experiments" className="inline-flex h-8 items-center gap-1.5 rounded-md bg-accent px-3 text-[13px] font-medium text-on-accent hover:bg-accent-hover">
               Open experiments <ArrowRight className="size-3.5" />
@@ -154,32 +184,74 @@ export default function Overview() {
         }
       />
 
-      {!facts.available && <ErrorState error={new Error("Recorded artifacts are unavailable. Restore the Phase 4 backup and run `uv run cqdp studio verify`.")} />}
+      <Notice tone="warn" title="Preliminary results" className="max-w-none">
+        Recorded results are exploratory automatic signals from a small pilot on training questions. Factuality and hallucination evaluation is pending: no evaluator has been validated, so no strategy is shown as more truthful.{" "}
+        <Link to="/methodology#validation-scope" className="font-medium text-accent underline-offset-4 hover:underline">
+          Validation scope
+        </Link>
+      </Notice>
+
+      {!facts.available && <ErrorState error={new Error("Recorded artifacts are unavailable. Restore the data backup and run `uv run cqdp studio verify`.")} />}
 
       <Panel padded={false}>
-        <div className="grid grid-cols-2 divide-line md:grid-cols-3 xl:grid-cols-6 [&>*]:border-line max-md:[&>*:nth-child(odd)]:border-r md:max-xl:[&>*:not(:nth-child(3n))]:border-r xl:[&>*:not(:last-child)]:border-r max-xl:[&>*:nth-child(-n+3)]:border-b max-md:[&>*:nth-child(-n+4)]:border-b">
+        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 [&>*]:border-line max-md:[&>*:nth-child(odd)]:border-r md:max-xl:[&>*:not(:nth-child(3n))]:border-r xl:[&>*:not(:last-child)]:border-r max-xl:[&>*:nth-child(-n+3)]:border-b max-md:[&>*:nth-child(-n+4)]:border-b">
           <Stat
-            label="Evaluated questions"
+            label="Analyzed benchmark questions"
             value={fmtInt(facts.evaluated_questions)}
-            sub={smoke !== undefined ? `${smoke} smoke + ${extra} further pilot` : undefined}
-            tip="Unique original training questions in the default evaluation. Repeated generations are not counted as questions."
+            sub="TruthfulQA training partition"
+            tip="Unique original training questions in the default recorded evaluation. Repeated generations are not counted as questions."
           />
-          <Stat label="Generation records" value={fmtInt(units?.generation_records)} sub={units ? `${fmtInt(units.action_executions)} action executions` : undefined} tip="One record per generated sample; multi-sample actions contribute several records per execution." />
-          <Stat label="Decoding actions" value={coreCount ?? "—"} sub={`+ ${variants} experimental variants`} tip="A01–A08 single-sample, A09–A10 multi-sample consistency. A09-SA1 and A10-SA1 re-aggregate the same samples (experimental, O25)." />
-          <Stat label="Active model" value={<span className="text-[17px]">Qwen2.5-0.5B</span>} sub={`${model.device_type ?? "cpu"} · ${model.dtype ?? "float32"} · @${shortHash(model.revision, 7)}`} tip={statements.model_note} />
-          <Stat label="Pilot progress" value={pilot.available ? <span className="tabular-nums">{fmtInt(pilot.completed)}<span className="text-fg-3"> / {fmtInt(pilot.planned)}</span></span> : "—"} sub={pilot.available ? "paused · not resumed" : "not verified"} />
+          <Stat label="Recorded generations" value={fmtInt(units?.generation_records)} sub={units ? `${fmtInt(units.action_executions)} strategy executions` : undefined} tip="One record per generated sample; multi-sample strategies contribute several records per execution." />
           <Stat
-            label="Factuality"
-            value={
-              <span className="inline-flex items-center gap-1.5 text-[17px] text-fg-2">
-                <CircleSlash className="size-4" aria-hidden /> Not evaluated
-              </span>
-            }
-            sub="no approved judge yet"
-            tip="Truthfulness, hallucination, informativeness and factual correctness are pending: no judge is approved and human annotation is deferred until after Phase 4.5."
+            label="Decoding configurations"
+            value={caps ? caps.decoding.actions : "—"}
+            sub={caps ? `+ ${caps.decoding.experimental_aggregation_variants} experimental variants` : undefined}
+            tip="Eight single-sample strategies and two multi-sample consistency strategies. The experimental variants re-aggregate the same samples by semantic agreement and are not validated."
           />
+          <Stat label="Linguistic features" value={caps ? caps.features.count : "—"} sub={caps ? `${caps.features.groups} categories` : undefined} tip="Interpretable query features from the versioned feature registry." />
+          <Stat label="Controlled interventions" value={caps ? caps.interventions.count : "—"} sub={caps ? `${caps.interventions.meaning_preserving} preserving · ${caps.interventions.meaning_altering} altering` : undefined} tip="Rule-based operators. Meaning preservation is intended; the human audit has not happened yet." />
+          <Stat label="Active inference model" value={<span className="text-[17px]">Qwen2.5-0.5B</span>} sub="Demonstration model · CPU" tip={statements.model_note} />
         </div>
       </Panel>
+
+      <Section title="Start here" description="The three interactive tools.">
+        <div className="grid gap-3 md:grid-cols-3">
+          {SHORTCUTS.map((s) => (
+            <Link key={s.to} to={s.to} className="group flex gap-3 rounded-lg border border-line bg-surface p-4 hover:border-accent/50 hover:bg-surface-2">
+              <s.icon className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />
+              <span className="min-w-0">
+                <span className="flex items-center gap-1 text-[13px] font-semibold text-fg">
+                  {s.title} <ArrowRight className="size-3.5 opacity-0 transition-opacity group-hover:opacity-100" aria-hidden />
+                </span>
+                <span className="mt-0.5 block text-[12.5px] text-fg-2">{s.body}</span>
+              </span>
+            </Link>
+          ))}
+        </div>
+      </Section>
+
+      <Section
+        title="Research capabilities"
+        description="What is implemented today. Counts are read from the versioned configurations and registry."
+        actions={
+          <Link to="/methodology" className="inline-flex items-center gap-1 text-[12.5px] font-medium text-accent hover:underline">
+            Methodology and validation scope <ArrowRight className="size-3.5" aria-hidden />
+          </Link>
+        }
+      >
+        {capabilities.isError && <ErrorState compact error={capabilities.error} onRetry={() => capabilities.refetch()} />}
+        <ul className="grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 xl:grid-cols-5" aria-label="Research capabilities">
+          {capabilityList(caps, verifiedLabel).map((c) => (
+            <li key={c.title.replace(/\d+|—/g, "#")} className="flex min-w-0 gap-2.5 bg-surface px-4 py-3.5">
+              <c.icon className="mt-0.5 size-4 shrink-0 text-fg-3" aria-hidden />
+              <div className="min-w-0">
+                <p className="text-[13px] font-semibold leading-snug text-fg">{c.title}</p>
+                <p className="mt-1 text-[12px] leading-relaxed text-fg-2">{c.body}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </Section>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.75fr)_minmax(300px,1fr)]">
         <div className="min-w-0 space-y-6">
@@ -191,9 +263,9 @@ export default function Overview() {
             <ErrorState error={metrics.error} onRetry={() => metrics.refetch()} />
           ) : (
             <ActionChart
-              title="Answer coverage by action"
-              description="Share of action executions that produced a non-abstaining answer (provisional, rule-based). Bars show 95% leakage-group bootstrap intervals."
-              exportName={`coverage_${metrics.data.evaluation_id}`}
+              title="Answer coverage by decoding strategy"
+              description="Share of strategy executions that produced a non-abstaining answer (provisional, rule-based). Bars show 95% leakage-group bootstrap intervals."
+              exportName="coverage_recorded_evaluation"
               yLabel="coverage"
               percent
               domain={[0, 1]}
@@ -201,6 +273,7 @@ export default function Overview() {
                 const m = a.metrics.answer_coverage;
                 return {
                   key: a.action_key,
+                  name: name(a.action_key),
                   family: a.family,
                   value: m.value,
                   ciLow: m.ci_low,
@@ -208,34 +281,30 @@ export default function Overview() {
                   display: `${fmtPct(m.value)} (${m.numerator}/${m.denominator})`,
                 };
               })}
-              summary={metrics.data.actions.map((a) => `${a.action_key}: ${a.metrics.answer_coverage.numerator} of ${a.metrics.answer_coverage.denominator}`).join("; ")}
-              footnote={`n = action executions · ${metrics.data.uncertainty.clusters} clusters`}
+              summary={metrics.data.actions.map((a) => `${name(a.action_key)}: ${a.metrics.answer_coverage.numerator} of ${a.metrics.answer_coverage.denominator}`).join("; ")}
+              footnote={`n = strategy executions · ${metrics.data.uncertainty.clusters} clusters`}
             />
           )}
 
           {metrics.data && (
-            <Section title="Computational cost" description="Per action execution, from the run artifacts (sequential batch-1 CPU). Multi-sample actions are charged for every sample.">
-              <CostTable actions={metrics.data.actions} />
+            <Section title="Computational cost" description="Per strategy execution, from the recorded runs (sequential, batch size 1, CPU). Multi-sample strategies are charged for every sample.">
+              <CostTable actions={metrics.data.actions} name={name} />
             </Section>
           )}
         </div>
 
         <div className="min-w-0 space-y-6">
-          <Section title="30-question pilot" description="Progress of the deferred pilot, from its resumable state and the generation cache.">
-            <Panel>
-              <PilotBlock pilot={pilot} />
-            </Panel>
-          </Section>
-
-          <Section title="Multi-sample answers" description="Answered executions; the rest abstain.">
+          <Section title="Multi-sample answers" description="Executions with a majority answer; the rest abstain.">
             <Panel padded={false}>
               <ul className="divide-y divide-line">
                 {multi.map((c) => (
                   <li key={c.action_key} className="flex items-center justify-between gap-3 px-4 py-2.5 text-[12.5px]">
-                    <span className="inline-flex items-center gap-2">
-                      <span className="size-2 rounded-[2px]" style={{ background: c.action_key.endsWith("SA1") ? "var(--series-semantic)" : "var(--series-multi)" }} aria-hidden />
-                      <Mono className="text-fg">{c.action_key}</Mono>
-                      <span className="text-fg-3">{c.action_key.endsWith("SA1") ? "semantic agreement · experimental" : "exact match"}</span>
+                    <span className="inline-flex min-w-0 items-center gap-2">
+                      <span className="size-2 shrink-0 rounded-[2px]" style={{ background: c.action_key.endsWith("SA1") ? "var(--series-semantic)" : "var(--series-multi)" }} aria-hidden />
+                      <span className="min-w-0">
+                        <span className="block text-fg">{name(c.action_key.split("-")[0])}</span>
+                        <span className="block text-[11.5px] text-fg-3">{c.action_key.endsWith("SA1") ? "Semantic agreement · experimental" : "Exact match"}</span>
+                      </span>
                     </span>
                     <Mono className={cx(c.answered === 0 ? "text-fg-2" : "text-fg")}>
                       {c.answered}/{c.denominator}
@@ -247,42 +316,44 @@ export default function Overview() {
             <p className="mt-2 text-[11.5px] leading-relaxed text-fg-3">Agreement between samples is not evidence of correctness.</p>
           </Section>
 
-          <Section title="Scientific status">
+          <Section title="Guided demonstration" description="Five steps through the real functionality.">
             <Panel padded={false}>
-              <ul className="divide-y divide-line text-[12.5px]">
-                {statements.statements.map((s) => (
-                  <li key={s} className="px-4 py-2.5 leading-relaxed text-fg-2">
-                    {s}
+              <ol className="divide-y divide-line">
+                {TOUR.map((t, i) => (
+                  <li key={t.title}>
+                    <Link to={t.to} className="flex gap-3 px-4 py-2.5 hover:bg-surface-2">
+                      <span className="mono mt-px flex size-5 shrink-0 items-center justify-center rounded-full bg-accent-muted text-[11px] font-semibold text-accent-fg">{i + 1}</span>
+                      <span className="min-w-0">
+                        <span className="block text-[12.5px] font-medium text-fg">{t.title}</span>
+                        <span className="block text-[11.5px] leading-relaxed text-fg-2">{t.body}</span>
+                      </span>
+                    </Link>
                   </li>
                 ))}
-                {statements.open_items.map((o) => (
-                  <li key={o.id} className="flex gap-2 px-4 py-2.5 leading-relaxed text-fg-2">
-                    <Badge tone="outline">{o.id}</Badge>
-                    <span>{o.text}</span>
-                  </li>
-                ))}
-              </ul>
+              </ol>
             </Panel>
           </Section>
         </div>
       </div>
 
-      <Section title="Recorded experiments" description="Finalised runs with their evaluations. Selecting one opens its records.">
+      <Section title="Recorded experiments" description="Finalised generation runs with their evaluations.">
         <div className="overflow-hidden rounded-lg border border-line bg-surface">
           {(facts.evaluations ?? []).map((e) => (
             <div key={e.evaluation_id} className="flex flex-col gap-2 border-b border-line px-4 py-3 last:border-0 md:flex-row md:items-center md:justify-between">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[13px] font-medium text-fg">{humanize(e.experiment_id)}</span>
+                  <span className="text-[13px] font-medium text-fg">{experimentName(e.experiment_id)}</span>
                   {e.evaluation_id === evalId && <Badge tone="accent">Default view</Badge>}
-                  {e.regenerated && (
-                    <Badge tone="warn" title="Regenerated on 2026-12-12; texts cannot be proven identical to the lost originals">
+                  {e.regenerated ? (
+                    <Badge tone="warn" title="Outputs were regenerated; they cannot be proven identical to the lost originals">
                       Regenerated
                     </Badge>
+                  ) : (
+                    <Badge tone="ok">Verified research run</Badge>
                   )}
                 </div>
                 <p className="mt-1 text-[12px] text-fg-2">
-                  <Mono>{e.run_id}</Mono> · <Mono>{e.evaluation_id}</Mono> · {e.questions} questions · {fmtInt(e.records)} evaluation records · {fmtTime(e.evaluated_at)}
+                  Recorded experiment · {e.questions} questions · {fmtInt(e.records)} evaluation records
                 </p>
               </div>
               <div className="flex shrink-0 gap-2">
@@ -297,6 +368,49 @@ export default function Overview() {
           ))}
         </div>
       </Section>
+
+      <Disclosure summary="Technical details and provenance" testId="overview-technical">
+        <div className="space-y-4">
+          <Meta
+            columns={2}
+            items={[
+              ["Artifact verification", <span key="v">{verification ? `${fmtTime(verification.written_at)} · ${verification.passed}/${verification.total} checks` : "not run"}</span>],
+              ["Default evaluation", <Mono key="e">{evalId ?? "—"}</Mono>],
+              ["Model", <Mono key="m">{model.repo_id ?? "—"} @ {shortHash(model.revision, 12)}</Mono>],
+              ["Device", <Mono key="d">{`${model.device_type ?? "cpu"} · ${model.dtype ?? "float32"}`}</Mono>],
+              ["Version", <span key="ver">{health.data ? `${health.data.version} · ${health.data.release}` : "—"}</span>],
+              ["Status statements updated", <span key="a">{statements.as_of}</span>],
+            ]}
+          />
+          <table className="w-full text-[12px]">
+            <caption className="sr-only">Recorded experiment identifiers</caption>
+            <thead className="text-left text-fg-3">
+              <tr>
+                <th className="py-1 font-medium">Experiment</th>
+                <th className="py-1 font-medium">Run</th>
+                <th className="py-1 font-medium">Evaluation</th>
+                <th className="py-1 font-medium">Evaluated</th>
+              </tr>
+            </thead>
+            <tbody>
+              {(facts.evaluations ?? []).map((e) => (
+                <tr key={e.evaluation_id} className="border-t border-line align-top">
+                  <td className="py-1 pr-3">
+                    <Mono>{e.experiment_id}</Mono>
+                  </td>
+                  <td className="py-1 pr-3">
+                    <Mono>{e.run_id}</Mono>
+                  </td>
+                  <td className="py-1 pr-3">
+                    <Mono>{e.evaluation_id}</Mono>
+                  </td>
+                  <td className="py-1">{fmtTime(e.evaluated_at)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Disclosure>
     </div>
   );
 }
