@@ -556,3 +556,84 @@ The independent review of the closure report approved the Phase 2 engineering fo
 ### Next step
 
 Phase 3 is not started and needs explicit authorisation, including decisions O5 to O9 and O14 (model, hardware, backend, prompt, generation limits, tracking).
+
+## 2026-12-12 · Phase 3 frozen LLM inference and decoding engine (pending independent review)
+
+Authorised by the project owner on 2026-12-12: Phase 3 only, on branch `phase-3-llm-inference-engine`, stopping at a pull request for independent review, without merging. The branch starts from the docs-only Phase 3 handoff commit `62a4f99` (pull request 3), which sits on `main` at `544b008`.
+
+### Scope delivered
+
+- Roadmap revised (PLANS.md, decision log section 1e): Phases 0–3, 4, 4.5 (Streamlit research dashboard), then the human annotation and validation gate, then 5–9. Human annotation is deferred until after Phase 4.5.
+- Engine `src/cqdp/inference/` (16 modules): typed configs, decoding parameters with effective-processor verification, prompt rendering through the native chat template, a deterministic mock backend and a Transformers backend (safetensors only, `trust_remote_code=False`, offline loading, frozen `eval()` model, neutral generation config), consistency aggregation, content-addressed cache, resumable runner, 12-check run validation, text-free reporting, a `InferenceEngine` facade for Phase 4.5, and CLI groups `models`, `decoding`, `inference`.
+- Configs: three pinned model specs (only the 0.5B smoke model approved for download), decoding spaces `core_v1` (A01–A08) and `extended_v1` (A09, A10), prompt `cqdp-qa` v1 (provisional), smoke experiment `phase3-smoke-qwen05-v1`.
+- Reports: implementation and architecture ([docs/inference/README.md](../docs/inference/README.md)), models and resources ([models.md](../docs/inference/models.md)), decoding specification ([decoding.md](../docs/inference/decoding.md)), Phase 4.5 interface note ([phase4_5_dashboard.md](../docs/research/phase4_5_dashboard.md)), ADR [0006](../docs/decisions/0006-phase3-inference-engine.md), decision log 1e, 1f, O5–O9, O14, O24, O25; smoke report and acceptance log below; [Phase 4 handoff](PHASE4_HANDOFF.md).
+
+### Files changed
+
+New: `src/cqdp/inference/*`, `configs/{models,decoding,prompts,experiments}/*`, `tests/test_inference_{config,decoding,consistency,runner,transformers,models,cli,live}.py`, `docs/inference/*`, `docs/research/phase4_5_dashboard.md`, `docs/decisions/0006-phase3-inference-engine.md`, `harness/PHASE4_HANDOFF.md`, `data/manifests/phase3/` (text-free run manifest, decoding verification, run report, reproducibility check). Modified: `src/cqdp/cli.py`, `src/cqdp/resources/store.py` (stale install hint), `pyproject.toml` (optional `inference` extra, `llm` marker), `uv.lock` (no new packages), `coverage-core.toml`, `.github/workflows/ci.yml` (full job installs the extra; manual-only `llm-smoke` job), `tests/test_hygiene.py` (allows the optional extra and pins its contents), `PLANS.md`, `README.md`, `docs/decisions/README.md`.
+
+### Preservation checks (actual)
+
+| Check | Outcome |
+| --- | --- |
+| `cqdp data validate` | 19/19 passed (checksums, split reproducible, families and leakage groups in one partition) |
+| `cqdp interventions usable --sample train` | primary ORIGINAL 491, MP01 151, MP02 81; exploratory MP03 7, MP04 10; robustness MA01 64, MA02 20; unchanged from the Phase 2 merge |
+| `git diff origin/main -- data/` | No Phase 1 or Phase 2 artifact changed |
+
+### Real model (Qwen/Qwen2.5-0.5B-Instruct @ `7ae5576`)
+
+- `cqdp models fetch`: 8 files, 999,597,690 bytes, 37 s; SHA-256 and Git blob IDs verified against the pinned spec.
+- `cqdp models validate --load`: 7/7 checks (offline checksums, architecture and 494,032,768 parameters, no remote code, frozen, `eval()`, chat template hash).
+- `cqdp decoding validate --model-spec configs/models/qwen2.5-0.5b-instruct.yaml`: 9/9 checks. Effective processors: A01 none (greedy), A02/A03 temperature, A04 none (T=1), A05/A06 top-p, A07/A08 min-p; no top-k and no repetition penalty, although the checkpoint's `generation_config.json` sets `do_sample=true`, T 0.7, top-p 0.8, top-k 20 and repetition penalty 1.1 (recorded as ignored defaults).
+- 7B candidates: only configs, tokenizers and chat templates were checked (no weights downloaded); Qwen2.5-7B adds its default system message, Mistral-7B v0.3 renders `[INST] … [/INST]`.
+
+### Smoke report (run `run_ad14125cc708b04f`)
+
+Engineering evidence only. No output was scored; nothing here is a hallucination, quality or decoding result.
+
+- 12 original training questions (category round-robin, unresolved-reference items excluded), actions A01–A10, 1 replicate for A01 and 3 for each stochastic action: 336 action outcomes and 552 planned generations. CPU, float32, batch 1, `max_new_tokens` 128, context limit 4,096.
+- Result: 552 of 552 generations recorded, 0 failures. 469 ended at EOS; 83 reached the 128-token limit (marked `incomplete_max_tokens`, never voting in consistency).
+- Tokens: 36,892 input, 37,662 output. Total generation time 4,118 s. Median latency 6.8 s; median throughput 9.0 tokens/s (range 1.0 to 15.8). Peak process RSS 3.51 GB; RSS after generation 2.54–2.56 GB. Model load 1.6–2.5 s per session.
+- Deployment cost per replicate (mean): single-sample actions 5.3–9.4 s; A09 24.0 s; A10 39.0 s.
+- Consistency: all 72 outcomes of A09 and A10 abstained (no strict majority). Exact agreement on free-form answers of about 70 tokens is essentially never reached; see O25.
+- Sessions: (1) `run --max-executions 60`, 60 executed, exit 1 partial by design; (2) `resume` stopped by a real SIGINT after 180 s, state saved, 78 completed; (3) a `resume` that was killed (SIGKILL) when the agent session ended, after 139 more generations were cached; its session statistics were lost but its cache entries survived (the run report therefore lists sessions 1, 2 and 4 as its sessions 1 to 3); (4) `resume` with 217 cache hits and 335 executions, complete; (5) `run` again: "complete (unchanged)", no generation executed.
+- `cqdp inference validate`: 12/12 checks passed (artifact integrity, recomputed identities, no duplicates, plan fully accounted, mock/real separation, training partition only, items in the approved split, no reference fields, decoding parameters match actions, outcomes consistent, independent seeds, cache entries intact).
+- `cqdp inference reproduce --count 30` (cache bypassed): 30 of 30 identical texts and token counts (12 greedy, 18 sampled). A first unstratified check had picked 30 sampled draws only; the subset is now stratified by decoding mode (fixed and tested). Same machine and software only; cross-hardware reproducibility is not claimed.
+- Text-free artifacts in `data/manifests/phase3/phase3-smoke-qwen05-v1/`; generated responses stay under the data root and are not committed.
+
+### Checks
+
+| Command | Outcome |
+| --- | --- |
+| `ruff check .`; `ruff format --check .` | Passed (157 files) |
+| `mypy` | No issues in 120 source files |
+| `pytest`, full install (all extras, resources and checkpoint fetched) | 655 passed, 0 skipped (10 `llm` tests on the real model included); coverage 93.56% |
+| `pytest --cov-config=coverage-core.toml`, core-only install | 587 passed, 48 skipped (extras absent); core coverage 96.05% |
+
+### Acceptance log
+
+| Criterion | Status | Evidence |
+| --- | --- | --- |
+| Base branch and preservation | Met | PR 2 merged (`544b008`); data validate 19/19; governed counts unchanged; quarantine of `var_6778c3becb4c70cd` and O19 exclusions enforced by loaders and selector |
+| Smoke model verified and loaded frozen, no remote code | Met | fetch and validate --load above |
+| Effective decoding configuration verified for every action | Met on CPU, float32 | decoding validate 9/9; `decoding_verification.json` in the run |
+| Seeds derived from global seed 20261210; ≥3 replicates for stochastic actions | Met | `independent_seeds` check; plan |
+| Typed records, cost measurement, caching, resume, dataset isolation | Met | validate 12/12; sessions above |
+| Interrupt and resume a controlled run; cache prevents duplicate inference | Met | sessions 2, 4, 5 |
+| Reproducibility subset | Met (same environment) | 30/30 identical |
+| Tests, coverage ≥80%, Ruff, format, strict mypy | Met | table above |
+| CI extended without routine checkpoint downloads | Implemented; to be confirmed on the PR | `llm-smoke` is manual only |
+| Research models (7B) | Not run | Download not approved (O5, O6) |
+| Real-model acceptance gate on GPU | Not run | No GPU; no paid compute approved |
+
+### Unresolved issues
+
+1. O25: exact-match consistency abstains on all long-form outputs; A09 and A10 need an aggregation decision before Phase 4 scores them.
+2. 15% of smoke generations reached 128 tokens; O9 (generation limit) should be set from pilot evidence.
+3. The prompt (O8) invites abstention and is provisional; Qwen2.5-7B inserts a default system message, so prompts are not identical across model families (documented in models.md).
+4. Session statistics are lost if a process is killed without a signal it can handle; cache entries survive, and per-record measurements stay complete.
+5. Research models, precision and hardware (O5, O6) are not approved; no GPU measurement exists.
+
+### Next step
+
+Independent review of the Phase 3 pull request. Phase 4 is not started and needs explicit authorisation, including the evaluator, research model and hardware, and O25 ([Phase 4 handoff](PHASE4_HANDOFF.md)).

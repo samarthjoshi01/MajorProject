@@ -1,0 +1,17 @@
+{
+  "artifact_id": "repro_run_ad14125cc708b04f",
+  "content_hash": "314f4133bbcc75a13025f528e3a24220b2c86a6f17223dc381ebce16085bd8ed",
+  "deterministic": {
+    "files": {
+      "reproducibility.json": {
+        "bytes": 6150,
+        "lines": 1,
+        "sha256": "4d038bf4b5427d2ef2c13495b266e97d4e2167eaaa99d92b1e6ae55b232c5381"
+      }
+    },
+    "run_id": "run_ad14125cc708b04f"
+  },
+  "kind": "generation_reproducibility",
+  "manifest_schema": "cqdp-artifact-manifest-v1",
+  "volatile": {}
+}
