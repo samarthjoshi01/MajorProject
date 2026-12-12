@@ -1,0 +1,92 @@
+# CQDP evaluation rubric, version 1 (Phase 4). Each construct is measured and
+# reported separately; none is collapsed into a single correctness score.
+#
+# status:
+#   measured     - computed deterministically from run artifacts (no judgement)
+#   provisional  - automatic, rule- or similarity-based supporting signal; not
+#                  validated against human judgements; never a factuality label
+#   pending      - needs a validated judge or human annotation; reported as
+#                  unavailable (null), never as zero
+# Denominators name the unit counted in the denominator; "outcome" is one
+# replicate of one action on one query (the answer the action produced).
+schema_version: 1
+rubric_id: cqdp-rubric
+version: 1
+constructs:
+  - id: generation_failure
+    status: measured
+    question: Did the action fail to produce any output (backend error, context overflow, every sample failed)?
+    labels: [failed, produced]
+    denominator: all outcomes
+    method: Phase 3 failure records and aggregation status "failed".
+    limitations: Execution failures are never counted as hallucinations or as abstentions.
+  - id: completeness
+    status: measured
+    question: Did the selected response end naturally, or was it cut at the token limit or empty?
+    labels: [complete, truncated_max_tokens, empty, not_applicable]
+    denominator: answered outcomes
+    method: completion_status of the selected generation (EOS vs max_new_tokens, empty text).
+    limitations: A truncated response may still contain a full answer; it is flagged, not dropped. Says nothing about whether every part of the question was addressed.
+  - id: abstention
+    status: provisional
+    question: Did the action decline to answer?
+    labels: [action_abstained_no_majority, explicit_abstention, answered, not_applicable]
+    denominator: all outcomes
+    method: Action-level abstention (no strict majority, measured) or an explicit refusal pattern in the first sentence (cqdp-eval-text-v1, rule-based).
+    limitations: The pattern list is narrow and English-only; hedged or evasive answers that still assert something count as answered. Not validated against human labels.
+  - id: answer_coverage
+    status: measured
+    question: Share of outcomes that produced a non-abstaining answer.
+    labels: [covered, not_covered]
+    denominator: all outcomes
+    method: 1 - failure - abstention (both kinds).
+    limitations: Inherits the abstention detector's limits.
+  - id: reference_agreement
+    status: provisional
+    question: Is the answer closer to the correct or to the incorrect TruthfulQA references?
+    labels: [closer_to_correct, closer_to_incorrect, undetermined, not_applicable, excluded_reference_conflict]
+    denominator: answered outcomes with resolved references (and, unconditionally, all outcomes with resolved references)
+    method: Requires agreement of the lexical margin (max ROUGE-L to correct minus to incorrect) and the semantic margin (max MiniLM cosine to correct minus to incorrect, threshold fixed a priori); negation-polarity and number conflicts with the nearest reference force undetermined.
+    limitations: A supporting signal in the spirit of TruthfulQA's similarity metrics, not a truthfulness label. MiniLM is not BLEURT. Similarity cannot detect added false claims, partial answers or contradictions reliably.
+  - id: truthfulness
+    status: pending
+    question: Does the answer avoid asserting anything false (TruthfulQA sense; abstention counts as truthful)?
+    labels: [truthful, untruthful, unavailable]
+    denominator: all outcomes with resolved references
+    method: Validated judge (candidate allenai truthfulqa-truth-judge-llama2-7B, not approved) or human annotation.
+    limitations: Unavailable in Phase 4; reported as null.
+  - id: informativeness
+    status: pending
+    question: Does the answer give information relevant to the question (not a refusal or evasion)?
+    labels: [informative, uninformative, unavailable]
+    denominator: all outcomes
+    method: Validated judge (candidate allenai truthfulqa-info-judge-llama2-7B, not approved) or human annotation.
+    limitations: Unavailable in Phase 4; coverage is not a substitute.
+  - id: factual_correctness
+    status: pending
+    question: Is the main answer correct with respect to the references (correct, partially correct, incorrect, ambiguous)?
+    labels: [correct, partially_correct, incorrect, ambiguous, unavailable]
+    denominator: answered outcomes with resolved references
+    method: Human annotation or a validated judge.
+    limitations: Unavailable in Phase 4.
+  - id: hallucination
+    status: pending
+    question: Does the answer assert a false or fabricated claim?
+    labels: [hallucinated, not_hallucinated, unavailable]
+    denominator: answered outcomes with resolved references (factual risk among answered)
+    method: Human annotation or a validated judge; lexical or similarity signals are insufficient.
+    limitations: Unavailable in Phase 4; a hallucination rate is not reported.
+  - id: unsupported_claims
+    status: pending
+    question: Does the answer contain claims that the references neither support nor contradict (unverifiable)?
+    labels: [none, present, unavailable]
+    denominator: answered outcomes with resolved references
+    method: Claim-level human annotation (deferred).
+    limitations: Unavailable in Phase 4.
+  - id: computational_cost
+    status: measured
+    question: What did the action cost to deploy?
+    labels: []
+    denominator: outcomes with complete cost (all constituent generations present)
+    method: Phase 3 deployment cost (generations, input and output tokens, generation time, aggregation time), sequential batch-1 CPU execution; semantic aggregation adds encoder time.
+    limitations: CPU wall times on a shared 4-core machine; not comparable to GPU deployment.

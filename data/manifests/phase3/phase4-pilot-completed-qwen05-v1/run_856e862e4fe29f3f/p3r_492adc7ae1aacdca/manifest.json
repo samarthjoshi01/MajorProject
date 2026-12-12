@@ -1,0 +1,23 @@
+{
+  "artifact_id": "p3r_492adc7ae1aacdca",
+  "content_hash": "6446dd3e8ae1984f3f078a0f15cd84511420048c5d20efe46d3820625e6c89f2",
+  "deterministic": {
+    "files": {
+      "run_report.json": {
+        "bytes": 6432,
+        "lines": 1,
+        "sha256": "6cc35dab78d9a7debfc909ce3fae66b73531c06c9ff7b52692d602ea072d63b5"
+      },
+      "run_report.md": {
+        "bytes": 2096,
+        "lines": 44,
+        "sha256": "e5d0613448f90c7906af297296d89fba89128b8775753959e8e9238219f60cf2"
+      }
+    },
+    "run_id": "run_856e862e4fe29f3f",
+    "schema": "cqdp-phase3-run-report-v1"
+  },
+  "kind": "generation_run_report",
+  "manifest_schema": "cqdp-artifact-manifest-v1",
+  "volatile": {}
+}

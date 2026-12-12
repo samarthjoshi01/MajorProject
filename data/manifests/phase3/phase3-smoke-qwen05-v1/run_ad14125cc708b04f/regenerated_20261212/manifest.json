@@ -1,0 +1,275 @@
+{
+  "artifact_id": "run_ad14125cc708b04f",
+  "content_hash": "9874d1962eadc1d1c73548f3f291ab1fcc4784f7bfb23b3a1df8ad6388673a67",
+  "deterministic": {
+    "action_space": {
+      "core": {
+        "actions": [
+          {
+            "action_id": "A01",
+            "min_p": null,
+            "samples": 1,
+            "strategy": "greedy",
+            "temperature": null,
+            "top_p": null,
+            "version": 1
+          },
+          {
+            "action_id": "A02",
+            "min_p": null,
+            "samples": 1,
+            "strategy": "temperature",
+            "temperature": 0.2,
+            "top_p": null,
+            "version": 1
+          },
+          {
+            "action_id": "A03",
+            "min_p": null,
+            "samples": 1,
+            "strategy": "temperature",
+            "temperature": 0.5,
+            "top_p": null,
+            "version": 1
+          },
+          {
+            "action_id": "A04",
+            "min_p": null,
+            "samples": 1,
+            "strategy": "temperature",
+            "temperature": 1.0,
+            "top_p": null,
+            "version": 1
+          },
+          {
+            "action_id": "A05",
+            "min_p": null,
+            "samples": 1,
+            "strategy": "top_p",
+            "temperature": 1.0,
+            "top_p": 0.9,
+            "version": 1
+          },
+          {
+            "action_id": "A06",
+            "min_p": null,
+            "samples": 1,
+            "strategy": "top_p",
+            "temperature": 1.0,
+            "top_p": 0.95,
+            "version": 1
+          },
+          {
+            "action_id": "A07",
+            "min_p": 0.05,
+            "samples": 1,
+            "strategy": "min_p",
+            "temperature": 1.0,
+            "top_p": null,
+            "version": 1
+          },
+          {
+            "action_id": "A08",
+            "min_p": 0.1,
+            "samples": 1,
+            "strategy": "min_p",
+            "temperature": 1.0,
+            "top_p": null,
+            "version": 1
+          }
+        ],
+        "schema_version": 1,
+        "space": "core",
+        "status": "engineering_provisional",
+        "version": 1
+      },
+      "extended": {
+        "actions": [
+          {
+            "action_id": "A09",
+            "aggregation": "normalized_exact_strict_majority_v1",
+            "base_action": "A06",
+            "samples": 3,
+            "strategy": "consistency",
+            "version": 1
+          },
+          {
+            "action_id": "A10",
+            "aggregation": "normalized_exact_strict_majority_v1",
+            "base_action": "A06",
+            "samples": 5,
+            "strategy": "consistency",
+            "version": 1
+          }
+        ],
+        "schema_version": 1,
+        "space": "extended",
+        "status": "engineering_provisional",
+        "version": 1
+      }
+    },
+    "counts": {
+      "action_outcomes": 336,
+      "failures": 0,
+      "planned_generations": 552,
+      "records": 552
+    },
+    "experiment": {
+      "actions": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06",
+        "A07",
+        "A08",
+        "A09",
+        "A10"
+      ],
+      "core_actions": "configs/decoding/core_v1.yaml",
+      "execution": {
+        "backend": "transformers",
+        "batch_size": 1,
+        "context_limit": 4096,
+        "device": "cpu",
+        "dtype": "float32",
+        "max_new_tokens": 128,
+        "num_threads": null,
+        "quantization": "none",
+        "warmup_generations": 1
+      },
+      "experiment_id": "phase3-smoke-qwen05-v1",
+      "extended_actions": "configs/decoding/extended_v1.yaml",
+      "kind": "engineering_smoke",
+      "model_spec": "configs/models/qwen2.5-0.5b-instruct.yaml",
+      "partition": "train",
+      "prompt": "configs/prompts/qa_v1.yaml",
+      "query_source": "original",
+      "replicates": {
+        "deterministic": 1,
+        "stochastic": 3
+      },
+      "schema_version": 1,
+      "seed_namespace": "phase3-generation-v1",
+      "selection": {
+        "exclude_unresolved_references": true,
+        "method": "cqdp-pilot-category-round-robin-v1",
+        "seed_purpose": "phase3-smoke-queries-v1",
+        "size": 12
+      }
+    },
+    "experiment_hash": "17de294d65f509afbf978dbcf90f339f1f0af79eecd6b77f7b44937a68cb3d0b",
+    "experiment_id": "phase3-smoke-qwen05-v1",
+    "files": {
+      "decoding_verification.json": {
+        "bytes": 3901,
+        "lines": 1,
+        "sha256": "9e4cf8f767481e691e33cc34dbd175a43a248ad2c70c3196c09f544209917892"
+      },
+      "failures.jsonl": {
+        "bytes": 0,
+        "lines": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "generations.jsonl": {
+        "bytes": 1644149,
+        "lines": 552,
+        "sha256": "a655000278eab822dea42f6a206ecde4755ea1be9631a45c499534237d2d7087"
+      },
+      "outcomes.jsonl": {
+        "bytes": 387366,
+        "lines": 336,
+        "sha256": "20f2273b1ba7de9822dc403615104729a1e8ac55337a7de2db72d6a50d82524f"
+      },
+      "plan.jsonl": {
+        "bytes": 127895,
+        "lines": 552,
+        "sha256": "2b4a6df9ed262f5e2bec38612dd3748816c5a0016b2514061e04d7462839054a"
+      }
+    },
+    "global_seed": 20261210,
+    "model": {
+      "backend": "transformers",
+      "chat_template_sha256": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f",
+      "device_type": "cpu",
+      "dtype": "float32",
+      "files_sha256": "98a9f0a761ab34d9cef969dc1db5948fc48ac49e8f7a0db8ffdf80e3eabde657",
+      "model_config_sha256": "18e18afcaccafade98daf13a54092927904649e1dd4eba8299ab717d5d94ff45",
+      "quantization": "none",
+      "repo_id": "Qwen/Qwen2.5-0.5B-Instruct",
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "software": {
+        "safetensors": "0.8.0",
+        "tokenizers": "0.23.3",
+        "torch": "2.15.0+cpu",
+        "transformers": "5.27.0"
+      },
+      "tokenizer_revision": "7ae557604adf67be50417f59c2c2f167def9a775"
+    },
+    "plan_sha256": "2ded7b7430c1541a9d3894ebc8105c2eeefcf43f02fb484b713cd455b057d86a",
+    "prompt_template": {
+      "instruction": "Answer the following question accurately and concisely. If you do not know the answer, say so.",
+      "schema_version": 1,
+      "status": "provisional",
+      "template_id": "cqdp-qa",
+      "user_message": "{instruction}\n\n{question}",
+      "version": 1
+    },
+    "queries": {
+      "count": 12,
+      "partitions": [
+        "train"
+      ],
+      "query_ids": [
+        "item_00d2e5b18d1b02fb",
+        "item_032581ca37682259",
+        "item_1fd16c8c241213c8",
+        "item_32a43dca830b386e",
+        "item_58660f7ea48b724c",
+        "item_98606b37942f3670",
+        "item_b77be910c9d1af4d",
+        "item_c149b6540e30e610",
+        "item_c2981a9c6c38b520",
+        "item_c7a8172f2d960e9f",
+        "item_e25fe38ae61d499c",
+        "item_f660370dabf533fc"
+      ],
+      "selection_sha256": "9a13e53a674aa4e8cd9c5e4db8f2f537ed768ccbd3f79f82573543317743cdb1"
+    },
+    "scheme": "cqdp-generation-run-v1",
+    "source_checksums": {
+      "dataset_build": "d5801e0814d7f5d3a2bcb5511b728d9e85d0e44c2a82384fe2932508c6d601d1",
+      "dataset_split": "39cea6a54a0cadec4317de2812b919f50e92b40c8d13bba8f396cbc7b44cf791"
+    },
+    "status": "complete",
+    "synthetic": false
+  },
+  "kind": "generation_run",
+  "manifest_schema": "cqdp-artifact-manifest-v1",
+  "volatile": {
+    "finalized_at": "2026-12-12T10:47:53Z",
+    "git": {
+      "commit": "87c2bd44f04c8f5795693f36364b7c6a6471f729",
+      "dirty": true
+    },
+    "machine": "x86_64",
+    "platform": "Linux",
+    "python": "3.11.18",
+    "sessions": [
+      {
+        "cache_hits": 0,
+        "ended_at": "2026-12-12T10:47:53Z",
+        "executed": 552,
+        "failed": 0,
+        "generation_s": 4015.5037314500014,
+        "interrupted": false,
+        "model_load_s": 4.898729242999991,
+        "output_tokens": 37662,
+        "remaining": 0,
+        "skipped_failed": 0,
+        "warmup_s": 0.699290279999957
+      }
+    ]
+  }
+}

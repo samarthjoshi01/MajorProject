@@ -24,7 +24,7 @@ from cqdp.data.loading import load_build
 from cqdp.data.references import has_unresolved_references
 from cqdp.data.split import split_directory, split_id_for
 from cqdp.hashing import hash_json
-from cqdp.inference.config import QuerySelection
+from cqdp.inference.config import ExplicitItemSelection, QuerySelection
 from cqdp.inference.prompting import query_sha256
 from cqdp.interventions.pipeline import (
     SourceItem,
@@ -125,13 +125,25 @@ def original_query(item: SourceItem, build_id: str, split_id: str) -> QueryInput
 
 def select_original_queries(
     items: Sequence[SourceItem],
-    selection: QuerySelection,
+    selection: QuerySelection | ExplicitItemSelection,
     global_seed: int,
     build_id: str,
     split_id: str,
 ) -> list[QueryInput]:
     """Deterministic training-only selection (see the experiment config for the method)."""
     require_training_scope(sorted({i.partition for i in items}))
+    if isinstance(selection, ExplicitItemSelection):
+        by_id = {i.record.item_id: i for i in items}
+        unknown = [item_id for item_id in selection.items if item_id not in by_id]
+        if unknown:
+            raise ValueError(
+                f"{len(unknown)} selected item(s) are not in the training partition: "
+                + ", ".join(unknown[:5])
+            )
+        return [
+            original_query(by_id[item_id], build_id, split_id)
+            for item_id in sorted(selection.items)
+        ]
     pool = [
         i
         for i in items

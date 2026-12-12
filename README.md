@@ -2,7 +2,7 @@
 
 CQDP is a final-year research project on hallucination-resistant LLM generation. It studies whether controlled linguistic properties of a query change the hallucination, quality and compute trade-offs of decoding actions on a frozen LLM, and whether a lightweight constrained selector can exploit that on unseen queries.
 
-**Status: Phase 0 (foundation) and Phase 1 (dataset engineering) approved and completed, merged into `main` on 2026-12-10. Phase 2 (controlled query interventions and linguistic features): engineering approved and merged into `main` on 2026-12-10 ([ADR 0005](docs/decisions/0005-phase2-closure.md)); scientific acceptance is pending because the human audit has not started, so no operator is accepted. Phase 3 (frozen LLM inference and decoding engine): engineering conditionally approved and merged into `main` on 2026-12-12 ([ADR 0006](docs/decisions/0006-phase3-inference-engine.md)); Phase 4 is not started; human annotation is deferred until after Phase 4.5 ([PLANS.md](PLANS.md)).** The TruthfulQA pipeline builds a versioned, deduplicated dataset with a leakage-safe train, calibration and test split. Phase 2 adds rule-based query variants for the training partition, 38 interpretable query features, frozen MiniLM sentence embeddings, automated semantic, manipulation and answer-leakage checks, and blind human-audit packages (a preliminary 62-row audit and the full 312-row plan). Phase 3 adds a reproducible inference engine for frozen open-weight LLMs (Hugging Face Transformers on CPU PyTorch) with the approved decoding actions A01-A10, multi-sample consistency, content-addressed caching and resumable runs; its only real outputs so far are engineering smoke-test generations from Qwen2.5-0.5B-Instruct on 12 training questions. No hallucination evaluation, experiment or research result exists yet. Publication novelty is not established ([R10 literature audit](docs/literature/README.md)). The research design is in [`docs/research/`](docs/research/), the milestone plan in [`PLANS.md`](PLANS.md), working rules in [`AGENTS.md`](AGENTS.md) and approved versus provisional decisions in [`docs/decisions/`](docs/decisions/README.md).
+**Status: Phase 0 (foundation) and Phase 1 (dataset engineering) approved and completed, merged into `main` on 2026-12-10. Phase 2 (controlled query interventions and linguistic features): engineering approved and merged into `main` on 2026-12-10 ([ADR 0005](docs/decisions/0005-phase2-closure.md)); scientific acceptance is pending because the human audit has not started, so no operator is accepted. Phase 3 (frozen LLM inference and decoding engine): engineering conditionally approved and merged into `main` on 2026-12-12 ([ADR 0006](docs/decisions/0006-phase3-inference-engine.md)); Phase 4 (hallucination evaluation and preliminary pilot): engineering implemented for independent review on branch `phase-4-evaluation-and-pilot`, not merged ([ADR 0007](docs/decisions/0007-phase4-evaluation.md)); human annotation is deferred until after Phase 4.5 ([PLANS.md](PLANS.md)).** The TruthfulQA pipeline builds a versioned, deduplicated dataset with a leakage-safe train, calibration and test split. Phase 2 adds rule-based query variants for the training partition, 38 interpretable query features, frozen MiniLM sentence embeddings, automated semantic, manipulation and answer-leakage checks, and blind human-audit packages (a preliminary 62-row audit and the full 312-row plan). Phase 3 adds a reproducible inference engine for frozen open-weight LLMs (Hugging Face Transformers on CPU PyTorch) with the approved decoding actions A01-A10, multi-sample consistency, content-addressed caching and resumable runs; its only real outputs so far are CPU generations from Qwen2.5-0.5B-Instruct on 17 training questions. Phase 4 adds an evaluation pipeline with provisional, reference-based automatic signals (abstention, coverage, agreement with TruthfulQA references) and an experimental semantic-agreement aggregation for A09/A10 (O25); truthfulness, informativeness and hallucination are not measured yet (no approved judge, human annotation deferred). No research result exists yet ([pilot results](docs/evaluation/pilot_results.md)). Publication novelty is not established ([R10 literature audit](docs/literature/README.md)). The research design is in [`docs/research/`](docs/research/), the milestone plan in [`PLANS.md`](PLANS.md), working rules in [`AGENTS.md`](AGENTS.md) and approved versus provisional decisions in [`docs/decisions/`](docs/decisions/README.md).
 
 ## Requirements
 
@@ -94,7 +94,7 @@ uv run mypy
 uv run pytest
 ```
 
-pytest reports total coverage with branch measurement enabled (minimum 80%) and blocks all network access during the test run. Phase 2 tests replay real spaCy parses of synthetic sentences recorded in `tests/fixtures/`, so they need no model, so coverage is reported for two installs. Full install (`uv sync --locked --extra nlp --extra embeddings --extra inference`): `uv run pytest`, whole-package coverage, floor 80%. Core install (`uv sync --locked`): `uv run pytest --cov-config=coverage-core.toml`, coverage of the core modules only, floor 80%. Measured over the whole package, a core-only run is about 74%, below the floor, because the Phase 2 modules need the extras; that number is reported, not hidden. Phase 3 coverage: the inference modules except the Transformers backend count as core; the backend is tested with a tiny in-memory model in the full install (`--extra inference`), and tests marked `llm` use the fetched Qwen2.5-0.5B-Instruct checkpoint and are skipped when it is absent (CI runs them only in the manual `llm-smoke` job). Measured on 2026-12-12: full install with all extras and both resources and the checkpoint fetched, 655 passed, 0 skipped, 93.56%; core install, 587 passed, 48 skipped, 96.05% of the core modules. Tests marked `resources` use the fetched spaCy model or encoder and are skipped when those are absent; CI runs a `core` and a `full` job on Ubuntu and Windows; the full job fetches both pinned resources so these tests run there. The same checks run in GitHub Actions on Ubuntu and Windows (`.github/workflows/ci.yml`).
+pytest reports total coverage with branch measurement enabled (minimum 80%) and blocks all network access during the test run. Phase 2 tests replay real spaCy parses of synthetic sentences recorded in `tests/fixtures/`, so they need no model, so coverage is reported for two installs. Full install (`uv sync --locked --extra nlp --extra embeddings --extra inference`): `uv run pytest`, whole-package coverage, floor 80%. Core install (`uv sync --locked`): `uv run pytest --cov-config=coverage-core.toml`, coverage of the core modules only, floor 80%. Measured over the whole package, a core-only run is about 74%, below the floor, because the Phase 2 modules need the extras; that number is reported, not hidden. Phase 3 coverage: the inference modules except the Transformers backend count as core; the backend is tested with a tiny in-memory model in the full install (`--extra inference`), and tests marked `llm` use the fetched Qwen2.5-0.5B-Instruct checkpoint and are skipped when it is absent (CI runs them only in the manual `llm-smoke` job). Measured on 2026-12-12 (Phase 4 branch): full install with all extras and both resources and the checkpoint fetched, 726 passed, 0 skipped, 93.77%; core install, 658 passed, 48 skipped, 95.64% of the core modules. Tests marked `resources` use the fetched spaCy model or encoder and are skipped when those are absent; CI runs a `core` and a `full` job on Ubuntu and Windows; the full job fetches both pinned resources so these tests run there. The same checks run in GitHub Actions on Ubuntu and Windows (`.github/workflows/ci.yml`).
 
 ## Inference engine (Phase 3; engineering approved and merged)
 
@@ -113,6 +113,17 @@ uv run cqdp inference status | validate | report | reproduce
 uv run cqdp inference generate --question "..." --action A09   # ad hoc, not stored, not evaluated
 ```
 
+## Evaluation (Phase 4; for independent review, not merged)
+
+Evaluates finalised runs against the approved training references only; never reruns inference and never labels truthfulness or hallucination without a validated evaluator. See [docs/evaluation/](docs/evaluation/README.md).
+
+```bash
+uv run cqdp evaluation run --run <run_id>                     # immutable, text-free evaluation records
+uv run cqdp evaluation validate --evaluation <evaluation_id>  # 16 integrity, join, O19 and denominator checks
+uv run cqdp evaluation report --evaluation <evaluation_id>    # action-wise rates with cluster-bootstrap intervals
+uv run cqdp evaluation compare --evaluation <evaluation_id> --baseline A01
+```
+
 ## Repository layout
 
 ```text
@@ -121,6 +132,7 @@ src/cqdp/data/   Phase 1 dataset pipeline (fetch, build, deduplication, split, v
 src/cqdp/resources/, nlp/, features/, interventions/, embeddings/, audit/, phase2/
                  Phase 2: pinned resources, spaCy analysis, feature registry, operators and checks,
                  frozen encoder, human-audit tooling, pipeline stages and CLI
+src/cqdp/evaluation/  Phase 4: rubric, evaluators, O25 aggregation, metrics, reports, Phase 4.5 API
 src/cqdp/inference/
                  Phase 3: model resources, prompting, decoding, backends, consistency, cache, runner
 tests/           unit tests (offline; synthetic fixtures only, labelled as such)
@@ -131,6 +143,7 @@ docs/features/, docs/interventions/
                  feature registry, operator specifications and annotation guide
 docs/literature/ R10 literature audit and reference corrections
 docs/inference/  Phase 3 architecture, model and resource report, decoding specification
+docs/evaluation/ Phase 4 architecture, rubric, evaluators, O19/O25 status, pilot results
 docs/research/   project specification, draft experiment protocol, Phase 2 resources, Phase 4.5 spec
 docs/decisions/  decision log and architecture decision records
 docs/source/     original proposal, synopsis and viva guide (local only, see its README)

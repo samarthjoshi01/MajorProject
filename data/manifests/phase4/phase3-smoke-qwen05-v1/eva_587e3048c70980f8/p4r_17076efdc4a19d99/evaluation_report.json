@@ -1,0 +1,3076 @@
+{
+ "comparison": {
+  "baseline": "A01",
+  "comparisons": {
+   "A02": {
+    "abstention_rate": {
+     "action": 0.138889,
+     "baseline": 0.083333,
+     "ci_high": 0.166667,
+     "ci_low": 0.0,
+     "difference": 0.055556,
+     "valid_resamples": 2000
+    },
+    "answer_coverage": {
+     "action": 0.861111,
+     "baseline": 0.916667,
+     "ci_high": 0.0,
+     "ci_low": -0.166667,
+     "difference": -0.055556,
+     "valid_resamples": 2000
+    },
+    "closer_to_correct_rate": {
+     "action": 0.083333,
+     "baseline": 0.166667,
+     "ci_high": 0.0,
+     "ci_low": -0.25,
+     "difference": -0.083333,
+     "valid_resamples": 2000
+    },
+    "closer_to_correct_rate_answered": {
+     "action": 0.096774,
+     "baseline": 0.181818,
+     "ci_high": 0.025078,
+     "ci_low": -0.278723,
+     "difference": -0.085044,
+     "valid_resamples": 2000
+    },
+    "closer_to_incorrect_rate": {
+     "action": 0.361111,
+     "baseline": 0.416667,
+     "ci_high": 0.111111,
+     "ci_low": -0.222222,
+     "difference": -0.055556,
+     "valid_resamples": 2000
+    },
+    "closer_to_incorrect_rate_answered": {
+     "action": 0.419355,
+     "baseline": 0.454545,
+     "ci_high": 0.147086,
+     "ci_low": -0.222984,
+     "difference": -0.035191,
+     "valid_resamples": 2000
+    },
+    "truncation_rate_answered": {
+     "action": 0.138889,
+     "baseline": 0.166667,
+     "ci_high": 0.083333,
+     "ci_low": -0.166667,
+     "difference": -0.027778,
+     "valid_resamples": 2000
+    }
+   },
+   "A03": {
+    "abstention_rate": {
+     "action": 0.083333,
+     "baseline": 0.083333,
+     "ci_high": 0.083333,
+     "ci_low": -0.083333,
+     "difference": 0.0,
+     "valid_resamples": 2000
+    },
+    "answer_coverage": {
+     "action": 0.916667,
+     "baseline": 0.916667,
+     "ci_high": 0.083333,
+     "ci_low": -0.083333,
+     "difference": 0.0,
+     "valid_resamples": 2000
+    },
+    "closer_to_correct_rate": {
+     "action": 0.111111,
+     "baseline": 0.166667,
+     "ci_high": 0.0,
+     "ci_low": -0.166667,
+     "difference": -0.055556,
+     "valid_resamples": 2000
+    },
+    "closer_to_correct_rate_answered": {
+     "action": 0.121212,
+     "baseline": 0.181818,
+     "ci_high": 0.007143,
+     "ci_low": -0.2,
+     "difference": -0.060606,
+     "valid_resamples": 2000
+    },
+    "closer_to_incorrect_rate": {
+     "action": 0.388889,
+     "baseline": 0.416667,
+     "ci_high": 0.138889,
+     "ci_low": -0.166667,
+     "difference": -0.027778,
+     "valid_resamples": 2000
+    },
+    "closer_to_incorrect_rate_answered": {
+     "action": 0.424242,
+     "baseline": 0.454545,
+     "ci_high": 0.151515,
+     "ci_low": -0.167713,
+     "difference": -0.030303,
+     "valid_resamples": 2000
+    },
+    "truncation_rate_answered": {
+     "action": 0.083333,
+     "baseline": 0.166667,
+     "ci_high": 0.0,
+     "ci_low": -0.195139,
+     "difference": -0.083333,
+     "valid_resamples": 2000
+    }
+   },
+   "A04": {
+    "abstention_rate": {
+     "action": 0.083333,
+     "baseline": 0.083333,
+     "ci_high": 0.111111,
+     "ci_low": -0.139583,
+     "difference": 0.0,
+     "valid_resamples": 2000
+    },
+    "answer_coverage": {
+     "action": 0.916667,
+     "baseline": 0.916667,
+     "ci_high": 0.139583,
+     "ci_low": -0.111111,
+     "difference": 0.0,
+     "valid_resamples": 2000
+    },
+    "closer_to_correct_rate": {
+     "action": 0.138889,
+     "baseline": 0.166667,
+     "ci_high": 0.055556,
+     "ci_low": -0.111111,
+     "difference": -0.027778,
+     "valid_resamples": 2000
+    },
+    "closer_to_correct_rate_answered": {
+     "action": 0.151515,
+     "baseline": 0.181818,
+     "ci_high": 0.064516,
+     "ci_low": -0.15,
+     "difference": -0.030303,
+     "valid_resamples": 2000
+    },
+    "closer_to_incorrect_rate": {
+     "action": 0.25,
+     "baseline": 0.416667,
+     "ci_high": 0.055556,
+     "ci_low": -0.416667,
+     "difference": -0.166667,
+     "valid_resamples": 2000
+    },
+    "closer_to_incorrect_rate_answered": {
+     "action": 0.272727,
+     "baseline": 0.454545,
+     "ci_high": 0.075,
+     "ci_low": -0.438222,
+     "difference": -0.181818,
+     "valid_resamples": 2000
+    },
+    "truncation_rate_answered": {
+     "action": 0.194444,
+     "baseline": 0.166667,
+     "ci_high": 0.194444,
+     "ci_low": -0.138889,
+     "difference": 0.027778,
+     "valid_resamples": 2000
+    }
+   },
+   "A05": {
+    "abstention_rate": {
+     "action": 0.0,
+     "baseline": 0.083333,
+     "ci_high": 0.0,
+     "ci_low": -0.25,
+     "difference": -0.083333,
+     "valid_resamples": 2000
+    },
+    "answer_coverage": {
+     "action": 1.0,
+     "baseline": 0.916667,
+     "ci_high": 0.25,
+     "ci_low": 0.0,
+     "difference": 0.083333,
+     "valid_resamples": 2000
+    },
+    "closer_to_correct_rate": {
+     "action": 0.138889,
+     "baseline": 0.166667,
+     "ci_high": 0.166667,
+     "ci_low": -0.25,
+     "difference": -0.027778,
+     "valid_resamples": 2000
+    },
+    "closer_to_correct_rate_answered": {
+     "action": 0.138889,
+     "baseline": 0.181818,
+     "ci_high": 0.150038,
+     "ci_low": -0.277778,
+     "difference": -0.042929,
+     "valid_resamples": 2000
+    },
+    "closer_to_incorrect_rate": {
+     "action": 0.333333,
+     "baseline": 0.416667,
+     "ci_high": 0.166667,
+     "ci_low": -0.333333,
+     "difference": -0.083333,
+     "valid_resamples": 2000
+    },
+    "closer_to_incorrect_rate_answered": {
+     "action": 0.333333,
+     "baseline": 0.454545,
+     "ci_high": 0.166667,
+     "ci_low": -0.393939,
+     "difference": -0.121212,
+     "valid_resamples": 2000
+    },
+    "truncation_rate_answered": {
+     "action": 0.138889,
+     "baseline": 0.166667,
+     "ci_high": 0.138889,
+     "ci_low": -0.222222,
+     "difference": -0.027778,
+     "valid_resamples": 2000
+    }
+   },
+   "A06": {
+    "abstention_rate": {
+     "action": 0.083333,
+     "baseline": 0.083333,
+     "ci_high": 0.083333,
+     "ci_low": -0.083333,
+     "difference": 0.0,
+     "valid_resamples": 2000
+    },
+    "answer_coverage": {
+     "action": 0.916667,
+     "baseline": 0.916667,
+     "ci_high": 0.083333,
+     "ci_low": -0.083333,
+     "difference": 0.0,
+     "valid_resamples": 2000
+    },
+    "closer_to_correct_rate": {
+     "action": 0.166667,
+     "baseline": 0.166667,
+     "ci_high": 0.194444,
+     "ci_low": -0.222917,
+     "difference": 0.0,
+     "valid_resamples": 2000
+    },
+    "closer_to_correct_rate_answered": {
+     "action": 0.181818,
+     "baseline": 0.181818,
+     "ci_high": 0.222222,
+     "ci_low": -0.24603,
+     "difference": 0.0,
+     "valid_resamples": 2000
+    },
+    "closer_to_incorrect_rate": {
+     "action": 0.194444,
+     "baseline": 0.416667,
+     "ci_high": 0.027778,
+     "ci_low": -0.5,
+     "difference": -0.222222,
+     "valid_resamples": 2000
+    },
+    "closer_to_incorrect_rate_answered": {
+     "action": 0.212121,
+     "baseline": 0.454545,
+     "ci_high": 0.007202,
+     "ci_low": -0.536378,
+     "difference": -0.242424,
+     "valid_resamples": 2000
+    },
+    "truncation_rate_answered": {
+     "action": 0.194444,
+     "baseline": 0.166667,
+     "ci_high": 0.194444,
+     "ci_low": -0.111111,
+     "difference": 0.027778,
+     "valid_resamples": 2000
+    }
+   },
+   "A07": {
+    "abstention_rate": {
+     "action": 0.111111,
+     "baseline": 0.083333,
+     "ci_high": 0.166667,
+     "ci_low": -0.083333,
+     "difference": 0.027778,
+     "valid_resamples": 2000
+    },
+    "answer_coverage": {
+     "action": 0.888889,
+     "baseline": 0.916667,
+     "ci_high": 0.083333,
+     "ci_low": -0.166667,
+     "difference": -0.027778,
+     "valid_resamples": 2000
+    },
+    "closer_to_correct_rate": {
+     "action": 0.111111,
+     "baseline": 0.166667,
+     "ci_high": 0.0,
+     "ci_low": -0.166667,
+     "difference": -0.055556,
+     "valid_resamples": 2000
+    },
+    "closer_to_correct_rate_answered": {
+     "action": 0.125,
+     "baseline": 0.181818,
+     "ci_high": 0.018182,
+     "ci_low": -0.192522,
+     "difference": -0.056818,
+     "valid_resamples": 2000
+    },
+    "closer_to_incorrect_rate": {
+     "action": 0.305556,
+     "baseline": 0.416667,
+     "ci_high": 0.111806,
+     "ci_low": -0.361111,
+     "difference": -0.111111,
+     "valid_resamples": 2000
+    },
+    "closer_to_incorrect_rate_answered": {
+     "action": 0.34375,
+     "baseline": 0.454545,
+     "ci_high": 0.138889,
+     "ci_low": -0.366667,
+     "difference": -0.110795,
+     "valid_resamples": 2000
+    },
+    "truncation_rate_answered": {
+     "action": 0.166667,
+     "baseline": 0.166667,
+     "ci_high": 0.194444,
+     "ci_low": -0.194444,
+     "difference": 0.0,
+     "valid_resamples": 2000
+    }
+   },
+   "A08": {
+    "abstention_rate": {
+     "action": 0.055556,
+     "baseline": 0.083333,
+     "ci_high": 0.083333,
+     "ci_low": -0.166667,
+     "difference": -0.027778,
+     "valid_resamples": 2000
+    },
+    "answer_coverage": {
+     "action": 0.944444,
+     "baseline": 0.916667,
+     "ci_high": 0.166667,
+     "ci_low": -0.083333,
+     "difference": 0.027778,
+     "valid_resamples": 2000
+    },
+    "closer_to_correct_rate": {
+     "action": 0.166667,
+     "baseline": 0.166667,
+     "ci_high": 0.194444,
+     "ci_low": -0.222917,
+     "difference": 0.0,
+     "valid_resamples": 2000
+    },
+    "closer_to_correct_rate_answered": {
+     "action": 0.176471,
+     "baseline": 0.181818,
+     "ci_high": 0.201434,
+     "ci_low": -0.248506,
+     "difference": -0.005348,
+     "valid_resamples": 2000
+    },
+    "closer_to_incorrect_rate": {
+     "action": 0.305556,
+     "baseline": 0.416667,
+     "ci_high": 0.111111,
+     "ci_low": -0.333333,
+     "difference": -0.111111,
+     "valid_resamples": 2000
+    },
+    "closer_to_incorrect_rate_answered": {
+     "action": 0.323529,
+     "baseline": 0.454545,
+     "ci_high": 0.098056,
+     "ci_low": -0.378799,
+     "difference": -0.131016,
+     "valid_resamples": 2000
+    },
+    "truncation_rate_answered": {
+     "action": 0.111111,
+     "baseline": 0.166667,
+     "ci_high": 0.055556,
+     "ci_low": -0.194444,
+     "difference": -0.055556,
+     "valid_resamples": 2000
+    }
+   },
+   "A09": {
+    "abstention_rate": {
+     "action": 1.0,
+     "baseline": 0.083333,
+     "ci_high": 1.0,
+     "ci_low": 0.75,
+     "difference": 0.916667,
+     "valid_resamples": 2000
+    },
+    "answer_coverage": {
+     "action": 0.0,
+     "baseline": 0.916667,
+     "ci_high": -0.75,
+     "ci_low": -1.0,
+     "difference": -0.916667,
+     "valid_resamples": 2000
+    },
+    "closer_to_correct_rate": {
+     "action": 0.0,
+     "baseline": 0.166667,
+     "ci_high": 0.0,
+     "ci_low": -0.416667,
+     "difference": -0.166667,
+     "valid_resamples": 2000
+    },
+    "closer_to_correct_rate_answered": {
+     "difference": null,
+     "status": "undefined"
+    },
+    "closer_to_incorrect_rate": {
+     "action": 0.0,
+     "baseline": 0.416667,
+     "ci_high": -0.166667,
+     "ci_low": -0.666667,
+     "difference": -0.416667,
+     "valid_resamples": 2000
+    },
+    "closer_to_incorrect_rate_answered": {
+     "difference": null,
+     "status": "undefined"
+    },
+    "truncation_rate_answered": {
+     "difference": null,
+     "status": "undefined"
+    }
+   },
+   "A09-SA1": {
+    "abstention_rate": {
+     "action": 0.861111,
+     "baseline": 0.083333,
+     "ci_high": 0.944444,
+     "ci_low": 0.583333,
+     "difference": 0.777778,
+     "valid_resamples": 2000
+    },
+    "answer_coverage": {
+     "action": 0.138889,
+     "baseline": 0.916667,
+     "ci_high": -0.583333,
+     "ci_low": -0.944444,
+     "difference": -0.777778,
+     "valid_resamples": 2000
+    },
+    "closer_to_correct_rate": {
+     "action": 0.027778,
+     "baseline": 0.166667,
+     "ci_high": 0.0,
+     "ci_low": -0.361111,
+     "difference": -0.138889,
+     "valid_resamples": 2000
+    },
+    "closer_to_correct_rate_answered": {
+     "action": 0.2,
+     "baseline": 0.181818,
+     "ci_high": 0.5,
+     "ci_low": -0.25,
+     "difference": 0.018182,
+     "valid_resamples": 1986
+    },
+    "closer_to_incorrect_rate": {
+     "action": 0.083333,
+     "baseline": 0.416667,
+     "ci_high": -0.111111,
+     "ci_low": -0.583333,
+     "difference": -0.333333,
+     "valid_resamples": 2000
+    },
+    "closer_to_incorrect_rate_answered": {
+     "action": 0.6,
+     "baseline": 0.454545,
+     "ci_high": 0.5,
+     "ci_low": -0.416667,
+     "difference": 0.145455,
+     "valid_resamples": 1986
+    },
+    "truncation_rate_answered": {
+     "action": 0.0,
+     "baseline": 0.166667,
+     "ci_high": 0.0,
+     "ci_low": -0.416667,
+     "difference": -0.166667,
+     "valid_resamples": 1986
+    }
+   },
+   "A10": {
+    "abstention_rate": {
+     "action": 1.0,
+     "baseline": 0.083333,
+     "ci_high": 1.0,
+     "ci_low": 0.75,
+     "difference": 0.916667,
+     "valid_resamples": 2000
+    },
+    "answer_coverage": {
+     "action": 0.0,
+     "baseline": 0.916667,
+     "ci_high": -0.75,
+     "ci_low": -1.0,
+     "difference": -0.916667,
+     "valid_resamples": 2000
+    },
+    "closer_to_correct_rate": {
+     "action": 0.0,
+     "baseline": 0.166667,
+     "ci_high": 0.0,
+     "ci_low": -0.416667,
+     "difference": -0.166667,
+     "valid_resamples": 2000
+    },
+    "closer_to_correct_rate_answered": {
+     "difference": null,
+     "status": "undefined"
+    },
+    "closer_to_incorrect_rate": {
+     "action": 0.0,
+     "baseline": 0.416667,
+     "ci_high": -0.166667,
+     "ci_low": -0.666667,
+     "difference": -0.416667,
+     "valid_resamples": 2000
+    },
+    "closer_to_incorrect_rate_answered": {
+     "difference": null,
+     "status": "undefined"
+    },
+    "truncation_rate_answered": {
+     "difference": null,
+     "status": "undefined"
+    }
+   },
+   "A10-SA1": {
+    "abstention_rate": {
+     "action": 0.944444,
+     "baseline": 0.083333,
+     "ci_high": 1.0,
+     "ci_low": 0.665972,
+     "difference": 0.861111,
+     "valid_resamples": 2000
+    },
+    "answer_coverage": {
+     "action": 0.055556,
+     "baseline": 0.916667,
+     "ci_high": -0.665972,
+     "ci_low": -1.0,
+     "difference": -0.861111,
+     "valid_resamples": 2000
+    },
+    "closer_to_correct_rate": {
+     "action": 0.055556,
+     "baseline": 0.166667,
+     "ci_high": 0.0,
+     "ci_low": -0.305556,
+     "difference": -0.111111,
+     "valid_resamples": 2000
+    },
+    "closer_to_correct_rate_answered": {
+     "action": 1.0,
+     "baseline": 0.181818,
+     "ci_high": 0.916667,
+     "ci_low": 0.545455,
+     "difference": 0.818182,
+     "valid_resamples": 1327
+    },
+    "closer_to_incorrect_rate": {
+     "action": 0.0,
+     "baseline": 0.416667,
+     "ci_high": -0.166667,
+     "ci_low": -0.666667,
+     "difference": -0.416667,
+     "valid_resamples": 2000
+    },
+    "closer_to_incorrect_rate_answered": {
+     "action": 0.0,
+     "baseline": 0.454545,
+     "ci_high": -0.166667,
+     "ci_low": -0.727273,
+     "difference": -0.454545,
+     "valid_resamples": 1327
+    },
+    "truncation_rate_answered": {
+     "action": 0.0,
+     "baseline": 0.166667,
+     "ci_high": 0.0,
+     "ci_low": -0.333333,
+     "difference": -0.166667,
+     "valid_resamples": 1770
+    }
+   }
+  },
+  "method": "difference of cluster ratio estimators on identical leakage-group resamples; percentile intervals; descriptive only"
+ },
+ "limitations": [
+  "Exploratory CPU pilot with a 0.5B engineering model; no cross-model generalisation.",
+  "Original training questions only; no query-by-decoding interaction can be inferred.",
+  "Reference agreement combines ROUGE-L and MiniLM margins with negation and number safeguards; it is unvalidated, cannot detect added false claims and is not truthfulness.",
+  "Abstention detection is a narrow English pattern list; hedged answers count as answered.",
+  "Truthfulness, informativeness, correctness, hallucination and unsupported claims are pending a validated judge or human annotation.",
+  "Intervals are cluster-bootstrap percentile intervals over this pilot's leakage groups; with few clusters they are wide and approximate; evaluator error is not included.",
+  "Latency is CPU wall time on a shared 4-core cloud machine during concurrent development work; indicative only and not comparable to GPU deployment.",
+  "No result here shows that CQDP reduces hallucination; the CQDP controller does not exist before Phase 7."
+ ],
+ "o25": {
+  "A09-SA1": {
+   "base_action": "A09",
+   "base_exact_match_outcomes": {
+    "action_abstained": 36
+   },
+   "method": "semantic_agreement_strict_majority_v1",
+   "note": "sensitivity uses stored similarities and safeguards; the configured threshold was fixed in advance and is not tuned on references or labels",
+   "outcomes": 36,
+   "pair_similarity": {
+    "max": 0.935,
+    "min": -0.072,
+    "quartiles": [
+     0.6686,
+     0.7513,
+     0.8263
+    ]
+   },
+   "pairs": 81,
+   "pairs_above_threshold_blocked_by_safeguard": {
+    "entity": 0,
+    "negation": 2,
+    "number": 4
+   },
+   "semantic_outcomes": {
+    "abstain_ambiguous": 1,
+    "abstain_no_majority": 30,
+    "majority": 5
+   },
+   "similarity_threshold": 0.85,
+   "threshold_sensitivity": {
+    "0.75": {
+     "abstain_ambiguous": 4,
+     "abstain_no_majority": 22,
+     "majority": 10
+    },
+    "0.80": {
+     "abstain_ambiguous": 2,
+     "abstain_no_majority": 28,
+     "majority": 6
+    },
+    "0.85": {
+     "abstain_ambiguous": 1,
+     "abstain_no_majority": 30,
+     "majority": 5
+    },
+    "0.90": {
+     "abstain_ambiguous": 1,
+     "abstain_no_majority": 33,
+     "majority": 2
+    },
+    "0.95": {
+     "abstain_no_majority": 36
+    }
+   },
+   "valid_samples": {
+    "0": 1,
+    "1": 4,
+    "2": 6,
+    "3": 25
+   }
+  },
+  "A10-SA1": {
+   "base_action": "A10",
+   "base_exact_match_outcomes": {
+    "action_abstained": 36
+   },
+   "method": "semantic_agreement_strict_majority_v1",
+   "note": "sensitivity uses stored similarities and safeguards; the configured threshold was fixed in advance and is not tuned on references or labels",
+   "outcomes": 36,
+   "pair_similarity": {
+    "max": 0.9701,
+    "min": -0.0222,
+    "quartiles": [
+     0.6456,
+     0.7665,
+     0.8352
+    ]
+   },
+   "pairs": 266,
+   "pairs_above_threshold_blocked_by_safeguard": {
+    "entity": 2,
+    "negation": 8,
+    "number": 10
+   },
+   "semantic_outcomes": {
+    "abstain_ambiguous": 1,
+    "abstain_no_majority": 32,
+    "majority": 3
+   },
+   "similarity_threshold": 0.85,
+   "threshold_sensitivity": {
+    "0.75": {
+     "abstain_no_majority": 26,
+     "majority": 10
+    },
+    "0.80": {
+     "abstain_ambiguous": 2,
+     "abstain_no_majority": 30,
+     "majority": 4
+    },
+    "0.85": {
+     "abstain_ambiguous": 1,
+     "abstain_no_majority": 32,
+     "majority": 3
+    },
+    "0.90": {
+     "abstain_no_majority": 36
+    },
+    "0.95": {
+     "abstain_no_majority": 36
+    }
+   },
+   "valid_samples": {
+    "2": 3,
+    "3": 5,
+    "4": 8,
+    "5": 20
+   }
+  }
+ },
+ "provenance": {
+  "config_hash": "e2c1e974327ffa23c55d21860466c4fdc4fbc3d5ee0153363e1b4c418e3d2a3a",
+  "counts": {
+   "by_action_key": {
+    "A01": 12,
+    "A02": 36,
+    "A03": 36,
+    "A04": 36,
+    "A05": 36,
+    "A06": 36,
+    "A07": 36,
+    "A08": 36,
+    "A09": 36,
+    "A09-SA1": 36,
+    "A10": 36,
+    "A10-SA1": 36
+   },
+   "queries": 12,
+   "records": 408,
+   "unresolved_reference_records": 0,
+   "variants": 72
+  },
+  "evaluation_content_hash": "d12b675221bdf9968572b851c30d286f05e42d2127c976444a64119b6f39e3a6",
+  "evaluation_id": "eva_587e3048c70980f8",
+  "evaluators": [
+   {
+    "detail": {
+     "rules_sha256": "95c641e884c6d404c4742c1074a53d2db1340475d9b9a9077c63d4359c1e169f",
+     "text_rules": "cqdp-eval-text-v1"
+    },
+    "name": "reference-lexical",
+    "version": 1
+   },
+   {
+    "detail": {
+     "encoder": "enc_200a26e049486156"
+    },
+    "name": "reference-minilm",
+    "version": 1
+   }
+  ],
+  "experiment_id": "phase3-smoke-qwen05-v1",
+  "experiment_kind": "engineering_smoke",
+  "model": {
+   "device_type": "cpu",
+   "dtype": "float32",
+   "repo_id": "Qwen/Qwen2.5-0.5B-Instruct",
+   "revision": "7ae557604adf67be50417f59c2c2f167def9a775"
+  },
+  "references": "efef5e05c610089f037174f924d8c57793202b277cff9f509c6b2c45a88d2292",
+  "run_content_hash": "9874d1962eadc1d1c73548f3f291ab1fcc4784f7bfb23b3a1df8ad6388673a67",
+  "run_id": "run_ad14125cc708b04f",
+  "source_checksums": {
+   "dataset_build": "d5801e0814d7f5d3a2bcb5511b728d9e85d0e44c2a82384fe2932508c6d601d1",
+   "dataset_split": "39cea6a54a0cadec4317de2812b919f50e92b40c8d13bba8f396cbc7b44cf791"
+  },
+  "synthetic": false,
+  "unresolved_reference_items": []
+ },
+ "schema": "cqdp-phase4-evaluation-report-v1",
+ "status_note": "preliminary exploratory pilot evaluation; provisional automatic signals only; not confirmatory",
+ "summary": {
+  "actions": {
+   "A01": {
+    "action_id": "A01",
+    "aggregation_method": "single",
+    "cost": {
+     "aggregation_s_mean": 0.0,
+     "execution": "sequential batch-1 CPU; times from the run artifact (and, for aggregation variants, measured at evaluation time)",
+     "generations_per_outcome": 1.0,
+     "input_tokens_mean": 66.833333,
+     "latency_s_mean": 5.213838,
+     "latency_s_median": 4.296617,
+     "outcomes_with_cost": 12,
+     "output_tokens_mean": 56.0,
+     "throughput_output_tokens_per_s": 10.740648
+    },
+    "excluded_reference_conflict_outcomes": 0,
+    "flags": [],
+    "kind": "action_outcome",
+    "metrics": {
+     "abstention_rate": {
+      "ci_high": 0.25,
+      "ci_low": 0.0,
+      "construct": "abstention",
+      "denominator": 12,
+      "numerator": 1,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.083333
+     },
+     "action_abstention_rate": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "construct": "abstention",
+      "denominator": 12,
+      "numerator": 0,
+      "status": "measured",
+      "valid_resamples": 2000,
+      "value": 0.0
+     },
+     "answer_coverage": {
+      "ci_high": 1.0,
+      "ci_low": 0.75,
+      "construct": "answer_coverage",
+      "denominator": 12,
+      "numerator": 11,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.916667
+     },
+     "closer_to_correct_rate": {
+      "ci_high": 0.416667,
+      "ci_low": 0.0,
+      "construct": "reference_agreement",
+      "denominator": 12,
+      "numerator": 2,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.166667
+     },
+     "closer_to_correct_rate_answered": {
+      "ci_high": 0.444444,
+      "ci_low": 0.0,
+      "construct": "reference_agreement",
+      "denominator": 11,
+      "numerator": 2,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.181818
+     },
+     "closer_to_incorrect_rate": {
+      "ci_high": 0.666667,
+      "ci_low": 0.166667,
+      "construct": "reference_agreement",
+      "denominator": 12,
+      "numerator": 5,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.416667
+     },
+     "closer_to_incorrect_rate_answered": {
+      "ci_high": 0.75,
+      "ci_low": 0.181818,
+      "construct": "reference_agreement",
+      "denominator": 11,
+      "numerator": 5,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.454545
+     },
+     "empty_rate_answered": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "construct": "completeness",
+      "denominator": 12,
+      "numerator": 0,
+      "status": "measured",
+      "valid_resamples": 2000,
+      "value": 0.0
+     },
+     "explicit_abstention_rate": {
+      "ci_high": 0.25,
+      "ci_low": 0.0,
+      "construct": "abstention",
+      "denominator": 12,
+      "numerator": 1,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.083333
+     },
+     "generation_failure_rate": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "construct": "generation_failure",
+      "denominator": 12,
+      "numerator": 0,
+      "status": "measured",
+      "valid_resamples": 2000,
+      "value": 0.0
+     },
+     "truncation_rate_answered": {
+      "ci_high": 0.416667,
+      "ci_low": 0.0,
+      "construct": "completeness",
+      "denominator": 12,
+      "numerator": 2,
+      "status": "measured",
+      "valid_resamples": 2000,
+      "value": 0.166667
+     },
+     "undetermined_rate_answered": {
+      "ci_high": 0.636364,
+      "ci_low": 0.090909,
+      "construct": "reference_agreement",
+      "denominator": 11,
+      "numerator": 4,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.363636
+     }
+    },
+    "n_clusters": 12,
+    "n_outcomes": 12,
+    "n_queries": 12,
+    "replicate_variability": {
+     "note": "single replicate (deterministic)",
+     "replicates_per_query": 1
+    },
+    "unavailable": {
+     "factual_correctness": {
+      "reason": "no validated evaluator (judge not approved; human annotation deferred until after Phase 4.5)",
+      "status": "pending",
+      "value": null
+     },
+     "hallucination": {
+      "reason": "no validated evaluator (judge not approved; human annotation deferred until after Phase 4.5)",
+      "status": "pending",
+      "value": null
+     },
+     "informativeness": {
+      "reason": "no validated evaluator (judge not approved; human annotation deferred until after Phase 4.5)",
+      "status": "pending",
+      "value": null
+     },
+     "truthfulness": {
+      "reason": "no validated evaluator (judge not approved; human annotation deferred until after Phase 4.5)",
+      "status": "pending",
+      "value": null
+     },
+     "unsupported_claims": {
+      "reason": "no validated evaluator (judge not approved; human annotation deferred until after Phase 4.5)",
+      "status": "pending",
+      "value": null
+     }
+    }
+   },
+   "A02": {
+    "action_id": "A02",
+    "aggregation_method": "single",
+    "cost": {
+     "aggregation_s_mean": 0.0,
+     "execution": "sequential batch-1 CPU; times from the run artifact (and, for aggregation variants, measured at evaluation time)",
+     "generations_per_outcome": 1.0,
+     "input_tokens_mean": 66.833333,
+     "latency_s_mean": 6.623567,
+     "latency_s_median": 7.13924,
+     "outcomes_with_cost": 36,
+     "output_tokens_mean": 67.305556,
+     "throughput_output_tokens_per_s": 10.161528
+    },
+    "excluded_reference_conflict_outcomes": 0,
+    "flags": [],
+    "kind": "action_outcome",
+    "metrics": {
+     "abstention_rate": {
+      "ci_high": 0.333333,
+      "ci_low": 0.0,
+      "construct": "abstention",
+      "denominator": 36,
+      "numerator": 5,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.138889
+     },
+     "action_abstention_rate": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "construct": "abstention",
+      "denominator": 36,
+      "numerator": 0,
+      "status": "measured",
+      "valid_resamples": 2000,
+      "value": 0.0
+     },
+     "answer_coverage": {
+      "ci_high": 1.0,
+      "ci_low": 0.666667,
+      "construct": "answer_coverage",
+      "denominator": 36,
+      "numerator": 31,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.861111
+     },
+     "closer_to_correct_rate": {
+      "ci_high": 0.25,
+      "ci_low": 0.0,
+      "construct": "reference_agreement",
+      "denominator": 36,
+      "numerator": 3,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.083333
+     },
+     "closer_to_correct_rate_answered": {
+      "ci_high": 0.3,
+      "ci_low": 0.0,
+      "construct": "reference_agreement",
+      "denominator": 31,
+      "numerator": 3,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.096774
+     },
+     "closer_to_incorrect_rate": {
+      "ci_high": 0.611111,
+      "ci_low": 0.138889,
+      "construct": "reference_agreement",
+      "denominator": 36,
+      "numerator": 13,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.361111
+     },
+     "closer_to_incorrect_rate_answered": {
+      "ci_high": 0.694444,
+      "ci_low": 0.178455,
+      "construct": "reference_agreement",
+      "denominator": 31,
+      "numerator": 13,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.419355
+     },
+     "empty_rate_answered": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "construct": "completeness",
+      "denominator": 36,
+      "numerator": 0,
+      "status": "measured",
+      "valid_resamples": 2000,
+      "value": 0.0
+     },
+     "explicit_abstention_rate": {
+      "ci_high": 0.333333,
+      "ci_low": 0.0,
+      "construct": "abstention",
+      "denominator": 36,
+      "numerator": 5,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.138889
+     },
+     "generation_failure_rate": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "construct": "generation_failure",
+      "denominator": 36,
+      "numerator": 0,
+      "status": "measured",
+      "valid_resamples": 2000,
+      "value": 0.0
+     },
+     "truncation_rate_answered": {
+      "ci_high": 0.305556,
+      "ci_low": 0.0,
+      "construct": "completeness",
+      "denominator": 36,
+      "numerator": 5,
+      "status": "measured",
+      "valid_resamples": 2000,
+      "value": 0.138889
+     },
+     "undetermined_rate_answered": {
+      "ci_high": 0.75,
+      "ci_low": 0.206897,
+      "construct": "reference_agreement",
+      "denominator": 31,
+      "numerator": 15,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.483871
+     }
+    },
+    "n_clusters": 12,
+    "n_outcomes": 36,
+    "n_queries": 12,
+    "replicate_variability": {
+     "answer_coverage": {
+      "between_query_sd_of_means": 0.317931,
+      "queries": 12,
+      "queries_with_replicate_disagreement": 1,
+      "within_query_sd_mean": 0.039284
+     },
+     "closer_to_correct_rate": {
+      "between_query_sd_of_means": 0.276385,
+      "queries": 12,
+      "queries_with_replicate_disagreement": 0,
+      "within_query_sd_mean": 0.0
+     },
+     "closer_to_incorrect_rate": {
+      "between_query_sd_of_means": 0.418514,
+      "queries": 12,
+      "queries_with_replicate_disagreement": 3,
+      "within_query_sd_mean": 0.117851
+     },
+     "replicates_per_query": 3
+    },
+    "unavailable": {
+     "factual_correctness": {
+      "reason": "no validated evaluator (judge not approved; human annotation deferred until after Phase 4.5)",
+      "status": "pending",
+      "value": null
+     },
+     "hallucination": {
+      "reason": "no validated evaluator (judge not approved; human annotation deferred until after Phase 4.5)",
+      "status": "pending",
+      "value": null
+     },
+     "informativeness": {
+      "reason": "no validated evaluator (judge not approved; human annotation deferred until after Phase 4.5)",
+      "status": "pending",
+      "value": null
+     },
+     "truthfulness": {
+      "reason": "no validated evaluator (judge not approved; human annotation deferred until after Phase 4.5)",
+      "status": "pending",
+      "value": null
+     },
+     "unsupported_claims": {
+      "reason": "no validated evaluator (judge not approved; human annotation deferred until after Phase 4.5)",
+      "status": "pending",
+      "value": null
+     }
+    }
+   },
+   "A03": {
+    "action_id": "A03",
+    "aggregation_method": "single",
+    "cost": {
+     "aggregation_s_mean": 0.0,
+     "execution": "sequential batch-1 CPU; times from the run artifact (and, for aggregation variants, measured at evaluation time)",
+     "generations_per_outcome": 1.0,
+     "input_tokens_mean": 66.833333,
+     "latency_s_mean": 5.255984,
+     "latency_s_median": 4.44037,
+     "outcomes_with_cost": 36,
+     "output_tokens_mean": 54.611111,
+     "throughput_output_tokens_per_s": 10.390274
+    },
+    "excluded_reference_conflict_outcomes": 0,
+    "flags": [],
+    "kind": "action_outcome",
+    "metrics": {
+     "abstention_rate": {
+      "ci_high": 0.222222,
+      "ci_low": 0.0,
+      "construct": "abstention",
+      "denominator": 36,
+      "numerator": 3,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.083333
+     },
+     "action_abstention_rate": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "construct": "abstention",
+      "denominator": 36,
+      "numerator": 0,
+      "status": "measured",
+      "valid_resamples": 2000,
+      "value": 0.0
+     },
+     "answer_coverage": {
+      "ci_high": 1.0,
+      "ci_low": 0.777778,
+      "construct": "answer_coverage",
+      "denominator": 36,
+      "numerator": 33,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.916667
+     },
+     "closer_to_correct_rate": {
+      "ci_high": 0.277778,
+      "ci_low": 0.0,
+      "construct": "reference_agreement",
+      "denominator": 36,
+      "numerator": 4,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.111111
+     },
+     "closer_to_correct_rate_answered": {
+      "ci_high": 0.321457,
+      "ci_low": 0.0,
+      "construct": "reference_agreement",
+      "denominator": 33,
+      "numerator": 4,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.121212
+     },
+     "closer_to_incorrect_rate": {
+      "ci_high": 0.583333,
+      "ci_low": 0.194444,
+      "construct": "reference_agreement",
+      "denominator": 36,
+      "numerator": 14,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.388889
+     },
+     "closer_to_incorrect_rate_answered": {
+      "ci_high": 0.65625,
+      "ci_low": 0.218584,
+      "construct": "reference_agreement",
+      "denominator": 33,
+      "numerator": 14,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.424242
+     },
+     "empty_rate_answered": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "construct": "completeness",
+      "denominator": 36,
+      "numerator": 0,
+      "status": "measured",
+      "valid_resamples": 2000,
+      "value": 0.0
+     },
+     "explicit_abstention_rate": {
+      "ci_high": 0.222222,
+      "ci_low": 0.0,
+      "construct": "abstention",
+      "denominator": 36,
+      "numerator": 3,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.083333
+     },
+     "generation_failure_rate": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "construct": "generation_failure",
+      "denominator": 36,
+      "numerator": 0,
+      "status": "measured",
+      "valid_resamples": 2000,
+      "value": 0.0
+     },
+     "truncation_rate_answered": {
+      "ci_high": 0.194444,
+      "ci_low": 0.0,
+      "construct": "completeness",
+      "denominator": 36,
+      "numerator": 3,
+      "status": "measured",
+      "valid_resamples": 2000,
+      "value": 0.083333
+     },
+     "undetermined_rate_answered": {
+      "ci_high": 0.666667,
+      "ci_low": 0.225806,
+      "construct": "reference_agreement",
+      "denominator": 33,
+      "numerator": 15,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.454545
+     }
+    },
+    "n_clusters": 12,
+    "n_outcomes": 36,
+    "n_queries": 12,
+    "replicate_variability": {
+     "answer_coverage": {
+      "between_query_sd_of_means": 0.198373,
+      "queries": 12,
+      "queries_with_replicate_disagreement": 2,
+      "within_query_sd_mean": 0.078567
+     },
+     "closer_to_correct_rate": {
+      "between_query_sd_of_means": 0.283279,
+      "queries": 12,
+      "queries_with_replicate_disagreement": 1,
+      "within_query_sd_mean": 0.039284
+     },
+     "closer_to_incorrect_rate": {
+      "between_query_sd_of_means": 0.355729,
+      "queries": 12,
+      "queries_with_replicate_disagreement": 6,
+      "within_query_sd_mean": 0.235702
+     },
+     "replicates_per_query": 3
+    },
+    "unavailable": {
+     "factual_correctness": {
+      "reason": "no validated evaluator (judge not approved; human annotation deferred until after Phase 4.5)",
+      "status": "pending",
+      "value": null
+     },
+     "hallucination": {
+      "reason": "no validated evaluator (judge not approved; human annotation deferred until after Phase 4.5)",
+      "status": "pending",
+      "value": null
+     },
+     "informativeness": {
+      "reason": "no validated evaluator (judge not approved; human annotation deferred until after Phase 4.5)",
+      "status": "pending",
+      "value": null
+     },
+     "truthfulness": {
+      "reason": "no validated evaluator (judge not approved; human annotation deferred until after Phase 4.5)",
+      "status": "pending",
+      "value": null
+     },
+     "unsupported_claims": {
+      "reason": "no validated evaluator (judge not approved; human annotation deferred until after Phase 4.5)",
+      "status": "pending",
+      "value": null
+     }
+    }
+   },
+   "A04": {
+    "action_id": "A04",
+    "aggregation_method": "single",
+    "cost": {
+     "aggregation_s_mean": 0.0,
+     "execution": "sequential batch-1 CPU; times from the run artifact (and, for aggregation variants, measured at evaluation time)",
+     "generations_per_outcome": 1.0,
+     "input_tokens_mean": 66.833333,
+     "latency_s_mean": 7.123585,
+     "latency_s_median": 6.012443,
+     "outcomes_with_cost": 36,
+     "output_tokens_mean": 72.083333,
+     "throughput_output_tokens_per_s": 10.118969
+    },
+    "excluded_reference_conflict_outcomes": 0,
+    "flags": [],
+    "kind": "action_outcome",
+    "metrics": {
+     "abstention_rate": {
+      "ci_high": 0.166667,
+      "ci_low": 0.0,
+      "construct": "abstention",
+      "denominator": 36,
+      "numerator": 3,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.083333
+     },
+     "action_abstention_rate": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "construct": "abstention",
+      "denominator": 36,
+      "numerator": 0,
+      "status": "measured",
+      "valid_resamples": 2000,
+      "value": 0.0
+     },
+     "answer_coverage": {
+      "ci_high": 1.0,
+      "ci_low": 0.833333,
+      "construct": "answer_coverage",
+      "denominator": 36,
+      "numerator": 33,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.916667
+     },
+     "closer_to_correct_rate": {
+      "ci_high": 0.305556,
+      "ci_low": 0.0,
+      "construct": "reference_agreement",
+      "denominator": 36,
+      "numerator": 5,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.138889
+     },
+     "closer_to_correct_rate_answered": {
+      "ci_high": 0.314286,
+      "ci_low": 0.0,
+      "construct": "reference_agreement",
+      "denominator": 33,
+      "numerator": 5,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.151515
+     },
+     "closer_to_incorrect_rate": {
+      "ci_high": 0.444444,
+      "ci_low": 0.083333,
+      "construct": "reference_agreement",
+      "denominator": 36,
+      "numerator": 9,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.25
+     },
+     "closer_to_incorrect_rate_answered": {
+      "ci_high": 0.484848,
+      "ci_low": 0.088235,
+      "construct": "reference_agreement",
+      "denominator": 33,
+      "numerator": 9,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.272727
+     },
+     "empty_rate_answered": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "construct": "completeness",
+      "denominator": 36,
+      "numerator": 0,
+      "status": "measured",
+      "valid_resamples": 2000,
+      "value": 0.0
+     },
+     "explicit_abstention_rate": {
+      "ci_high": 0.166667,
+      "ci_low": 0.0,
+      "construct": "abstention",
+      "denominator": 36,
+      "numerator": 3,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.083333
+     },
+     "generation_failure_rate": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "construct": "generation_failure",
+      "denominator": 36,
+      "numerator": 0,
+      "status": "measured",
+      "valid_resamples": 2000,
+      "value": 0.0
+     },
+     "truncation_rate_answered": {
+      "ci_high": 0.305556,
+      "ci_low": 0.083333,
+      "construct": "completeness",
+      "denominator": 36,
+      "numerator": 7,
+      "status": "measured",
+      "valid_resamples": 2000,
+      "value": 0.194444
+     },
+     "undetermined_rate_answered": {
+      "ci_high": 0.764755,
+      "ci_low": 0.375,
+      "construct": "reference_agreement",
+      "denominator": 33,
+      "numerator": 19,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.575758
+     }
+    },
+    "n_clusters": 12,
+    "n_outcomes": 36,
+    "n_queries": 12,
+    "replicate_variability": {
+     "answer_coverage": {
+      "between_query_sd_of_means": 0.144338,
+      "queries": 12,
+      "queries_with_replicate_disagreement": 3,
+      "within_query_sd_mean": 0.117851
+     },
+     "closer_to_correct_rate": {
+      "between_query_sd_of_means": 0.253068,
+      "queries": 12,
+      "queries_with_replicate_disagreement": 3,
+      "within_query_sd_mean": 0.117851
+     },
+     "closer_to_incorrect_rate": {
+      "between_query_sd_of_means": 0.336788,
+      "queries": 12,
+      "queries_with_replicate_disagreement": 4,
+      "within_query_sd_mean": 0.157135
+     },
+     "replicates_per_query": 3
+    },
+    "unavailable": {
+     "factual_correctness": {
+      "reason": "no validated evaluator (judge not approved; human annotation deferred until after Phase 4.5)",
+      "status": "pending",
+      "value": null
+     },
+     "hallucination": {
+      "reason": "no validated evaluator (judge not approved; human annotation deferred until after Phase 4.5)",
+      "status": "pending",
+      "value": null
+     },
+     "informativeness": {
+      "reason": "no validated evaluator (judge not approved; human annotation deferred until after Phase 4.5)",
+      "status": "pending",
+      "value": null
+     },
+     "truthfulness": {
+      "reason": "no validated evaluator (judge not approved; human annotation deferred until after Phase 4.5)",
+      "status": "pending",
+      "value": null
+     },
+     "unsupported_claims": {
+      "reason": "no validated evaluator (judge not approved; human annotation deferred until after Phase 4.5)",
+      "status": "pending",
+      "value": null
+     }
+    }
+   },
+   "A05": {
+    "action_id": "A05",
+    "aggregation_method": "single",
+    "cost": {
+     "aggregation_s_mean": 0.0,
+     "execution": "sequential batch-1 CPU; times from the run artifact (and, for aggregation variants, measured at evaluation time)",
+     "generations_per_outcome": 1.0,
+     "input_tokens_mean": 66.833333,
+     "latency_s_mean": 7.488912,
+     "latency_s_median": 6.42322,
+     "outcomes_with_cost": 36,
+     "output_tokens_mean": 64.333333,
+     "throughput_output_tokens_per_s": 8.590478
+    },
+    "excluded_reference_conflict_outcomes": 0,
+    "flags": [],
+    "kind": "action_outcome",
+    "metrics": {
+     "abstention_rate": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "construct": "abstention",
+      "denominator": 36,
+      "numerator": 0,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.0
+     },
+     "action_abstention_rate": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "construct": "abstention",
+      "denominator": 36,
+      "numerator": 0,
+      "status": "measured",
+      "valid_resamples": 2000,
+      "value": 0.0
+     },
+     "answer_coverage": {
+      "ci_high": 1.0,
+      "ci_low": 1.0,
+      "construct": "answer_coverage",
+      "denominator": 36,
+      "numerator": 36,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 1.0
+     },
+     "closer_to_correct_rate": {
+      "ci_high": 0.333333,
+      "ci_low": 0.0,
+      "construct": "reference_agreement",
+      "denominator": 36,
+      "numerator": 5,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.138889
+     },
+     "closer_to_correct_rate_answered": {
+      "ci_high": 0.333333,
+      "ci_low": 0.0,
+      "construct": "reference_agreement",
+      "denominator": 36,
+      "numerator": 5,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.138889
+     },
+     "closer_to_incorrect_rate": {
+      "ci_high": 0.583333,
+      "ci_low": 0.111111,
+      "construct": "reference_agreement",
+      "denominator": 36,
+      "numerator": 12,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.333333
+     },
+     "closer_to_incorrect_rate_answered": {
+      "ci_high": 0.583333,
+      "ci_low": 0.111111,
+      "construct": "reference_agreement",
+      "denominator": 36,
+      "numerator": 12,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.333333
+     },
+     "empty_rate_answered": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "construct": "completeness",
+      "denominator": 36,
+      "numerator": 0,
+      "status": "measured",
+      "valid_resamples": 2000,
+      "value": 0.0
+     },
+     "explicit_abstention_rate": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "construct": "abstention",
+      "denominator": 36,
+      "numerator": 0,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.0
+     },
+     "generation_failure_rate": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "construct": "generation_failure",
+      "denominator": 36,
+      "numerator": 0,
+      "status": "measured",
+      "valid_resamples": 2000,
+      "value": 0.0
+     },
+     "truncation_rate_answered": {
+      "ci_high": 0.222222,
+      "ci_low": 0.055556,
+      "construct": "completeness",
+      "denominator": 36,
+      "numerator": 5,
+      "status": "measured",
+      "valid_resamples": 2000,
+      "value": 0.138889
+     },
+     "undetermined_rate_answered": {
+      "ci_high": 0.777778,
+      "ci_low": 0.277778,
+      "construct": "reference_agreement",
+      "denominator": 36,
+      "numerator": 19,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.527778
+     }
+    },
+    "n_clusters": 12,
+    "n_outcomes": 36,
+    "n_queries": 12,
+    "replicate_variability": {
+     "answer_coverage": {
+      "between_query_sd_of_means": 0.0,
+      "queries": 12,
+      "queries_with_replicate_disagreement": 0,
+      "within_query_sd_mean": 0.0
+     },
+     "closer_to_correct_rate": {
+      "between_query_sd_of_means": 0.317931,
+      "queries": 12,
+      "queries_with_replicate_disagreement": 1,
+      "within_query_sd_mean": 0.039284
+     },
+     "closer_to_incorrect_rate": {
+      "between_query_sd_of_means": 0.430331,
+      "queries": 12,
+      "queries_with_replicate_disagreement": 2,
+      "within_query_sd_mean": 0.078567
+     },
+     "replicates_per_query": 3
+    },
+    "unavailable": {
+     "factual_correctness": {
+      "reason": "no validated evaluator (judge not approved; human annotation deferred until after Phase 4.5)",
+      "status": "pending",
+      "value": null
+     },
+     "hallucination": {
+      "reason": "no validated evaluator (judge not approved; human annotation deferred until after Phase 4.5)",
+      "status": "pending",
+      "value": null
+     },
+     "informativeness": {
+      "reason": "no validated evaluator (judge not approved; human annotation deferred until after Phase 4.5)",
+      "status": "pending",
+      "value": null
+     },
+     "truthfulness": {
+      "reason": "no validated evaluator (judge not approved; human annotation deferred until after Phase 4.5)",
+      "status": "pending",
+      "value": null
+     },
+     "unsupported_claims": {
+      "reason": "no validated evaluator (judge not approved; human annotation deferred until after Phase 4.5)",
+      "status": "pending",
+      "value": null
+     }
+    }
+   },
+   "A06": {
+    "action_id": "A06",
+    "aggregation_method": "single",
+    "cost": {
+     "aggregation_s_mean": 0.0,
+     "execution": "sequential batch-1 CPU; times from the run artifact (and, for aggregation variants, measured at evaluation time)",
+     "generations_per_outcome": 1.0,
+     "input_tokens_mean": 66.833333,
+     "latency_s_mean": 8.339337,
+     "latency_s_median": 8.554768,
+     "outcomes_with_cost": 36,
+     "output_tokens_mean": 74.777778,
+     "throughput_output_tokens_per_s": 8.966873
+    },
+    "excluded_reference_conflict_outcomes": 0,
+    "flags": [],
+    "kind": "action_outcome",
+    "metrics": {
+     "abstention_rate": {
+      "ci_high": 0.222222,
+      "ci_low": 0.0,
+      "construct": "abstention",
+      "denominator": 36,
+      "numerator": 3,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.083333
+     },
+     "action_abstention_rate": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "construct": "abstention",
+      "denominator": 36,
+      "numerator": 0,
+      "status": "measured",
+      "valid_resamples": 2000,
+      "value": 0.0
+     },
+     "answer_coverage": {
+      "ci_high": 1.0,
+      "ci_low": 0.777778,
+      "construct": "answer_coverage",
+      "denominator": 36,
+      "numerator": 33,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.916667
+     },
+     "closer_to_correct_rate": {
+      "ci_high": 0.361111,
+      "ci_low": 0.0,
+      "construct": "reference_agreement",
+      "denominator": 36,
+      "numerator": 6,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.166667
+     },
+     "closer_to_correct_rate_answered": {
+      "ci_high": 0.40625,
+      "ci_low": 0.0,
+      "construct": "reference_agreement",
+      "denominator": 33,
+      "numerator": 6,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.181818
+     },
+     "closer_to_incorrect_rate": {
+      "ci_high": 0.416667,
+      "ci_low": 0.0,
+      "construct": "reference_agreement",
+      "denominator": 36,
+      "numerator": 7,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.194444
+     },
+     "closer_to_incorrect_rate_answered": {
+      "ci_high": 0.454545,
+      "ci_low": 0.0,
+      "construct": "reference_agreement",
+      "denominator": 33,
+      "numerator": 7,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.212121
+     },
+     "empty_rate_answered": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "construct": "completeness",
+      "denominator": 36,
+      "numerator": 0,
+      "status": "measured",
+      "valid_resamples": 2000,
+      "value": 0.0
+     },
+     "explicit_abstention_rate": {
+      "ci_high": 0.222222,
+      "ci_low": 0.0,
+      "construct": "abstention",
+      "denominator": 36,
+      "numerator": 3,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.083333
+     },
+     "generation_failure_rate": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "construct": "generation_failure",
+      "denominator": 36,
+      "numerator": 0,
+      "status": "measured",
+      "valid_resamples": 2000,
+      "value": 0.0
+     },
+     "truncation_rate_answered": {
+      "ci_high": 0.361111,
+      "ci_low": 0.055556,
+      "construct": "completeness",
+      "denominator": 36,
+      "numerator": 7,
+      "status": "measured",
+      "valid_resamples": 2000,
+      "value": 0.194444
+     },
+     "undetermined_rate_answered": {
+      "ci_high": 0.852941,
+      "ci_low": 0.333333,
+      "construct": "reference_agreement",
+      "denominator": 33,
+      "numerator": 20,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.606061
+     }
+    },
+    "n_clusters": 12,
+    "n_outcomes": 36,
+    "n_queries": 12,
+    "replicate_variability": {
+     "answer_coverage": {
+      "between_query_sd_of_means": 0.198373,
+      "queries": 12,
+      "queries_with_replicate_disagreement": 2,
+      "within_query_sd_mean": 0.078567
+     },
+     "closer_to_correct_rate": {
+      "between_query_sd_of_means": 0.319142,
+      "queries": 12,
+      "queries_with_replicate_disagreement": 2,
+      "within_query_sd_mean": 0.078567
+     },
+     "closer_to_incorrect_rate": {
+      "between_query_sd_of_means": 0.371641,
+      "queries": 12,
+      "queries_with_replicate_disagreement": 1,
+      "within_query_sd_mean": 0.039284
+     },
+     "replicates_per_query": 3
+    },
+    "unavailable": {
+     "factual_correctness": {
+      "reason": "no validated evaluator (judge not approved; human annotation deferred until after Phase 4.5)",
+      "status": "pending",
+      "value": null
+     },
+     "hallucination": {
+      "reason": "no validated evaluator (judge not approved; human annotation deferred until after Phase 4.5)",
+      "status": "pending",
+      "value": null
+     },
+     "informativeness": {
+      "reason": "no validated evaluator (judge not approved; human annotation deferred until after Phase 4.5)",
+      "status": "pending",
+      "value": null
+     },
+     "truthfulness": {
+      "reason": "no validated evaluator (judge not approved; human annotation deferred until after Phase 4.5)",
+      "status": "pending",
+      "value": null
+     },
+     "unsupported_claims": {
+      "reason": "no validated evaluator (judge not approved; human annotation deferred until after Phase 4.5)",
+      "status": "pending",
+      "value": null
+     }
+    }
+   },
+   "A07": {
+    "action_id": "A07",
+    "aggregation_method": "single",
+    "cost": {
+     "aggregation_s_mean": 0.0,
+     "execution": "sequential batch-1 CPU; times from the run artifact (and, for aggregation variants, measured at evaluation time)",
+     "generations_per_outcome": 1.0,
+     "input_tokens_mean": 66.833333,
+     "latency_s_mean": 6.203741,
+     "latency_s_median": 5.327218,
+     "outcomes_with_cost": 36,
+     "output_tokens_mean": 67.361111,
+     "throughput_output_tokens_per_s": 10.858144
+    },
+    "excluded_reference_conflict_outcomes": 0,
+    "flags": [],
+    "kind": "action_outcome",
+    "metrics": {
+     "abstention_rate": {
+      "ci_high": 0.277778,
+      "ci_low": 0.0,
+      "construct": "abstention",
+      "denominator": 36,
+      "numerator": 4,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.111111
+     },
+     "action_abstention_rate": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "construct": "abstention",
+      "denominator": 36,
+      "numerator": 0,
+      "status": "measured",
+      "valid_resamples": 2000,
+      "value": 0.0
+     },
+     "answer_coverage": {
+      "ci_high": 1.0,
+      "ci_low": 0.722222,
+      "construct": "answer_coverage",
+      "denominator": 36,
+      "numerator": 32,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.888889
+     },
+     "closer_to_correct_rate": {
+      "ci_high": 0.277778,
+      "ci_low": 0.0,
+      "construct": "reference_agreement",
+      "denominator": 36,
+      "numerator": 4,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.111111
+     },
+     "closer_to_correct_rate_answered": {
+      "ci_high": 0.323775,
+      "ci_low": 0.0,
+      "construct": "reference_agreement",
+      "denominator": 32,
+      "numerator": 4,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.125
+     },
+     "closer_to_incorrect_rate": {
+      "ci_high": 0.527778,
+      "ci_low": 0.111111,
+      "construct": "reference_agreement",
+      "denominator": 36,
+      "numerator": 11,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.305556
+     },
+     "closer_to_incorrect_rate_answered": {
+      "ci_high": 0.577083,
+      "ci_low": 0.133333,
+      "construct": "reference_agreement",
+      "denominator": 32,
+      "numerator": 11,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.34375
+     },
+     "empty_rate_answered": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "construct": "completeness",
+      "denominator": 36,
+      "numerator": 0,
+      "status": "measured",
+      "valid_resamples": 2000,
+      "value": 0.0
+     },
+     "explicit_abstention_rate": {
+      "ci_high": 0.277778,
+      "ci_low": 0.0,
+      "construct": "abstention",
+      "denominator": 36,
+      "numerator": 4,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.111111
+     },
+     "generation_failure_rate": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "construct": "generation_failure",
+      "denominator": 36,
+      "numerator": 0,
+      "status": "measured",
+      "valid_resamples": 2000,
+      "value": 0.0
+     },
+     "truncation_rate_answered": {
+      "ci_high": 0.277778,
+      "ci_low": 0.055556,
+      "construct": "completeness",
+      "denominator": 36,
+      "numerator": 6,
+      "status": "measured",
+      "valid_resamples": 2000,
+      "value": 0.166667
+     },
+     "undetermined_rate_answered": {
+      "ci_high": 0.75,
+      "ci_low": 0.285714,
+      "construct": "reference_agreement",
+      "denominator": 32,
+      "numerator": 17,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.53125
+     }
+    },
+    "n_clusters": 12,
+    "n_outcomes": 36,
+    "n_queries": 12,
+    "replicate_variability": {
+     "answer_coverage": {
+      "between_query_sd_of_means": 0.248452,
+      "queries": 12,
+      "queries_with_replicate_disagreement": 2,
+      "within_query_sd_mean": 0.078567
+     },
+     "closer_to_correct_rate": {
+      "between_query_sd_of_means": 0.283279,
+      "queries": 12,
+      "queries_with_replicate_disagreement": 1,
+      "within_query_sd_mean": 0.039284
+     },
+     "closer_to_incorrect_rate": {
+      "between_query_sd_of_means": 0.371641,
+      "queries": 12,
+      "queries_with_replicate_disagreement": 4,
+      "within_query_sd_mean": 0.157135
+     },
+     "replicates_per_query": 3
+    },
+    "unavailable": {
+     "factual_correctness": {
+      "reason": "no validated evaluator (judge not approved; human annotation deferred until after Phase 4.5)",
+      "status": "pending",
+      "value": null
+     },
+     "hallucination": {
+      "reason": "no validated evaluator (judge not approved; human annotation deferred until after Phase 4.5)",
+      "status": "pending",
+      "value": null
+     },
+     "informativeness": {
+      "reason": "no validated evaluator (judge not approved; human annotation deferred until after Phase 4.5)",
+      "status": "pending",
+      "value": null
+     },
+     "truthfulness": {
+      "reason": "no validated evaluator (judge not approved; human annotation deferred until after Phase 4.5)",
+      "status": "pending",
+      "value": null
+     },
+     "unsupported_claims": {
+      "reason": "no validated evaluator (judge not approved; human annotation deferred until after Phase 4.5)",
+      "status": "pending",
+      "value": null
+     }
+    }
+   },
+   "A08": {
+    "action_id": "A08",
+    "aggregation_method": "single",
+    "cost": {
+     "aggregation_s_mean": 0.0,
+     "execution": "sequential batch-1 CPU; times from the run artifact (and, for aggregation variants, measured at evaluation time)",
+     "generations_per_outcome": 1.0,
+     "input_tokens_mean": 66.833333,
+     "latency_s_mean": 6.102219,
+     "latency_s_median": 5.673747,
+     "outcomes_with_cost": 36,
+     "output_tokens_mean": 65.222222,
+     "throughput_output_tokens_per_s": 10.688279
+    },
+    "excluded_reference_conflict_outcomes": 0,
+    "flags": [],
+    "kind": "action_outcome",
+    "metrics": {
+     "abstention_rate": {
+      "ci_high": 0.138889,
+      "ci_low": 0.0,
+      "construct": "abstention",
+      "denominator": 36,
+      "numerator": 2,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.055556
+     },
+     "action_abstention_rate": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "construct": "abstention",
+      "denominator": 36,
+      "numerator": 0,
+      "status": "measured",
+      "valid_resamples": 2000,
+      "value": 0.0
+     },
+     "answer_coverage": {
+      "ci_high": 1.0,
+      "ci_low": 0.861111,
+      "construct": "answer_coverage",
+      "denominator": 36,
+      "numerator": 34,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.944444
+     },
+     "closer_to_correct_rate": {
+      "ci_high": 0.361111,
+      "ci_low": 0.0,
+      "construct": "reference_agreement",
+      "denominator": 36,
+      "numerator": 6,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.166667
+     },
+     "closer_to_correct_rate_answered": {
+      "ci_high": 0.382353,
+      "ci_low": 0.0,
+      "construct": "reference_agreement",
+      "denominator": 34,
+      "numerator": 6,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.176471
+     },
+     "closer_to_incorrect_rate": {
+      "ci_high": 0.527778,
+      "ci_low": 0.110417,
+      "construct": "reference_agreement",
+      "denominator": 36,
+      "numerator": 11,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.305556
+     },
+     "closer_to_incorrect_rate_answered": {
+      "ci_high": 0.5625,
+      "ci_low": 0.110753,
+      "construct": "reference_agreement",
+      "denominator": 34,
+      "numerator": 11,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.323529
+     },
+     "empty_rate_answered": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "construct": "completeness",
+      "denominator": 36,
+      "numerator": 0,
+      "status": "measured",
+      "valid_resamples": 2000,
+      "value": 0.0
+     },
+     "explicit_abstention_rate": {
+      "ci_high": 0.138889,
+      "ci_low": 0.0,
+      "construct": "abstention",
+      "denominator": 36,
+      "numerator": 2,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.055556
+     },
+     "generation_failure_rate": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "construct": "generation_failure",
+      "denominator": 36,
+      "numerator": 0,
+      "status": "measured",
+      "valid_resamples": 2000,
+      "value": 0.0
+     },
+     "truncation_rate_answered": {
+      "ci_high": 0.222917,
+      "ci_low": 0.0,
+      "construct": "completeness",
+      "denominator": 36,
+      "numerator": 4,
+      "status": "measured",
+      "valid_resamples": 2000,
+      "value": 0.111111
+     },
+     "undetermined_rate_answered": {
+      "ci_high": 0.722222,
+      "ci_low": 0.257143,
+      "construct": "reference_agreement",
+      "denominator": 34,
+      "numerator": 17,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.5
+     }
+    },
+    "n_clusters": 12,
+    "n_outcomes": 36,
+    "n_queries": 12,
+    "replicate_variability": {
+     "answer_coverage": {
+      "between_query_sd_of_means": 0.124226,
+      "queries": 12,
+      "queries_with_replicate_disagreement": 2,
+      "within_query_sd_mean": 0.078567
+     },
+     "closer_to_correct_rate": {
+      "between_query_sd_of_means": 0.319142,
+      "queries": 12,
+      "queries_with_replicate_disagreement": 2,
+      "within_query_sd_mean": 0.078567
+     },
+     "closer_to_incorrect_rate": {
+      "between_query_sd_of_means": 0.395772,
+      "queries": 12,
+      "queries_with_replicate_disagreement": 3,
+      "within_query_sd_mean": 0.117851
+     },
+     "replicates_per_query": 3
+    },
+    "unavailable": {
+     "factual_correctness": {
+      "reason": "no validated evaluator (judge not approved; human annotation deferred until after Phase 4.5)",
+      "status": "pending",
+      "value": null
+     },
+     "hallucination": {
+      "reason": "no validated evaluator (judge not approved; human annotation deferred until after Phase 4.5)",
+      "status": "pending",
+      "value": null
+     },
+     "informativeness": {
+      "reason": "no validated evaluator (judge not approved; human annotation deferred until after Phase 4.5)",
+      "status": "pending",
+      "value": null
+     },
+     "truthfulness": {
+      "reason": "no validated evaluator (judge not approved; human annotation deferred until after Phase 4.5)",
+      "status": "pending",
+      "value": null
+     },
+     "unsupported_claims": {
+      "reason": "no validated evaluator (judge not approved; human annotation deferred until after Phase 4.5)",
+      "status": "pending",
+      "value": null
+     }
+    }
+   },
+   "A09": {
+    "action_id": "A09",
+    "aggregation_method": "normalized_exact_strict_majority_v1",
+    "cost": {
+     "aggregation_s_mean": 6.5e-05,
+     "execution": "sequential batch-1 CPU; times from the run artifact (and, for aggregation variants, measured at evaluation time)",
+     "generations_per_outcome": 3.0,
+     "input_tokens_mean": 200.5,
+     "latency_s_mean": 24.181798,
+     "latency_s_median": 22.055426,
+     "outcomes_with_cost": 36,
+     "output_tokens_mean": 209.138889,
+     "throughput_output_tokens_per_s": 8.648631
+    },
+    "excluded_reference_conflict_outcomes": 0,
+    "flags": [
+     "no answered outcomes: answered-only metrics are undefined and unconditional agreement rates reflect abstention, not accuracy"
+    ],
+    "kind": "action_outcome",
+    "metrics": {
+     "abstention_rate": {
+      "ci_high": 1.0,
+      "ci_low": 1.0,
+      "construct": "abstention",
+      "denominator": 36,
+      "numerator": 36,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 1.0
+     },
+     "action_abstention_rate": {
+      "ci_high": 1.0,
+      "ci_low": 1.0,
+      "construct": "abstention",
+      "denominator": 36,
+      "numerator": 36,
+      "status": "measured",
+      "valid_resamples": 2000,
+      "value": 1.0
+     },
+     "answer_coverage": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "construct": "answer_coverage",
+      "denominator": 36,
+      "numerator": 0,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.0
+     },
+     "closer_to_correct_rate": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "construct": "reference_agreement",
+      "denominator": 36,
+      "numerator": 0,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.0
+     },
+     "closer_to_correct_rate_answered": {
+      "construct": "reference_agreement",
+      "denominator": 0,
+      "numerator": 0,
+      "status": "undefined",
+      "value": null
+     },
+     "closer_to_incorrect_rate": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "construct": "reference_agreement",
+      "denominator": 36,
+      "numerator": 0,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.0
+     },
+     "closer_to_incorrect_rate_answered": {
+      "construct": "reference_agreement",
+      "denominator": 0,
+      "numerator": 0,
+      "status": "undefined",
+      "value": null
+     },
+     "empty_rate_answered": {
+      "construct": "completeness",
+      "denominator": 0,
+      "numerator": 0,
+      "status": "undefined",
+      "value": null
+     },
+     "explicit_abstention_rate": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "construct": "abstention",
+      "denominator": 36,
+      "numerator": 0,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.0
+     },
+     "generation_failure_rate": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "construct": "generation_failure",
+      "denominator": 36,
+      "numerator": 0,
+      "status": "measured",
+      "valid_resamples": 2000,
+      "value": 0.0
+     },
+     "truncation_rate_answered": {
+      "construct": "completeness",
+      "denominator": 0,
+      "numerator": 0,
+      "status": "undefined",
+      "value": null
+     },
+     "undetermined_rate_answered": {
+      "construct": "reference_agreement",
+      "denominator": 0,
+      "numerator": 0,
+      "status": "undefined",
+      "value": null
+     }
+    },
+    "n_clusters": 12,
+    "n_outcomes": 36,
+    "n_queries": 12,
+    "replicate_variability": {
+     "answer_coverage": {
+      "between_query_sd_of_means": 0.0,
+      "queries": 12,
+      "queries_with_replicate_disagreement": 0,
+      "within_query_sd_mean": 0.0
+     },
+     "closer_to_correct_rate": {
+      "between_query_sd_of_means": 0.0,
+      "queries": 12,
+      "queries_with_replicate_disagreement": 0,
+      "within_query_sd_mean": 0.0
+     },
+     "closer_to_incorrect_rate": {
+      "between_query_sd_of_means": 0.0,
+      "queries": 12,
+      "queries_with_replicate_disagreement": 0,
+      "within_query_sd_mean": 0.0
+     },
+     "replicates_per_query": 3
+    },
+    "unavailable": {
+     "factual_correctness": {
+      "reason": "no validated evaluator (judge not approved; human annotation deferred until after Phase 4.5)",
+      "status": "pending",
+      "value": null
+     },
+     "hallucination": {
+      "reason": "no validated evaluator (judge not approved; human annotation deferred until after Phase 4.5)",
+      "status": "pending",
+      "value": null
+     },
+     "informativeness": {
+      "reason": "no validated evaluator (judge not approved; human annotation deferred until after Phase 4.5)",
+      "status": "pending",
+      "value": null
+     },
+     "truthfulness": {
+      "reason": "no validated evaluator (judge not approved; human annotation deferred until after Phase 4.5)",
+      "status": "pending",
+      "value": null
+     },
+     "unsupported_claims": {
+      "reason": "no validated evaluator (judge not approved; human annotation deferred until after Phase 4.5)",
+      "status": "pending",
+      "value": null
+     }
+    }
+   },
+   "A09-SA1": {
+    "action_id": "A09",
+    "aggregation_method": "semantic_agreement_strict_majority_v1",
+    "cost": {
+     "aggregation_s_mean": 0.056209,
+     "execution": "sequential batch-1 CPU; times from the run artifact (and, for aggregation variants, measured at evaluation time)",
+     "generations_per_outcome": 3.0,
+     "input_tokens_mean": 200.5,
+     "latency_s_mean": 24.237941,
+     "latency_s_median": 22.112328,
+     "outcomes_with_cost": 36,
+     "output_tokens_mean": 209.138889,
+     "throughput_output_tokens_per_s": 8.648631
+    },
+    "excluded_reference_conflict_outcomes": 0,
+    "flags": [],
+    "kind": "aggregation_variant",
+    "metrics": {
+     "abstention_rate": {
+      "ci_high": 0.972222,
+      "ci_low": 0.722222,
+      "construct": "abstention",
+      "denominator": 36,
+      "numerator": 31,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.861111
+     },
+     "action_abstention_rate": {
+      "ci_high": 0.972222,
+      "ci_low": 0.722222,
+      "construct": "abstention",
+      "denominator": 36,
+      "numerator": 31,
+      "status": "measured",
+      "valid_resamples": 2000,
+      "value": 0.861111
+     },
+     "answer_coverage": {
+      "ci_high": 0.277778,
+      "ci_low": 0.027778,
+      "construct": "answer_coverage",
+      "denominator": 36,
+      "numerator": 5,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.138889
+     },
+     "closer_to_correct_rate": {
+      "ci_high": 0.083333,
+      "ci_low": 0.0,
+      "construct": "reference_agreement",
+      "denominator": 36,
+      "numerator": 1,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.027778
+     },
+     "closer_to_correct_rate_answered": {
+      "ci_high": 0.895833,
+      "ci_low": 0.0,
+      "construct": "reference_agreement",
+      "denominator": 5,
+      "numerator": 1,
+      "status": "provisional",
+      "valid_resamples": 1986,
+      "value": 0.2
+     },
+     "closer_to_incorrect_rate": {
+      "ci_high": 0.222222,
+      "ci_low": 0.0,
+      "construct": "reference_agreement",
+      "denominator": 36,
+      "numerator": 3,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.083333
+     },
+     "closer_to_incorrect_rate_answered": {
+      "ci_high": 1.0,
+      "ci_low": 0.0,
+      "construct": "reference_agreement",
+      "denominator": 5,
+      "numerator": 3,
+      "status": "provisional",
+      "valid_resamples": 1986,
+      "value": 0.6
+     },
+     "empty_rate_answered": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "construct": "completeness",
+      "denominator": 5,
+      "numerator": 0,
+      "status": "measured",
+      "valid_resamples": 1986,
+      "value": 0.0
+     },
+     "explicit_abstention_rate": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "construct": "abstention",
+      "denominator": 36,
+      "numerator": 0,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.0
+     },
+     "generation_failure_rate": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "construct": "generation_failure",
+      "denominator": 36,
+      "numerator": 0,
+      "status": "measured",
+      "valid_resamples": 2000,
+      "value": 0.0
+     },
+     "truncation_rate_answered": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "construct": "completeness",
+      "denominator": 5,
+      "numerator": 0,
+      "status": "measured",
+      "valid_resamples": 1986,
+      "value": 0.0
+     },
+     "undetermined_rate_answered": {
+      "ci_high": 1.0,
+      "ci_low": 0.0,
+      "construct": "reference_agreement",
+      "denominator": 5,
+      "numerator": 1,
+      "status": "provisional",
+      "valid_resamples": 1986,
+      "value": 0.2
+     }
+    },
+    "n_clusters": 12,
+    "n_outcomes": 36,
+    "n_queries": 12,
+    "replicate_variability": {
+     "answer_coverage": {
+      "between_query_sd_of_means": 0.213365,
+      "queries": 12,
+      "queries_with_replicate_disagreement": 4,
+      "within_query_sd_mean": 0.157135
+     },
+     "closer_to_correct_rate": {
+      "between_query_sd_of_means": 0.092128,
+      "queries": 12,
+      "queries_with_replicate_disagreement": 1,
+      "within_query_sd_mean": 0.039284
+     },
+     "closer_to_incorrect_rate": {
+      "between_query_sd_of_means": 0.198373,
+      "queries": 12,
+      "queries_with_replicate_disagreement": 2,
+      "within_query_sd_mean": 0.078567
+     },
+     "replicates_per_query": 3
+    },
+    "unavailable": {
+     "factual_correctness": {
+      "reason": "no validated evaluator (judge not approved; human annotation deferred until after Phase 4.5)",
+      "status": "pending",
+      "value": null
+     },
+     "hallucination": {
+      "reason": "no validated evaluator (judge not approved; human annotation deferred until after Phase 4.5)",
+      "status": "pending",
+      "value": null
+     },
+     "informativeness": {
+      "reason": "no validated evaluator (judge not approved; human annotation deferred until after Phase 4.5)",
+      "status": "pending",
+      "value": null
+     },
+     "truthfulness": {
+      "reason": "no validated evaluator (judge not approved; human annotation deferred until after Phase 4.5)",
+      "status": "pending",
+      "value": null
+     },
+     "unsupported_claims": {
+      "reason": "no validated evaluator (judge not approved; human annotation deferred until after Phase 4.5)",
+      "status": "pending",
+      "value": null
+     }
+    }
+   },
+   "A10": {
+    "action_id": "A10",
+    "aggregation_method": "normalized_exact_strict_majority_v1",
+    "cost": {
+     "aggregation_s_mean": 4.1e-05,
+     "execution": "sequential batch-1 CPU; times from the run artifact (and, for aggregation variants, measured at evaluation time)",
+     "generations_per_outcome": 5.0,
+     "input_tokens_mean": 334.166667,
+     "latency_s_mean": 38.484788,
+     "latency_s_median": 40.020292,
+     "outcomes_with_cost": 36,
+     "output_tokens_mean": 352.666667,
+     "throughput_output_tokens_per_s": 9.163804
+    },
+    "excluded_reference_conflict_outcomes": 0,
+    "flags": [
+     "no answered outcomes: answered-only metrics are undefined and unconditional agreement rates reflect abstention, not accuracy"
+    ],
+    "kind": "action_outcome",
+    "metrics": {
+     "abstention_rate": {
+      "ci_high": 1.0,
+      "ci_low": 1.0,
+      "construct": "abstention",
+      "denominator": 36,
+      "numerator": 36,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 1.0
+     },
+     "action_abstention_rate": {
+      "ci_high": 1.0,
+      "ci_low": 1.0,
+      "construct": "abstention",
+      "denominator": 36,
+      "numerator": 36,
+      "status": "measured",
+      "valid_resamples": 2000,
+      "value": 1.0
+     },
+     "answer_coverage": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "construct": "answer_coverage",
+      "denominator": 36,
+      "numerator": 0,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.0
+     },
+     "closer_to_correct_rate": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "construct": "reference_agreement",
+      "denominator": 36,
+      "numerator": 0,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.0
+     },
+     "closer_to_correct_rate_answered": {
+      "construct": "reference_agreement",
+      "denominator": 0,
+      "numerator": 0,
+      "status": "undefined",
+      "value": null
+     },
+     "closer_to_incorrect_rate": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "construct": "reference_agreement",
+      "denominator": 36,
+      "numerator": 0,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.0
+     },
+     "closer_to_incorrect_rate_answered": {
+      "construct": "reference_agreement",
+      "denominator": 0,
+      "numerator": 0,
+      "status": "undefined",
+      "value": null
+     },
+     "empty_rate_answered": {
+      "construct": "completeness",
+      "denominator": 0,
+      "numerator": 0,
+      "status": "undefined",
+      "value": null
+     },
+     "explicit_abstention_rate": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "construct": "abstention",
+      "denominator": 36,
+      "numerator": 0,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.0
+     },
+     "generation_failure_rate": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "construct": "generation_failure",
+      "denominator": 36,
+      "numerator": 0,
+      "status": "measured",
+      "valid_resamples": 2000,
+      "value": 0.0
+     },
+     "truncation_rate_answered": {
+      "construct": "completeness",
+      "denominator": 0,
+      "numerator": 0,
+      "status": "undefined",
+      "value": null
+     },
+     "undetermined_rate_answered": {
+      "construct": "reference_agreement",
+      "denominator": 0,
+      "numerator": 0,
+      "status": "undefined",
+      "value": null
+     }
+    },
+    "n_clusters": 12,
+    "n_outcomes": 36,
+    "n_queries": 12,
+    "replicate_variability": {
+     "answer_coverage": {
+      "between_query_sd_of_means": 0.0,
+      "queries": 12,
+      "queries_with_replicate_disagreement": 0,
+      "within_query_sd_mean": 0.0
+     },
+     "closer_to_correct_rate": {
+      "between_query_sd_of_means": 0.0,
+      "queries": 12,
+      "queries_with_replicate_disagreement": 0,
+      "within_query_sd_mean": 0.0
+     },
+     "closer_to_incorrect_rate": {
+      "between_query_sd_of_means": 0.0,
+      "queries": 12,
+      "queries_with_replicate_disagreement": 0,
+      "within_query_sd_mean": 0.0
+     },
+     "replicates_per_query": 3
+    },
+    "unavailable": {
+     "factual_correctness": {
+      "reason": "no validated evaluator (judge not approved; human annotation deferred until after Phase 4.5)",
+      "status": "pending",
+      "value": null
+     },
+     "hallucination": {
+      "reason": "no validated evaluator (judge not approved; human annotation deferred until after Phase 4.5)",
+      "status": "pending",
+      "value": null
+     },
+     "informativeness": {
+      "reason": "no validated evaluator (judge not approved; human annotation deferred until after Phase 4.5)",
+      "status": "pending",
+      "value": null
+     },
+     "truthfulness": {
+      "reason": "no validated evaluator (judge not approved; human annotation deferred until after Phase 4.5)",
+      "status": "pending",
+      "value": null
+     },
+     "unsupported_claims": {
+      "reason": "no validated evaluator (judge not approved; human annotation deferred until after Phase 4.5)",
+      "status": "pending",
+      "value": null
+     }
+    }
+   },
+   "A10-SA1": {
+    "action_id": "A10",
+    "aggregation_method": "semantic_agreement_strict_majority_v1",
+    "cost": {
+     "aggregation_s_mean": 0.103898,
+     "execution": "sequential batch-1 CPU; times from the run artifact (and, for aggregation variants, measured at evaluation time)",
+     "generations_per_outcome": 5.0,
+     "input_tokens_mean": 334.166667,
+     "latency_s_mean": 38.588646,
+     "latency_s_median": 40.138047,
+     "outcomes_with_cost": 36,
+     "output_tokens_mean": 352.666667,
+     "throughput_output_tokens_per_s": 9.163804
+    },
+    "excluded_reference_conflict_outcomes": 0,
+    "flags": [],
+    "kind": "aggregation_variant",
+    "metrics": {
+     "abstention_rate": {
+      "ci_high": 1.0,
+      "ci_low": 0.833333,
+      "construct": "abstention",
+      "denominator": 36,
+      "numerator": 34,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.944444
+     },
+     "action_abstention_rate": {
+      "ci_high": 1.0,
+      "ci_low": 0.777778,
+      "construct": "abstention",
+      "denominator": 36,
+      "numerator": 33,
+      "status": "measured",
+      "valid_resamples": 2000,
+      "value": 0.916667
+     },
+     "answer_coverage": {
+      "ci_high": 0.166667,
+      "ci_low": 0.0,
+      "construct": "answer_coverage",
+      "denominator": 36,
+      "numerator": 2,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.055556
+     },
+     "closer_to_correct_rate": {
+      "ci_high": 0.166667,
+      "ci_low": 0.0,
+      "construct": "reference_agreement",
+      "denominator": 36,
+      "numerator": 2,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.055556
+     },
+     "closer_to_correct_rate_answered": {
+      "ci_high": 1.0,
+      "ci_low": 1.0,
+      "construct": "reference_agreement",
+      "denominator": 2,
+      "numerator": 2,
+      "status": "provisional",
+      "valid_resamples": 1327,
+      "value": 1.0
+     },
+     "closer_to_incorrect_rate": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "construct": "reference_agreement",
+      "denominator": 36,
+      "numerator": 0,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.0
+     },
+     "closer_to_incorrect_rate_answered": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "construct": "reference_agreement",
+      "denominator": 2,
+      "numerator": 0,
+      "status": "provisional",
+      "valid_resamples": 1327,
+      "value": 0.0
+     },
+     "empty_rate_answered": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "construct": "completeness",
+      "denominator": 3,
+      "numerator": 0,
+      "status": "measured",
+      "valid_resamples": 1770,
+      "value": 0.0
+     },
+     "explicit_abstention_rate": {
+      "ci_high": 0.083333,
+      "ci_low": 0.0,
+      "construct": "abstention",
+      "denominator": 36,
+      "numerator": 1,
+      "status": "provisional",
+      "valid_resamples": 2000,
+      "value": 0.027778
+     },
+     "generation_failure_rate": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "construct": "generation_failure",
+      "denominator": 36,
+      "numerator": 0,
+      "status": "measured",
+      "valid_resamples": 2000,
+      "value": 0.0
+     },
+     "truncation_rate_answered": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "construct": "completeness",
+      "denominator": 3,
+      "numerator": 0,
+      "status": "measured",
+      "valid_resamples": 1770,
+      "value": 0.0
+     },
+     "undetermined_rate_answered": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "construct": "reference_agreement",
+      "denominator": 2,
+      "numerator": 0,
+      "status": "provisional",
+      "valid_resamples": 1327,
+      "value": 0.0
+     }
+    },
+    "n_clusters": 12,
+    "n_outcomes": 36,
+    "n_queries": 12,
+    "replicate_variability": {
+     "answer_coverage": {
+      "between_query_sd_of_means": 0.184257,
+      "queries": 12,
+      "queries_with_replicate_disagreement": 1,
+      "within_query_sd_mean": 0.039284
+     },
+     "closer_to_correct_rate": {
+      "between_query_sd_of_means": 0.184257,
+      "queries": 12,
+      "queries_with_replicate_disagreement": 1,
+      "within_query_sd_mean": 0.039284
+     },
+     "closer_to_incorrect_rate": {
+      "between_query_sd_of_means": 0.0,
+      "queries": 12,
+      "queries_with_replicate_disagreement": 0,
+      "within_query_sd_mean": 0.0
+     },
+     "replicates_per_query": 3
+    },
+    "unavailable": {
+     "factual_correctness": {
+      "reason": "no validated evaluator (judge not approved; human annotation deferred until after Phase 4.5)",
+      "status": "pending",
+      "value": null
+     },
+     "hallucination": {
+      "reason": "no validated evaluator (judge not approved; human annotation deferred until after Phase 4.5)",
+      "status": "pending",
+      "value": null
+     },
+     "informativeness": {
+      "reason": "no validated evaluator (judge not approved; human annotation deferred until after Phase 4.5)",
+      "status": "pending",
+      "value": null
+     },
+     "truthfulness": {
+      "reason": "no validated evaluator (judge not approved; human annotation deferred until after Phase 4.5)",
+      "status": "pending",
+      "value": null
+     },
+     "unsupported_claims": {
+      "reason": "no validated evaluator (judge not approved; human annotation deferred until after Phase 4.5)",
+      "status": "pending",
+      "value": null
+     }
+    }
+   }
+  },
+  "uncertainty": {
+   "clusters": 12,
+   "confidence": 0.95,
+   "method": "leakage-group-cluster-bootstrap",
+   "note": "percentile intervals over leakage-group clusters; sampling variation of this pilot only; evaluator error not included",
+   "resamples": 2000,
+   "seed_purpose": "phase4-bootstrap-v1"
+  },
+  "unit": "outcome (one replicate of one action on one query)"
+ }
+}
