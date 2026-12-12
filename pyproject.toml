@@ -34,6 +34,17 @@ embeddings = [
     "numpy>=1.26,<3",
 ]
 
+# Phase 3: frozen generative LLM inference with Hugging Face Transformers on
+# PyTorch (CPU wheels from the official PyTorch CPU index, as for embeddings).
+# No CUDA packages, no quantisation libraries, no serving frameworks. A GPU
+# installation is a separate, documented environment (docs/inference/).
+inference = [
+    "torch>=2.6",
+    "transformers>=5,<6",
+    "safetensors>=0.4",
+    "numpy>=1.26,<3",
+]
+
 [project.scripts]
 cqdp = "cqdp.cli:main"
 
@@ -81,13 +92,15 @@ ignore_missing_imports = true
 # (core-only installs, or installs without the embeddings extra), and wordfreq and
 # sentence-transformers ship no complete type information.
 module = ["spacy", "spacy.*", "wordfreq", "wordfreq.*", "torch", "torch.*",
-          "sentence_transformers", "sentence_transformers.*", "numpy", "numpy.*"]
+          "sentence_transformers", "sentence_transformers.*", "numpy", "numpy.*",
+          "transformers", "transformers.*", "safetensors", "safetensors.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 markers = [
     "resources: needs the fetched and verified spaCy model or sentence encoder (skipped otherwise)",
+    "llm: needs the fetched and verified Qwen2.5-0.5B-Instruct checkpoint (skipped otherwise)",
 ]
 addopts = [
     "-ra",

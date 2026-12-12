@@ -1,0 +1,34 @@
+# Phase 3 engineering smoke test (CPU). Original training questions only. Outputs
+# are engineering artifacts: no hallucination scoring and no research conclusion.
+schema_version: 1
+experiment_id: phase3-smoke-qwen05-v1
+kind: engineering_smoke
+model_spec: configs/models/qwen2.5-0.5b-instruct.yaml
+prompt: configs/prompts/qa_v1.yaml
+core_actions: configs/decoding/core_v1.yaml
+extended_actions: configs/decoding/extended_v1.yaml
+actions: [A01, A02, A03, A04, A05, A06, A07, A08, A09, A10]
+query_source: original
+partition: train
+selection:
+  # One item per leakage group, categories visited round-robin (the Phase 2
+  # pilot method) with its own seed purpose; items with unresolved references
+  # (O19) are excluded before selection.
+  method: cqdp-pilot-category-round-robin-v1
+  size: 12
+  seed_purpose: phase3-smoke-queries-v1
+  exclude_unresolved_references: true
+replicates:
+  deterministic: 1
+  stochastic: 3
+seed_namespace: phase3-generation-v1
+execution:
+  backend: transformers
+  device: cpu
+  dtype: float32
+  quantization: none
+  batch_size: 1
+  max_new_tokens: 128
+  context_limit: 4096
+  warmup_generations: 1
+  num_threads: null

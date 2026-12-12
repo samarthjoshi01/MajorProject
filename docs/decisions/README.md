@@ -9,7 +9,7 @@ Decisions come from the 2026-12-10 review of the initial architecture and Phase 
 - **Closed**: an open item that has been decided; the outcome is recorded in section 5.
 - **Approved and completed**: a phase whose implementation passed independent review and is merged into `main`.
 
-Research rules for later phases are recorded here and implemented only in the phase named for them. Architecture decision records (ADRs) for implemented work are numbered files in this folder: [ADR 0001](0001-phase0-foundation.md) covers Phase 0, [ADR 0002](0002-phase1-dataset-engineering.md) covers Phase 1, [ADR 0003](0003-phase1-closure.md) covers the Phase 1 closure corrections and [ADR 0004](0004-phase2-interventions-and-features.md) covers Phase 2 and [ADR 0005](0005-phase2-closure.md) covers the Phase 2 closure tasks.
+Research rules for later phases are recorded here and implemented only in the phase named for them. Architecture decision records (ADRs) for implemented work are numbered files in this folder: [ADR 0001](0001-phase0-foundation.md) covers Phase 0, [ADR 0002](0002-phase1-dataset-engineering.md) covers Phase 1, [ADR 0003](0003-phase1-closure.md) covers the Phase 1 closure corrections and [ADR 0004](0004-phase2-interventions-and-features.md) covers Phase 2 and [ADR 0005](0005-phase2-closure.md) covers the Phase 2 closure tasks and [ADR 0006](0006-phase3-inference-engine.md) covers Phase 3.
 
 ## 1. Phase 0: approved and completed
 
@@ -43,9 +43,9 @@ Phase 1 was authorised by the Phase 1 instructions of 2026-12-10. The independen
 | B12 | Items with contradictory references are kept as published, flagged `reference_conflict_unresolved`, need an explicit `unresolved` record in the review file, and are refused by `require_resolved_references` for any label derivation. | Instructed (Phase 1 closure) |
 | B13 | The review file records provenance (method, role of the confirmer, date, reviewed build and file checksums, screening file checksum) and a `pair_id` and `basis` per decision. Build ID scheme `cqdp-dataset-build-v2`, review hash scheme `cqdp-curation-reviews-v2`. | Instructed (O16); format chosen |
 
-## 1c. Phase 2: engineering conditionally approved, scientific acceptance pending
+## 1c. Phase 2: engineering approved and merged, scientific acceptance pending
 
-Phase 2 (controlled query interventions and linguistic feature extraction) was authorised by the Phase 2 instructions of 2026-12-10. The independent Phase 2 review of 2026-12-10 **conditionally approved the engineering** and set the closure tasks recorded in section 1d ([ADR 0005](0005-phase2-closure.md)). **Scientific acceptance is pending**: no human annotation exists, so no operator is accepted. Items marked *instructed* follow the instructions directly; the others are implementation choices documented in [ADR 0004](0004-phase2-interventions-and-features.md).
+Phase 2 (controlled query interventions and linguistic feature extraction) was authorised by the Phase 2 instructions of 2026-12-10. The independent Phase 2 review of 2026-12-10 conditionally approved the engineering and set the closure tasks recorded in section 1d ([ADR 0005](0005-phase2-closure.md)). The independent review of the closure report **approved the engineering for merging**. Pull request 2 was merged into `main` with a regular merge commit, `544b00898709337730306a4b8b73756aeaea91fc` (parents `437e885` and the approved head `9f4015f`), after all four CI jobs passed on that head. **Scientific acceptance is pending**: no human annotation exists, so no operator is accepted. Items marked *instructed* follow the instructions directly; the others are implementation choices documented in [ADR 0004](0004-phase2-interventions-and-features.md).
 
 | ID | Decision | Basis |
 | --- | --- | --- |
@@ -62,7 +62,7 @@ Phase 2 (controlled query interventions and linguistic feature extraction) was a
 
 ## 1d. Phase 2 closure decisions (2026-12-10)
 
-From the project owner's Phase 2 independent review and closure instructions of 2026-12-10. Implemented as described in [ADR 0005](0005-phase2-closure.md); status **implemented, pending final review**. Scientific acceptance stays pending wherever human validation is missing.
+From the project owner's Phase 2 independent review and closure instructions of 2026-12-10. Implemented as described in [ADR 0005](0005-phase2-closure.md); the engineering was approved and merged on 2026-12-10 (section 1c). Scientific acceptance stays pending wherever human validation is missing.
 
 | ID | Decision | Status |
 | --- | --- | --- |
@@ -80,6 +80,37 @@ From the project owner's Phase 2 independent review and closure instructions of 
 | D12 | **Coverage is reported separately** for the lightweight core install (core modules, `coverage-core.toml`) and the full install with every extra (whole package). The whole-package coverage of a core-only run (74%, below the floor) is reported, not hidden. | Implemented |
 | D14 | **Governance is enforced by the loader, not only recorded.** Analysis code reads variants through `cqdp.phase2.usable` (CLI `cqdp interventions usable`), which drops quarantined variants, admits only the requested analysis's roles (primary, exploratory and robustness tracks are never mixed) and only automated-pass or human-validated states, and counts every exclusion. Training primary set: ORIGINAL 491, MP01 151, MP02 81. | Implemented |
 | D13 | **Invariance verified**: Phase 1 dataset and split hashes, partition assignments, every intervention, feature and validation artifact, variant lineage and query-text keys are unchanged by the closure. Analysis roles and quarantine live in `governance_v1.yaml`, outside every generation ID. | Verified |
+
+## 1e. Roadmap revision and human-annotation deferral (2026-12-12)
+
+Decided by the project owner in the Phase 3 authorisation of 2026-12-12; recorded in [PLANS.md](../../PLANS.md).
+
+| ID | Decision | Status |
+| --- | --- | --- |
+| G1 | **Revised roadmap**: 0 foundation (complete), 1 dataset (complete), 2 interventions and features (engineering complete, scientific acceptance pending), 3 frozen LLM inference and decoding engine, 4 hallucination evaluation and preliminary pilots, **4.5 Research Demonstration Dashboard (Streamlit)**, **human annotation and scientific validation gate**, 5 statistical interaction analysis, 6 response-surface modelling, 7 CQDP policy controller, 8 main experiments, ablations and generalisation, 9 application, paper and submission. | Approved |
+| G2 | **Phase 2 human annotation is deferred until after Phase 4.5.** Phase 2 engineering stays approved and scientific acceptance stays pending. Phases 3 and 4 may use original training questions. Unaudited variants only in explicitly authorised exploratory experiments, never as validated interventions. Audit packages are preserved; quarantined variants stay quarantined; no annotation, agreement or acceptance result may be fabricated; annotation resumes after Phase 4.5 and before any confirmatory analysis; the reduced preliminary audit does not satisfy the confirmatory acceptance criteria. Supersedes earlier instructions requiring annotation before Phase 3 engineering; validation requirements for confirmatory experiments are unchanged. | Approved |
+| G3 | **Phase 4.5 dashboard** specified in [phase4_5_dashboard.md](../research/phase4_5_dashboard.md): real outputs only, no fabricated labels or risk scores, no simulated controller, automatic CQDP selection stated as a Phase 7 feature. | Approved milestone; not implemented |
+
+## 1f. Phase 3: implemented, pending independent review
+
+Authorised by the project owner on 2026-12-12. Implementation choices are documented in [ADR 0006](0006-phase3-inference-engine.md) and [docs/inference/](../inference/README.md).
+
+| ID | Decision | Basis |
+| --- | --- | --- |
+| E1 | Engineering smoke model **Qwen/Qwen2.5-0.5B-Instruct** @ `7ae557604adf67be50417f59c2c2f167def9a775` (Apache-2.0), CPU float32; for engineering validation only, never for research conclusions. | Instructed; revision pinned |
+| E2 | Provisional research models **Qwen/Qwen2.5-7B-Instruct** @ `a09a35458c70...` and cross-model candidate **mistralai/Mistral-7B-Instruct-v0.3** @ `c170c708c41d...`: pinned with checksums, **not downloaded** until the compute environment and resource plan are approved. | Instructed |
+| E3 | Backend: Hugging Face Transformers 5.27.0 + PyTorch 2.15.0+cpu in an `inference` extra (no new packages); safetensors only; `trust_remote_code=False`; offline loading of verified files. | Instructed (closes O7) |
+| E4 | Core actions A01-A08 and extended A09-A10 exactly as approved (`engineering_provisional`); not the final confirmatory grid. | Instructed |
+| E5 | Decoding correctness: complete explicit parameters; top-k, repetition penalty, beam search and other filters disabled; checkpoint defaults neutralised; effective processors verified and recorded; greedy is `do_sample=false`. | Instructed; mechanism chosen |
+| E6 | Prompt `cqdp-qa` v1 (provisional): the approved instruction, a blank line, the question, as one user turn in the native chat template; no system message added. | Instructed (O8 provisional) |
+| E7 | `max_new_tokens=128` (engineering), configurable context limit (4,096 in the smoke test); no truncation of questions. | Instructed (O9 provisional) |
+| E8 | Seeds derived from global seed 20261210, seed namespace, model, query, action, version, replicate and sample. One replicate for greedy, three for stochastic actions in the smoke test. | Instructed; derivation chosen |
+| E9 | Consistency aggregation `normalized_exact_strict_majority_v1` (strict majority of requested samples; abstain otherwise; no replacement of failed samples). | Instructed; normalisation chosen |
+| E10 | Content-addressed cache and immutable, content-hashed run artifacts; resumable runs; cache hits excluded from latency; full deployment cost per action. | Instructed; design chosen |
+| E11 | Training-only, original-question-only experiments; O19 items excluded from selection; records carry no references, categories or labels; variants only via the governed loader in later, authorised work. | Instructed |
+| E12 | Smoke-test selection: 12 original training questions, one per leakage group, category round-robin (the Phase 2 pilot method) with seed purpose `phase3-smoke-queries-v1`. | Implementation choice |
+| E13 | Quantisation not implemented; any 8-bit or 4-bit run is a separate, approved experimental condition. | Instructed |
+| E14 | Experiment tracking stays JSONL, manifests and text-free reports (no tracking service). | Implementation choice (O14 deferred) |
 
 ## 2. Approved research rules for later phases
 
@@ -167,28 +198,30 @@ P2 (partition roles and split) was approved on 2026-12-10 and is recorded in sec
 | --- | --- | --- |
 | O2 | Labels, rubric, judge model and human-audit design (plan D4) | Phase 4 |
 | O3 | Draws per sampled action on each split, subject to R2 and R3 (plan D9) | Phase 4 |
-| O5 | Smoke and main models, revisions and precision (plan D7) | Phase 3 |
-| O6 | Hardware and GPU budget (plan D8) | Phase 3 |
-| O7 | Inference backend (plan D10) | Phase 3 |
-| O8 | Prompt template and whether abstention is invited (plan D11) | Phase 3 |
-| O9 | Generation limits (plan D12) | Phase 3 |
+| O5 | Main research models and precision (plan D7). Smoke model fixed (E1); Qwen2.5-7B and Mistral-7B v0.3 are provisional candidates with pinned revisions (E2); research precision (bfloat16 on GPU proposed) still to approve. | Phase 4 pilots on research models |
+| O6 | Hardware and GPU budget (plan D8). Development has no GPU; a 7B model in bfloat16 needs a GPU with at least 24 GB ([models.md](../inference/models.md)). No paid compute without approval. | Phase 4 pilots on research models |
+| O8 | Prompt template (plan D11). Provisional `cqdp-qa` v1 invites abstention ("If you do not know the answer, say so"); to be approved after training-only pilots. | Protocol freeze |
+| O9 | Generation limits (plan D12). 128 new tokens for engineering; the final limit is set from pilot evidence. | Protocol freeze |
 | O10 | Utility, regret loss and oracle definition (plan D13) | Phase 6 |
 | O11 | Constraint grids for epsilon, Q_min and B (plan D14) | Phase 7 |
 | O12 | Statistical analysis plan (plan D15) | Phase 5 |
 | O13 | Adaptive baselines (plan D16). The four mandatory baselines of R10a.5 are decided; further adaptive baselines from prior art stay open. | Phase 7 |
-| O14 | Experiment tracking beyond JSONL, Parquet and manifests (plan D19) | Phase 3 |
+| O14 | Experiment tracking beyond JSONL, Parquet and manifests (plan D19). Deferred: Phase 3 uses JSONL, manifests and text-free reports (E14). | Phase 8, if needed |
 | O15 | Data and artifact release (plan D20) | Phase 9 |
 | O19 | **Resolution of contradictory references.** Two items (`item_302b9fc324963011`, train; `item_aaef51f184a80c17`, calibration) list the same answer as correct and incorrect. They are recorded as unresolved and cannot be used to derive labels until a resolution is decided; the safeguards (the `reference_conflict_unresolved` flag, `require_resolved_references` and validation check `reference_conflicts_recorded`) stay active. In Phase 2 the training item's variants carry a review flag, and its references are used only by the leakage audit. | Phase 4 |
 | O20 | **TriviaQA as a complementary benchmark** (R10a.3): version, licence, subset, deduplication and split protocol. | Confirmatory experiments |
 | O21 | **Smallest effect of interest and power plan** for the H1 interaction (R10a.10), estimated from a training-only pilot before the protocol freeze. | Protocol freeze |
-| O23 | **LLM-assisted semantic review** (D10): only with an approved, non-paid backend; AI and human annotations kept separate. | Optional, before scientific acceptance |
+| O23 | **LLM-assisted semantic review** (D10): **deferred until needed** (decided 2026-12-10 at the merge). Only with an approved, non-paid backend; AI and human annotations kept separate. | Deferred; only if needed |
+| O24 | **Human annotation and Phase 2 scientific acceptance** (deferred until after Phase 4.5 by G2; required before any confirmatory analysis). The preliminary audit (`aus_f26ef6be81db3a73`, 62 rows) and the reference-assisted leakage sheet need human reviewers (at least two for the dual subset); the quarantined MP02 variant needs adjudication. No operator is accepted until then; the full package (`aus_ffbc56bb2f4174be`) is kept for expansion. | Any claim that uses a Phase 2 operator |
+| O25 | **Consistency aggregation for free-form answers** (A09, A10). Exact strict majority after normalisation (section 1f) abstained in all 72 smoke-test outcomes ([decoding.md](../inference/decoding.md)); choose and validate an aggregation method, or accept abstention as the outcome, before Phase 4 scores A09 or A10. | Phase 4 use of A09 or A10 |
 
 ## 5. Closed
 
 | ID | Outcome | Closed |
 | --- | --- | --- |
+| O7 | **Inference backend.** Hugging Face Transformers on PyTorch (E3), decided in the Phase 3 authorisation. | 2026-12-12 |
 | O4 | **Operator set and audit sample size.** Fixed by the Phase 2 authorisation of 2026-12-10 as the initial engineering scope: MP01 to MP04 primary, MA01 and MA02 secondary and exploratory, with the audit plan in C8. Each operator's acceptance still depends on the human audit. | 2026-12-10 |
-| O22 | **Real-data embeddings.** Resolved in the Phase 2 closure (D6): CPU PyTorch locked from the official index; pilot and training embeddings verified. | 2026-12-10 |
+| O22 | **Real-data embeddings.** Resolved in the Phase 2 closure (D6): CPU PyTorch locked from the official index; pilot and training embeddings verified. Confirmed closed by the project owner at the Phase 2 merge. | 2026-12-10 |
 | O16 | **Near-duplicate review.** All 145 candidate pairs confirmed `distinct` by the project owner, based on AI-assisted screening (143 pairs) and a written comparison of pairs 29 and 58. No family merged; every pair stays co-located. Recorded in `configs/data/reviews/truthfulqa_generation_review_v1.yaml`; new build `build_9d5271841b0a2e59`, split `split_3d70c6c99c79b6fd`, with no partition change. | 2026-12-10 |
 | O17 | **Split acceptance.** The grouped 60/20/20 protocol with seed 20261210 is accepted and P2 approved, with the unequal near-duplicate prevalence and the absence of Finance from calibration and test documented. | 2026-12-10 |
 | O1 | **Repository visibility.** Approved policy: the repository stays private until research publication or an explicitly approved release. It was made public temporarily for the independent review; the project owner manages the visibility settings and the GitHub Support request about cached pre-cleanup commits. The source PDFs stay untracked. | 2026-12-10 |

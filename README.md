@@ -2,14 +2,14 @@
 
 CQDP is a final-year research project on hallucination-resistant LLM generation. It studies whether controlled linguistic properties of a query change the hallucination, quality and compute trade-offs of decoding actions on a frozen LLM, and whether a lightweight constrained selector can exploit that on unseen queries.
 
-**Status: Phase 0 (foundation) and Phase 1 (dataset engineering) approved and completed, merged into `main` on 2026-12-10. Phase 2 (controlled query interventions and linguistic features) is implemented on branch `phase-2-interventions-and-features`; its engineering was conditionally approved in the independent review of 2026-12-10 and the closure tasks are done ([ADR 0005](docs/decisions/0005-phase2-closure.md)). Its human audit has not started, so no operator is scientifically accepted. Phase 3 has not started.** The TruthfulQA pipeline builds a versioned, deduplicated dataset with a leakage-safe train, calibration and test split. Phase 2 adds rule-based query variants for the training partition, 38 interpretable query features, frozen MiniLM sentence embeddings, automated semantic, manipulation and answer-leakage checks, and blind human-audit packages (a preliminary 62-row audit and the full 312-row plan). No model output, experiment or result exists yet. Publication novelty is not established ([R10 literature audit](docs/literature/README.md)). The research design is in [`docs/research/`](docs/research/), the milestone plan in [`PLANS.md`](PLANS.md), working rules in [`AGENTS.md`](AGENTS.md) and approved versus provisional decisions in [`docs/decisions/`](docs/decisions/README.md).
+**Status: Phase 0 (foundation) and Phase 1 (dataset engineering) approved and completed, merged into `main` on 2026-12-10. Phase 2 (controlled query interventions and linguistic features): engineering approved and merged into `main` on 2026-12-10 ([ADR 0005](docs/decisions/0005-phase2-closure.md)); scientific acceptance is pending because the human audit has not started, so no operator is accepted. Phase 3 (frozen LLM inference and decoding engine) is implemented on branch `phase-3-llm-inference-engine` and pending independent review ([ADR 0006](docs/decisions/0006-phase3-inference-engine.md)); human annotation is deferred until after Phase 4.5 ([PLANS.md](PLANS.md)).** The TruthfulQA pipeline builds a versioned, deduplicated dataset with a leakage-safe train, calibration and test split. Phase 2 adds rule-based query variants for the training partition, 38 interpretable query features, frozen MiniLM sentence embeddings, automated semantic, manipulation and answer-leakage checks, and blind human-audit packages (a preliminary 62-row audit and the full 312-row plan). Phase 3 adds a reproducible inference engine for frozen open-weight LLMs (Hugging Face Transformers on CPU PyTorch) with the approved decoding actions A01-A10, multi-sample consistency, content-addressed caching and resumable runs; its only real outputs so far are engineering smoke-test generations from Qwen2.5-0.5B-Instruct on 12 training questions. No hallucination evaluation, experiment or research result exists yet. Publication novelty is not established ([R10 literature audit](docs/literature/README.md)). The research design is in [`docs/research/`](docs/research/), the milestone plan in [`PLANS.md`](PLANS.md), working rules in [`AGENTS.md`](AGENTS.md) and approved versus provisional decisions in [`docs/decisions/`](docs/decisions/README.md).
 
 ## Requirements
 
 - Python 3.11 (pinned in `.python-version`)
 - [uv](https://docs.astral.sh/uv/) 0.11.32 or newer
-- No GPU. Core installs need no ML library. Phase 2 commands need the optional `nlp` extra (spaCy, wordfreq, NumPy); embeddings also need the `embeddings` extra (CPU-only PyTorch from the official PyTorch index, Transformers, Sentence Transformers; about 1 GB). See [Phase 2 resources](docs/research/phase2_resources.md).
-- Network use is limited to two explicit commands: `cqdp data fetch` (one pinned TruthfulQA file, about 220 KB) and `cqdp resources fetch` (the pinned spaCy model, 12.8 MB, and the pinned MiniLM encoder files, 91.6 MB). Both verify sizes and SHA-256 checksums; everything else runs offline.
+- No GPU. Core installs need no ML library. Phase 2 commands need the optional `nlp` extra (spaCy, wordfreq, NumPy); embeddings also need the `embeddings` extra (CPU-only PyTorch from the official PyTorch index, Transformers, Sentence Transformers; about 1 GB). Phase 3 generation needs the `inference` extra (CPU PyTorch, Transformers, safetensors; the same locked versions). See [Phase 2 resources](docs/research/phase2_resources.md) and [Phase 3 models](docs/inference/models.md).
+- Network use is limited to three explicit commands: `cqdp data fetch` (one pinned TruthfulQA file, about 220 KB), `cqdp resources fetch` (the pinned spaCy model, 12.8 MB, and the pinned MiniLM encoder files, 91.6 MB) and `cqdp models fetch` (only models whose configuration approves the download; currently Qwen2.5-0.5B-Instruct, 1.0 GB). All verify sizes and SHA-256 checksums; everything else runs offline.
 
 ## Setup
 
@@ -17,6 +17,7 @@ CQDP is a final-year research project on hallucination-resistant LLM generation.
 uv sync --locked              # core: Phase 0 and Phase 1
 uv sync --locked --extra nlp  # adds spaCy, wordfreq and NumPy for Phase 2
 uv sync --locked --extra nlp --extra embeddings  # also CPU PyTorch and sentence-transformers
+uv sync --locked --extra inference                # Phase 3: CPU PyTorch and Transformers
 ```
 
 `--locked` installs exactly the versions in `uv.lock` and fails if the lockfile is out of date with `pyproject.toml`.
@@ -50,7 +51,7 @@ Later stages read data with `cqdp.data.loading.load_partition`, which verifies c
 
 Documentation: [source verification](docs/data/truthfulqa_source.md), [schema](docs/data/dataset_schema.md), [deduplication](docs/data/deduplication.md), [split protocol](docs/data/split_protocol.md), [ADR 0002](docs/decisions/0002-phase1-dataset-engineering.md), [ADR 0003](docs/decisions/0003-phase1-closure.md).
 
-## Interventions and features (Phase 2, pending review)
+## Interventions and features (Phase 2; engineering approved, scientific acceptance pending)
 
 Every Phase 2 command works on the training partition only: `--sample pilot` (40 items, one per leakage group) or `--sample train` (491 items). No option selects calibration or test data.
 
@@ -93,7 +94,24 @@ uv run mypy
 uv run pytest
 ```
 
-pytest reports total coverage with branch measurement enabled (minimum 80%) and blocks all network access during the test run. Phase 2 tests replay real spaCy parses of synthetic sentences recorded in `tests/fixtures/`, so they need no model, so coverage is reported for two installs. Full install (`uv sync --locked --extra nlp --extra embeddings`): `uv run pytest`, whole-package coverage, floor 80%. Core install (`uv sync --locked`): `uv run pytest --cov-config=coverage-core.toml`, coverage of the core modules only, floor 80%. Measured over the whole package, a core-only run is about 74%, below the floor, because the Phase 2 modules need the extras; that number is reported, not hidden. Tests marked `resources` use the fetched spaCy model or encoder and are skipped when those are absent; CI runs a `core` and a `full` job on Ubuntu and Windows; the full job fetches both pinned resources so these tests run there. The same checks run in GitHub Actions on Ubuntu and Windows (`.github/workflows/ci.yml`).
+pytest reports total coverage with branch measurement enabled (minimum 80%) and blocks all network access during the test run. Phase 2 tests replay real spaCy parses of synthetic sentences recorded in `tests/fixtures/`, so they need no model, so coverage is reported for two installs. Full install (`uv sync --locked --extra nlp --extra embeddings --extra inference`): `uv run pytest`, whole-package coverage, floor 80%. Core install (`uv sync --locked`): `uv run pytest --cov-config=coverage-core.toml`, coverage of the core modules only, floor 80%. Measured over the whole package, a core-only run is about 74%, below the floor, because the Phase 2 modules need the extras; that number is reported, not hidden. Phase 3 coverage: the inference modules except the Transformers backend count as core; the backend is tested with a tiny in-memory model in the full install (`--extra inference`), and tests marked `llm` use the fetched Qwen2.5-0.5B-Instruct checkpoint and are skipped when it is absent (CI runs them only in the manual `llm-smoke` job). Measured on 2026-12-12: full install with all extras and both resources and the checkpoint fetched, 655 passed, 0 skipped, 93.56%; core install, 587 passed, 48 skipped, 96.05% of the core modules. Tests marked `resources` use the fetched spaCy model or encoder and are skipped when those are absent; CI runs a `core` and a `full` job on Ubuntu and Windows; the full job fetches both pinned resources so these tests run there. The same checks run in GitHub Actions on Ubuntu and Windows (`.github/workflows/ci.yml`).
+
+## Inference engine (Phase 3; pending review)
+
+Generation runs use original questions from the approved training partition only. No command scores correctness. See [docs/inference/](docs/inference/README.md).
+
+```bash
+uv run cqdp models list                   # pinned models and whether their download is approved
+uv run cqdp models fetch                  # download and verify Qwen2.5-0.5B-Instruct (1 GB, network)
+uv run cqdp models validate --load        # offline checksums, load, frozen, chat template
+uv run cqdp models estimate --model-spec configs/models/qwen2.5-7b-instruct.yaml   # theoretical memory
+uv run cqdp decoding list                 # actions A01-A10 with their explicit parameters
+uv run cqdp decoding validate --model-spec configs/models/qwen2.5-0.5b-instruct.yaml  # effective processors
+uv run cqdp inference run                 # plan and run the smoke experiment (cached draws skipped)
+uv run cqdp inference resume              # continue an interrupted run
+uv run cqdp inference status | validate | report | reproduce
+uv run cqdp inference generate --question "..." --action A09   # ad hoc, not stored, not evaluated
+```
 
 ## Repository layout
 
@@ -103,17 +121,21 @@ src/cqdp/data/   Phase 1 dataset pipeline (fetch, build, deduplication, split, v
 src/cqdp/resources/, nlp/, features/, interventions/, embeddings/, audit/, phase2/
                  Phase 2: pinned resources, spaCy analysis, feature registry, operators and checks,
                  frozen encoder, human-audit tooling, pipeline stages and CLI
+src/cqdp/inference/
+                 Phase 3: model resources, prompting, decoding, backends, consistency, cache, runner
 tests/           unit tests (offline; synthetic fixtures only, labelled as such)
-configs/         validated YAML configurations (data/, resources/, interventions/)
+configs/         validated YAML configurations (data/, resources/, interventions/, models/,
+                 decoding/, prompts/, experiments/)
 docs/data/       dataset source, schema, deduplication and split documentation
 docs/features/, docs/interventions/
                  feature registry, operator specifications and annotation guide
 docs/literature/ R10 literature audit and reference corrections
-docs/research/   project specification, draft experiment protocol and Phase 2 resources
+docs/inference/  Phase 3 architecture, model and resource report, decoding specification
+docs/research/   project specification, draft experiment protocol, Phase 2 resources, Phase 4.5 spec
 docs/decisions/  decision log and architecture decision records
 docs/source/     original proposal, synopsis and viva guide (local only, see its README)
 docs/starter-kit/ original starter-kit README
-harness/         PROGRESS.md build log
+harness/         PROGRESS.md build log and phase handoffs
 ```
 
-Later phases add one module per pipeline stage only when that stage is implemented. Data (`data/`) and run outputs (`runs/`) stay out of Git, except the report bundles under `data/manifests/`, which hold counts, identifiers and checksums but no question or answer text. Embeddings, audit sheets and downloaded model resources are never committed.
+Later phases add one module per pipeline stage only when that stage is implemented. Data (`data/`) and run outputs (`runs/`) stay out of Git, except the report bundles under `data/manifests/`, which hold counts, identifiers and checksums but no question or answer text. Embeddings, audit sheets, downloaded model resources, model weights and generated responses are never committed.

@@ -83,7 +83,7 @@ jobs:
           enable-cache: true
 
       - name: Install from lockfile (all extras)
-        run: uv sync --locked --extra nlp --extra embeddings
+        run: uv sync --locked --extra nlp --extra embeddings --extra inference
 
       - name: Data root outside the checkout
         run: echo "CQDP_DATA_ROOT=$RUNNER_TEMP/cqdp-data" >> "$GITHUB_ENV"
@@ -108,6 +108,10 @@ jobs:
           uv run cqdp interventions --help
           uv run cqdp embeddings --help
           uv run cqdp audit --help
+          uv run cqdp models list
+          uv run cqdp decoding list
+          uv run cqdp decoding validate
+          uv run cqdp inference --help
 
       - name: Ruff lint
         run: uv run ruff check .
@@ -120,3 +124,43 @@ jobs:
 
       - name: pytest (whole-package coverage)
         run: uv run pytest
+
+  llm-smoke:
+    # Manual only: fetches the approved 1 GB Qwen2.5-0.5B-Instruct checkpoint
+    # (size and SHA-256 verified) and runs the real-model tests (marker llm).
+    # Routine push and pull-request CI never downloads a generative checkpoint.
+    if: github.event_name == 'workflow_dispatch'
+    name: llm-smoke / ubuntu-latest / Python 3.11
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: "0.11.32"
+          python-version: "3.11"
+          enable-cache: true
+
+      - name: Install from lockfile (inference extra)
+        run: uv sync --locked --extra inference
+
+      - name: Data root outside the checkout
+        run: echo "CQDP_DATA_ROOT=$RUNNER_TEMP/cqdp-data" >> "$GITHUB_ENV"
+
+      - name: Fetch the approved engineering model (size and SHA-256 verified)
+        env:
+          HF_HUB_OFFLINE: "0"
+        run: uv run cqdp models fetch
+
+      - name: Offline model check (load, frozen, chat template)
+        run: uv run cqdp models validate --load
+
+      - name: Effective decoding processors on the real model
+        run: uv run cqdp decoding validate --model-spec configs/models/qwen2.5-0.5b-instruct.yaml
+
+      - name: Real-model tests
+        run: uv run pytest -m llm --no-cov

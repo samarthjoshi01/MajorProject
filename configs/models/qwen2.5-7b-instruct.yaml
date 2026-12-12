@@ -1,0 +1,42 @@
+# Provisional primary research model. NOT approved for download: the compute
+# environment and resource plan need approval first (download_approved: false
+# makes `cqdp models fetch` refuse). Facts checked on 2026-12-12.
+schema_version: 1
+key: qwen2.5-7b-instruct
+role: research_candidate
+download_approved: false
+repo_id: Qwen/Qwen2.5-7B-Instruct
+revision: a09a35458c702b33eeacc393d103063234e8bc28
+license: apache-2.0
+gated: false
+# The checkpoint ships a 32,768-token configuration; the model card describes
+# longer contexts only with YaRN rope scaling, which CQDP does not enable.
+context_window: 32768
+facts:
+  architecture: Qwen2ForCausalLM
+  model_type: qwen2
+  parameters: 7615616512
+  num_hidden_layers: 28
+  hidden_size: 3584
+  num_attention_heads: 28
+  num_key_value_heads: 4
+  vocab_size: 152064
+  max_position_embeddings: 32768
+  native_dtype: bfloat16
+  tie_word_embeddings: false
+supported_dtypes:
+  cpu: [float32, bfloat16]
+  cuda: [float16, bfloat16]
+files:
+  - {path: config.json, size_bytes: 663, sha256: 7463bb0ea78315365e6c6b74de4e73bbcc8359dfb0c5a737584e077d42c0b03c, git_blob_sha1: 0178295f88afc3c7f279ed284f961f8c1be00654}
+  - {path: generation_config.json, size_bytes: 243, sha256: 3a8f9087e486054c8a4a08dae2e5a3ba62e23da212b5b8c08bc42cb983c3459f, git_blob_sha1: 0eb3c536657dcd12626e09eca4b6198c0cbcde1e}
+  - {path: tokenizer.json, size_bytes: 7031645, sha256: c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539, git_blob_sha1: 443909a61d429dff23010e5bddd28ff530edda00}
+  - {path: tokenizer_config.json, size_bytes: 7305, sha256: 5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583, git_blob_sha1: 07bfe0640cb5a0037f9322287fbfc682806cf672}
+  - {path: vocab.json, size_bytes: 2776833, sha256: ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910, git_blob_sha1: 4783fe10ac3adce15ac8f358ef5462739852c569}
+  - {path: merges.txt, size_bytes: 1671839, sha256: 599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3, git_blob_sha1: 20024bfe7c83998e9aeaf98a0cd6a2ce6306c2f0}
+  - {path: LICENSE, size_bytes: 11343, sha256: 832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e, git_blob_sha1: 6634c8cc3133b3848ec74b9f275acaaa1ea618ab}
+  - {path: model.safetensors.index.json, size_bytes: 27752, sha256: 624bf7c47cd12468fdc16e38a47cf4f19e0415b859a223ba3c027eed2f0e1028, git_blob_sha1: 14d037fdda5a1311dcc0275003a7a370d84114e6}
+  - {path: model-00001-of-00004.safetensors, size_bytes: 3945441440, sha256: a1333e6293854747c481288ea83b348226af178dd565c49b6f9495ba1966aba7}
+  - {path: model-00002-of-00004.safetensors, size_bytes: 3864726352, sha256: f5d25a2772cb825164a2a2c0fb6d51a87e282abf21e4dd75bc5cfb3cd0ea6185}
+  - {path: model-00003-of-00004.safetensors, size_bytes: 3864726424, sha256: 8efdec4c1bc12317ae1a38dc42b595ce777738a64deea3fcb8a0a91381bcdfd5}
+  - {path: model-00004-of-00004.safetensors, size_bytes: 3556377672, sha256: 1a72d403cdf0c1ec3cb7f289f17b394a01e64394c2e9b3c0f94dbce3faf879bd}

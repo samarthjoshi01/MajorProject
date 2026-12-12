@@ -1,8 +1,8 @@
 # ADR 0005: Phase 2 closure tasks
 
-- Status: Implemented, pending final review. Engineering complete; scientific acceptance pending the human audit.
+- Status: Engineering approved and merged into `main` on 2026-12-10 (merge commit `544b008`). Scientific acceptance pending the human audit.
 - Date: 2026-12-10
-- Scope: the targeted closure tasks from the project owner's Phase 2 independent review (decisions D1 to D13 in the [decision log](README.md)). The Phase 2 implementation in [ADR 0004](0004-phase2-interventions-and-features.md) is preserved. Phase 3 is not started.
+- Scope: the targeted closure tasks from the project owner's Phase 2 independent review (decisions D1 to D14 in the [decision log](README.md)). The Phase 2 implementation in [ADR 0004](0004-phase2-interventions-and-features.md) is preserved. Phase 3 is not started.
 
 ## Context
 

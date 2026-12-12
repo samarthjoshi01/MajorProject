@@ -1,0 +1,39 @@
+# Provisional cross-model research candidate. NOT approved for download (see the
+# Qwen2.5-7B note). Only the Transformers-format shards are pinned; the repository's
+# consolidated.safetensors (mistral-inference format) and SentencePiece files are
+# not needed by Transformers and are deliberately not fetched. Facts checked on
+# 2026-12-12.
+schema_version: 1
+key: mistral-7b-instruct-v0.3
+role: research_candidate
+download_approved: false
+repo_id: mistralai/Mistral-7B-Instruct-v0.3
+revision: c170c708c41dac9275d15a8fff4eca08d52bab71
+license: apache-2.0
+gated: false
+context_window: 32768
+facts:
+  architecture: MistralForCausalLM
+  model_type: mistral
+  parameters: 7248023552
+  num_hidden_layers: 32
+  hidden_size: 4096
+  num_attention_heads: 32
+  num_key_value_heads: 8
+  vocab_size: 32768
+  max_position_embeddings: 32768
+  native_dtype: bfloat16
+  tie_word_embeddings: false
+supported_dtypes:
+  cpu: [float32, bfloat16]
+  cuda: [float16, bfloat16]
+files:
+  - {path: config.json, size_bytes: 601, sha256: affafc6478ec0fd07a32f0ca57aa2fc57743f4d17d6730f86a96ac24d1507f99, git_blob_sha1: 9f913dc05d66cfb23c16e3c93b3cc4899813dfa6}
+  - {path: generation_config.json, size_bytes: 116, sha256: b4669f1b8f4185324bd9b12a69e85a1ad2289bc48111ef739cfaaea3bba6b0a9, git_blob_sha1: b6bea2642bc3fe80f392111d52af91d1563a8de2}
+  - {path: tokenizer.json, size_bytes: 1961548, sha256: e553af6fff7d7ad76e830608b218c5c0b0822998d5a1a96099a74cd3c1cb1a49, git_blob_sha1: 8d7d23136b474a3df1182ed829db19984e295ee7}
+  - {path: tokenizer_config.json, size_bytes: 140874, sha256: 0533dec9cfe319163801b6618d0f3ec9cfa126b6288e3df5deca6e32acb09cd2, git_blob_sha1: 940a9c375c745ccbf0bebc5bedcec924d71827aa}
+  - {path: special_tokens_map.json, size_bytes: 414, sha256: 6fa06efa2785e450051989a6f8fb4416b10149ded485ddd3f127a40734f5cfd0, git_blob_sha1: 451134b2ddc2e78555d1e857518c54b4bdc2e87d}
+  - {path: model.safetensors.index.json, size_bytes: 23950, sha256: e489ba553b87cde188d921b1a8283c2e0b9d33d635b88147d96ff0fcd6250016, git_blob_sha1: 050e5515d49376fc01e4837d031902c63af98111}
+  - {path: model-00001-of-00003.safetensors, size_bytes: 4949453792, sha256: ce6fb6f6f4d0183f4813cbf4ece24109da629a08d4210da46f77e1d8b0bd5c19}
+  - {path: model-00002-of-00003.safetensors, size_bytes: 4999819336, sha256: 8c0e72f148366b6a3709e002a98706a33d31aec8515090c856c95b2044f92ae0}
+  - {path: model-00003-of-00003.safetensors, size_bytes: 4546807800, sha256: 905dd405363e43d95779c1c1155a2dbfd36155914ae95dbd934e12e490cfb4ca}

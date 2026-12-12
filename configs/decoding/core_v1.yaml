@@ -1,0 +1,17 @@
+# Core decoding action space, version 1 (approved for engineering and smoke tests
+# on 2026-12-12; NOT the final confirmatory grid, which is frozen after
+# training-only pilots and protocol review). Every unlisted filter is disabled
+# explicitly by the backend: no top-k, no repetition penalty, no beam search.
+schema_version: 1
+space: core
+version: 1
+status: engineering_provisional
+actions:
+  - {action_id: A01, version: 1, strategy: greedy}
+  - {action_id: A02, version: 1, strategy: temperature, temperature: 0.2}
+  - {action_id: A03, version: 1, strategy: temperature, temperature: 0.5}
+  - {action_id: A04, version: 1, strategy: temperature, temperature: 1.0}
+  - {action_id: A05, version: 1, strategy: top_p, temperature: 1.0, top_p: 0.90}
+  - {action_id: A06, version: 1, strategy: top_p, temperature: 1.0, top_p: 0.95}
+  - {action_id: A07, version: 1, strategy: min_p, temperature: 1.0, min_p: 0.05}
+  - {action_id: A08, version: 1, strategy: min_p, temperature: 1.0, min_p: 0.10}

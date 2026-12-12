@@ -1,6 +1,6 @@
 # Coverage settings for the lightweight core install (`uv sync --locked`, no
-# extras). The core install runs Phase 0 and Phase 1 only, so this measures the
-# core modules alone. The full install (`--extra nlp --extra embeddings`) is
+# extras). The core install runs Phase 0, Phase 1 and the Phase 3 engine with the
+# mock backend, so this measures those modules. The full install (all extras) is
 # measured over the whole package with the settings in pyproject.toml.
 # Both floors are 80%. Measured over the whole package, a core-only run is
 # below that floor because the Phase 2 modules need the optional extras.
@@ -17,4 +17,7 @@ omit = [
     "*/cqdp/phase2/*",
     "*/cqdp/resources/*",
     "*/cqdp/stats.py",
+    # Phase 3: the real backend needs PyTorch and Transformers (inference extra).
+    # Every other inference module runs, and is measured, in the core install.
+    "*/cqdp/inference/transformers_backend.py",
 ]
