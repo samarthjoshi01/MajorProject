@@ -1,5 +1,9 @@
 # Phase 4.5 handoff: research demonstration dashboard (2026-12-12; Phase 4.5 not started)
 
+Phase 4 is merged into `main` as `ca455a5` (pull request 6). Build the dashboard on
+`main`; restore the data root from the backup below instead of regenerating. The
+remaining pilot generations are deferred and must not be resumed without authorisation.
+
 Phase 4.5 is a local Streamlit dashboard over real Phase 3 outputs and Phase 4
 evaluations ([specification](../docs/research/phase4_5_dashboard.md)). It needs explicit
 authorisation. This note lists the interfaces to call so that the dashboard contains no
@@ -79,7 +83,7 @@ Steps (Linux/macOS shell; the archive's top-level folder is `cqdp-data/`):
 sha256sum -c cqdp_phase1-4_data_20261212.tar.gz.sha256
 mkdir -p ~/cqdp && tar -xzf cqdp_phase1-4_data_20261212.tar.gz -C ~/cqdp
 export CQDP_DATA_ROOT=~/cqdp/cqdp-data
-git clone <repository> && cd majorproject && git checkout phase-4-evaluation-and-pilot
+git clone <repository> && cd majorproject && git checkout main   # Phase 4 merged as ca455a5
 uv sync --locked --extra nlp --extra embeddings --extra inference
 uv run cqdp resources fetch            # re-downloads spaCy model and MiniLM, verified by checksum
 uv run cqdp models fetch               # re-downloads Qwen2.5-0.5B-Instruct (about 1 GB), verified

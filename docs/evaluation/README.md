@@ -1,6 +1,6 @@
 # Phase 4 evaluation: implementation and architecture
 
-Status: Phase 4 engineering for independent review (2026-12-12). Preliminary,
+Status: Phase 4 engineering conditionally approved and merged (`ca455a5`, 2026-12-12). Preliminary,
 exploratory, training-only; not confirmatory. See the [rubric](rubric.md), the
 [evaluator specifications](evaluators.md), [O19 and O25](o19_o25.md),
 [pilot results and reliability findings](pilot_results.md) and

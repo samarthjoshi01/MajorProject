@@ -1,7 +1,7 @@
 # ADR 0007: Phase 4 hallucination evaluation and preliminary pilot
 
-- Status: Implemented for independent review on branch `phase-4-evaluation-and-pilot`
-  (2026-12-12). Not merged. Preliminary and exploratory; not confirmatory.
+- Status: Engineering conditionally approved and merged into `main` as `ca455a5`
+  (pull request 6, 2026-12-12). Preliminary and exploratory; not confirmatory.
 - Date: 2026-12-12
 - Scope: Phase 4 as authorised by the project owner on 2026-12-12 (decisions V1 to V15
   in the [decision log](README.md), section 1g). No Phase 4.5 GUI, no statistical

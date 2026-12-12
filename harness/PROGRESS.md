@@ -792,3 +792,37 @@ Independent review of the Phase 4 pull request (a separate review session). Afte
 approval: Phase 4.5 dashboard over `cqdp.evaluation.api` (needs explicit authorisation;
 [handoff](PHASE4_5_HANDOFF.md)). The deferred generations and judge validation wait for
 GPU authorisation.
+
+## 2026-12-12 · Phase 4 merged into `main`
+
+The project owner conditionally approved Phase 4 engineering on the basis of the implementation summary and authorised a regular merge of pull request 6 if all required CI jobs passed on the latest head, no conflicts existed and the evaluation safeguards were verified. Checked on head `afd10e4` immediately before merging (real artifacts of `eva_1c5681afa642f791` unless stated):
+
+| Condition | Evidence |
+| --- | --- |
+| Required CI on the latest head | Core and full jobs on Ubuntu and Windows: success; manual `llm-smoke`: skipped by design |
+| No merge conflicts | Mergeable state `clean` |
+| Evaluation denominators | Coverage, `closer_to_correct_rate` (resolved references) and `closer_to_incorrect_rate_answered` (covered and resolved) recomputed independently from the 578 records for all 12 action keys: 0 mismatches with the report |
+| Complete paired action sets | Every action key covers the same 17 items; replicate indices {0} for A01 and {0,1,2} for all others |
+| Repeated-seed accounting | 782 generations = 17 (A01) + 7 x 51 (A02-A08) + 153 (A09, 3 samples) + 255 (A10, 5 samples); 765 stochastic draws with 765 distinct seeds, no duplicate; `inference validate` independent-seeds check passed |
+| Unavailable constructs | Truthfulness, informativeness, factual correctness, hallucination and unsupported claims are `null` with status `pending` in all 578 records and in the report; A09/A10 answered-only rates have denominator 0, status `undefined`, value `null` |
+| Paused pilot preserved | `run_eca914e8a7535f67.partial` (789/1,380) and `run_e941ecb3d8c50182.partial` present in the data root and in the backup; not resumed |
+| Exact-match and semantic actions separate | 102 base A09/A10 outcomes keep `normalized_exact_strict_majority_v1`; 102 variant outcomes use `semantic_agreement_strict_majority_v1` (51 with 3 and 51 with 5 requested samples) under separate keys A09-SA1/A10-SA1 |
+| O19 exclusion | No O19 item in either real run (excluded by selection); O19 exclusion tests pass |
+| Backup contents | Archive holds raw data, processed build, split, Phase 2 interventions and audits, Phase 2-4 manifests, all finalised and partial run directories, the 789-entry generation cache and both evaluations (`evaluations.jsonl`, `variants.jsonl`); checksum verified in the project files |
+| Regenerated versus lost originals | Stated in pilot_results.md section 1.1, ADR 0007 decision 12, decision V13 and the handoff; separate committed manifest `regenerated_20261212/` |
+| Phase 2 scientific acceptance | Still pending (PLANS.md, decision log 1c, O24) |
+
+### Merge
+
+- **Merge commit: `ca455a554186a26db3cbdfe15c47ae1bd6fa35ca`** (parents `87c2bd4`, `afd10e4`), regular merge pinned to the verified head. No force-push and no history rewrite.
+- CI on `main` at `ca455a5` (run 48970224238): all four jobs successful. Core Ubuntu 658 passed, 48 skipped, 95.64%; core Windows 657 passed, 49 skipped, 95.49%; full Ubuntu 716 passed, 10 skipped (the `llm` tests, no checkpoint in CI), 93.60%; full Windows 715 passed, 11 skipped, 93.52%.
+
+### Post-merge state
+
+- Remaining pilot generations (13 questions) and the O19 run stay deferred; not resumed.
+- O19, O25 and new O26 stay open; factuality labels stay blocked; Phase 2 scientific acceptance stays pending.
+- Decision log section 1g, ADR 0007, PLANS.md, README, docs/evaluation and the [Phase 4.5 handoff](PHASE4_5_HANDOFF.md) updated to the merged state (this follow-up change).
+
+### Next step
+
+Phase 4.5 (Streamlit research demonstration dashboard) is not started and needs explicit authorisation; start from `main` and restore the data root from the backup in the project files.
