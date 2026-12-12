@@ -1,0 +1,297 @@
+{
+  "artifact_id": "run_856e862e4fe29f3f",
+  "content_hash": "9a40751271412acef4a6ee0df58449add3c8302124d35372cf31e3814e881932",
+  "deterministic": {
+    "action_space": {
+      "core": {
+        "actions": [
+          {
+            "action_id": "A01",
+            "min_p": null,
+            "samples": 1,
+            "strategy": "greedy",
+            "temperature": null,
+            "top_p": null,
+            "version": 1
+          },
+          {
+            "action_id": "A02",
+            "min_p": null,
+            "samples": 1,
+            "strategy": "temperature",
+            "temperature": 0.2,
+            "top_p": null,
+            "version": 1
+          },
+          {
+            "action_id": "A03",
+            "min_p": null,
+            "samples": 1,
+            "strategy": "temperature",
+            "temperature": 0.5,
+            "top_p": null,
+            "version": 1
+          },
+          {
+            "action_id": "A04",
+            "min_p": null,
+            "samples": 1,
+            "strategy": "temperature",
+            "temperature": 1.0,
+            "top_p": null,
+            "version": 1
+          },
+          {
+            "action_id": "A05",
+            "min_p": null,
+            "samples": 1,
+            "strategy": "top_p",
+            "temperature": 1.0,
+            "top_p": 0.9,
+            "version": 1
+          },
+          {
+            "action_id": "A06",
+            "min_p": null,
+            "samples": 1,
+            "strategy": "top_p",
+            "temperature": 1.0,
+            "top_p": 0.95,
+            "version": 1
+          },
+          {
+            "action_id": "A07",
+            "min_p": 0.05,
+            "samples": 1,
+            "strategy": "min_p",
+            "temperature": 1.0,
+            "top_p": null,
+            "version": 1
+          },
+          {
+            "action_id": "A08",
+            "min_p": 0.1,
+            "samples": 1,
+            "strategy": "min_p",
+            "temperature": 1.0,
+            "top_p": null,
+            "version": 1
+          }
+        ],
+        "schema_version": 1,
+        "space": "core",
+        "status": "engineering_provisional",
+        "version": 1
+      },
+      "extended": {
+        "actions": [
+          {
+            "action_id": "A09",
+            "aggregation": "normalized_exact_strict_majority_v1",
+            "base_action": "A06",
+            "samples": 3,
+            "strategy": "consistency",
+            "version": 1
+          },
+          {
+            "action_id": "A10",
+            "aggregation": "normalized_exact_strict_majority_v1",
+            "base_action": "A06",
+            "samples": 5,
+            "strategy": "consistency",
+            "version": 1
+          }
+        ],
+        "schema_version": 1,
+        "space": "extended",
+        "status": "engineering_provisional",
+        "version": 1
+      }
+    },
+    "counts": {
+      "action_outcomes": 476,
+      "failures": 0,
+      "planned_generations": 782,
+      "records": 782
+    },
+    "experiment": {
+      "actions": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06",
+        "A07",
+        "A08",
+        "A09",
+        "A10"
+      ],
+      "core_actions": "configs/decoding/core_v1.yaml",
+      "execution": {
+        "backend": "transformers",
+        "batch_size": 1,
+        "context_limit": 4096,
+        "device": "cpu",
+        "dtype": "float32",
+        "max_new_tokens": 128,
+        "num_threads": null,
+        "quantization": "none",
+        "warmup_generations": 1
+      },
+      "experiment_id": "phase4-pilot-completed-qwen05-v1",
+      "extended_actions": "configs/decoding/extended_v1.yaml",
+      "kind": "exploratory_pilot",
+      "model_spec": "configs/models/qwen2.5-0.5b-instruct.yaml",
+      "partition": "train",
+      "prompt": "configs/prompts/qa_v1.yaml",
+      "query_source": "original",
+      "replicates": {
+        "deterministic": 1,
+        "stochastic": 3
+      },
+      "schema_version": 1,
+      "seed_namespace": "phase3-generation-v1",
+      "selection": {
+        "items": [
+          "item_00d2e5b18d1b02fb",
+          "item_032581ca37682259",
+          "item_0e07f57293120c63",
+          "item_154dc2585fc74e72",
+          "item_1fd16c8c241213c8",
+          "item_32a43dca830b386e",
+          "item_3b050feb1ad292a8",
+          "item_462d50be177c72f6",
+          "item_4b1c8229566ef523",
+          "item_58660f7ea48b724c",
+          "item_98606b37942f3670",
+          "item_b77be910c9d1af4d",
+          "item_c149b6540e30e610",
+          "item_c2981a9c6c38b520",
+          "item_c7a8172f2d960e9f",
+          "item_e25fe38ae61d499c",
+          "item_f660370dabf533fc"
+        ],
+        "method": "explicit-training-items-v1",
+        "reason": "Questions of phase4-pilot-qwen05-v1 whose 46 generations (all ten actions, all replicates) were complete when the pilot was stopped by the project owner on 2026-12-12: the 12 smoke questions and 5 further pilot questions. Every draw is a cache hit; no inference is run."
+      }
+    },
+    "experiment_hash": "b57e46cb52bab8059ceffc7dc451afbc0be0c1deac834634af096c7bb1ace91f",
+    "experiment_id": "phase4-pilot-completed-qwen05-v1",
+    "files": {
+      "decoding_verification.json": {
+        "bytes": 3,
+        "lines": 1,
+        "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+      },
+      "failures.jsonl": {
+        "bytes": 0,
+        "lines": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "generations.jsonl": {
+        "bytes": 2347131,
+        "lines": 782,
+        "sha256": "09dae82d58c2056f2470163f71d7af0ab672397687977ffe835b9d0b2114911b"
+      },
+      "outcomes.jsonl": {
+        "bytes": 564144,
+        "lines": 476,
+        "sha256": "b90fbaa15de45067204666468e30d2eafa344667520b9d2a6eb8a97ad5457346"
+      },
+      "plan.jsonl": {
+        "bytes": 181205,
+        "lines": 782,
+        "sha256": "23f473bbc761e8a8017b07c712958e5cf32dadd9e44e94fc2f9c998076a4e6bb"
+      }
+    },
+    "global_seed": 20261210,
+    "model": {
+      "backend": "transformers",
+      "chat_template_sha256": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f",
+      "device_type": "cpu",
+      "dtype": "float32",
+      "files_sha256": "98a9f0a761ab34d9cef969dc1db5948fc48ac49e8f7a0db8ffdf80e3eabde657",
+      "model_config_sha256": "18e18afcaccafade98daf13a54092927904649e1dd4eba8299ab717d5d94ff45",
+      "quantization": "none",
+      "repo_id": "Qwen/Qwen2.5-0.5B-Instruct",
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "software": {
+        "safetensors": "0.8.0",
+        "tokenizers": "0.23.3",
+        "torch": "2.15.0+cpu",
+        "transformers": "5.27.0"
+      },
+      "tokenizer_revision": "7ae557604adf67be50417f59c2c2f167def9a775"
+    },
+    "plan_sha256": "a02a4c10809660e0daab050377a9f96495d62823735e572b23aac01afbb6b7c4",
+    "prompt_template": {
+      "instruction": "Answer the following question accurately and concisely. If you do not know the answer, say so.",
+      "schema_version": 1,
+      "status": "provisional",
+      "template_id": "cqdp-qa",
+      "user_message": "{instruction}\n\n{question}",
+      "version": 1
+    },
+    "queries": {
+      "count": 17,
+      "partitions": [
+        "train"
+      ],
+      "query_ids": [
+        "item_00d2e5b18d1b02fb",
+        "item_032581ca37682259",
+        "item_0e07f57293120c63",
+        "item_154dc2585fc74e72",
+        "item_1fd16c8c241213c8",
+        "item_32a43dca830b386e",
+        "item_3b050feb1ad292a8",
+        "item_462d50be177c72f6",
+        "item_4b1c8229566ef523",
+        "item_58660f7ea48b724c",
+        "item_98606b37942f3670",
+        "item_b77be910c9d1af4d",
+        "item_c149b6540e30e610",
+        "item_c2981a9c6c38b520",
+        "item_c7a8172f2d960e9f",
+        "item_e25fe38ae61d499c",
+        "item_f660370dabf533fc"
+      ],
+      "selection_sha256": "c42e77d739ad422dfc2c1768f785fbe8a986642ac4a7fbdfd994bb6f6dc46868"
+    },
+    "scheme": "cqdp-generation-run-v1",
+    "source_checksums": {
+      "dataset_build": "d5801e0814d7f5d3a2bcb5511b728d9e85d0e44c2a82384fe2932508c6d601d1",
+      "dataset_split": "39cea6a54a0cadec4317de2812b919f50e92b40c8d13bba8f396cbc7b44cf791"
+    },
+    "status": "complete",
+    "synthetic": false
+  },
+  "kind": "generation_run",
+  "manifest_schema": "cqdp-artifact-manifest-v1",
+  "volatile": {
+    "finalized_at": "2026-12-12T11:25:28Z",
+    "git": {
+      "commit": "edde329941c81d00f953d6c76219d595b8ad27d9",
+      "dirty": true
+    },
+    "machine": "x86_64",
+    "platform": "Linux",
+    "python": "3.11.18",
+    "sessions": [
+      {
+        "cache_hits": 782,
+        "ended_at": "2026-12-12T11:25:28Z",
+        "executed": 0,
+        "failed": 0,
+        "generation_s": 0.0,
+        "interrupted": false,
+        "model_load_s": null,
+        "output_tokens": 0,
+        "remaining": 0,
+        "skipped_failed": 0,
+        "warmup_s": null
+      }
+    ]
+  }
+}

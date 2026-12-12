@@ -122,7 +122,7 @@ def _markdown(report: Mapping[str, Any]) -> str:
         "Rates with 95% leakage-group cluster-bootstrap intervals and (numerator/denominator). "
         "Reference agreement is a **provisional automatic signal**, not truthfulness.",
         "",
-        "| Action | n | Failure | Abstention | Coverage | Truncated (answered) | "
+        "| Action | n | Failure | Abstention | Coverage | Truncated (responses) | "
         "Closer to correct (answered) | Closer to incorrect (answered) | Undetermined (answered) |",
         "|---|---|---|---|---|---|---|---|---|",
     ]

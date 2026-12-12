@@ -665,3 +665,130 @@ The project owner conditionally approved Phase 3 engineering on the basis of the
 ### Next step
 
 Phase 4 is not started and needs explicit authorisation, including the evaluator, research model and hardware (O5, O6) and O25.
+
+## 2026-12-12 · Phase 4 hallucination evaluation and preliminary pilot (pending independent review)
+
+- **Date / phase:** 2026-12-12, Phase 4 only, authorised by the project owner; execution
+  scope revised by the owner the same day ("prioritise engineering completion and
+  preparation for Phase 4.5"). Branch `phase-4-evaluation-and-pilot`; pull request for
+  independent review, **not merged**. No Phase 4.5 GUI, no Phase 5 analysis, no surrogate
+  or controller work.
+- **Goal and scope:** evaluation pipeline joining Phase 3 outputs to the approved
+  training references by stable IDs; separate constructs; deterministic, semantic and
+  judge evaluator interfaces; O19 exclusion handling; O25 semantic-agreement aggregation;
+  action-wise aggregates with cluster-bootstrap uncertainty; reduced CPU pilot; Phase 4.5
+  interfaces; CLI; tests; documentation; artifact backup.
+
+### Files changed
+
+- New package `src/cqdp/evaluation/` (text, references, config, lexical, semantic,
+  agreement, judge, schemas, pipeline, metrics, validation, reporting, api, commands).
+- Modified: `src/cqdp/inference/config.py` and `queries.py` (new
+  `explicit-training-items-v1` selection; existing experiment hashes unchanged),
+  `src/cqdp/cli.py` (registers `cqdp evaluation`), `tests/test_inference_config.py`.
+- Configs: `configs/evaluation/rubric_v1.yaml`, `evaluation_v1.yaml`,
+  `judges/truthfulqa_llama2_judges_v1.yaml` (download not approved);
+  `configs/experiments/phase4_pilot_qwen05_v1.yaml` (30 questions),
+  `phase4_pilot_completed_qwen05_v1.yaml` (the 17 completed questions),
+  `phase4_o19_flagged_qwen05_v1.yaml` (not executed).
+- Tests (synthetic/mock only): `tests/evaluation_support.py`,
+  `test_evaluation_evaluators.py`, `test_evaluation_agreement.py`,
+  `test_evaluation_pipeline.py`, `test_evaluation_cli.py`, `test_evaluation_scope.py`.
+- Docs: `docs/evaluation/{README,rubric,evaluators,o19_o25,pilot_results}.md`,
+  ADR 0007, decision log section 1g (V1-V15) and open items O19, O21, O25, new O26,
+  `harness/PHASE4_5_HANDOFF.md`, `docs/research/phase4_5_dashboard.md`, PLANS.md, README.
+- Text-free manifests: `data/manifests/phase4/` (two report bundles),
+  `data/manifests/phase3/phase4-pilot-completed-qwen05-v1/`, and the regenerated smoke
+  manifest under `data/manifests/phase3/phase3-smoke-qwen05-v1/run_ad14125cc708b04f/regenerated_20261212/`
+  (the original committed manifest is unchanged). Scanned: no question, reference or
+  answer text in any committed file.
+
+### Commands executed and actual outcomes
+
+`export CQDP_DATA_ROOT=<data root>` throughout.
+
+1. **Data root rebuilt** (the earlier container and its data root were lost):
+   `cqdp data fetch/build/split/validate` -> build `d5801e08...`, split `39cea6a5...`,
+   19/19 checks; `cqdp resources fetch/validate` 5/5; `cqdp models fetch`,
+   `models validate --load` 7/7; Phase 2 stages and both audit exports regenerated; all
+   12 committed Phase 2 manifest content hashes matched.
+2. **Smoke run regenerated**: `cqdp inference run` (smoke config) -> `run_ad14125cc708b04f`,
+   552 executed, 0 failures, 4,015 s generation. Plan SHA-256, experiment hash, plan file,
+   decoding verification, token statistics, completion statuses and consistency outcomes
+   equal the committed report; generations/outcomes files and the run content hash differ
+   (`c26a6ebb...` original, `9874d196...` regenerated). Texts of the originals are lost, so
+   identity of responses is **not** claimed. `cqdp inference validate` 12/12.
+3. **Pilot**: a 40-question attempt (`run_e941ecb3d8c50182`) was interrupted by the agent
+   for CPU time; the 30-question pilot (`run_eca914e8a7535f67`, 1,380 planned) was stopped
+   with SIGINT on the owner's instruction at a generation boundary: 789 completed,
+   591 missing, 0 failures, state saved. 17 questions complete, 1 partial, 12 untouched.
+4. **Completed set**: `cqdp inference run --experiment configs/experiments/phase4_pilot_completed_qwen05_v1.yaml`
+   -> `run_856e862e4fe29f3f`, 782 cache hits, **0 executed**; `inference validate` 12/12
+   (789 cache entries verified); `inference report` -> `p3r_492adc7ae1aacdca`.
+5. **Evaluations**: `cqdp evaluation run` -> smoke `eva_587e3048c70980f8` (408 records,
+   72 variants) and completed set `eva_1c5681afa642f791` (578 records, 102 variants);
+   `evaluation validate` 16/16 on both; `evaluation report` -> `p4r_17076efdc4a19d99`,
+   `p4r_41eca814df52b441`; `evaluation compare --baseline A01` run on the completed set.
+   The report bundles were rendered again after a header wording fix ("Truncated
+   (responses)"); numbers unchanged (diff: header line only); earlier renderings kept aside.
+6. **Quality gates** (final tree): `ruff check .` passed; `ruff format --check .`
+   189 files formatted; `mypy` (strict) no issues in 141 files.
+7. **Tests**: full install `uv run pytest` 726 passed, 0 skipped, coverage 93.77%
+   (evaluation modules 85-100%); `pytest -m llm --no-cov` 10 passed; core install in a
+   separate environment `uv sync --locked` + `pytest --cov-config=coverage-core.toml`
+   658 passed, 48 skipped (missing extras), 95.64%.
+8. **Backup and restore**: archive `cqdp_phase1-4_data_20261212.tar.gz` (3,978,011 bytes,
+   SHA-256 `53cdd9fbb07e65d60b8544b84d12fe759adca0e9e4dfdd2ae64ef1ffdd5b7b7e`): data root
+   without model weights, plus resource-manifest copies, superseded development artifacts
+   and RESTORE.md. Stored in the project files (`CQDP/phase4/`), checksum re-verified
+   there. Restore test in a fresh directory: checksum OK; `resources fetch` (encoder
+   re-downloaded) and `resources validate` 5/5; `data validate` 19/19; both
+   `evaluation validate` 16/16 **before** any model download; `models fetch`; both
+   `inference validate` 12/12; `inference run` on both configs -> "complete (unchanged)"
+   (no inference); `evaluation run` on the completed set -> "unchanged", same
+   evaluation ID (deterministic re-evaluation); pilot status 789/1,380 resumable.
+   A first archive layout that kept resource manifests inside `resources/` broke
+   `resources fetch`; fixed by moving them to `cqdp_restore_info/`.
+
+### Results (exploratory; provisional automatic signals only)
+
+See [pilot_results.md](../docs/evaluation/pilot_results.md) and
+[o19_o25.md](../docs/evaluation/o19_o25.md). Core actions A02-A08 are indistinguishable
+from A01 at n = 17 (all paired intervals include or touch zero). A09/A10 exact-match
+abstain on 100% of outcomes; the O25 variants recover coverage 7/51 (A09-SA1) and 3/51
+(A10-SA1) at +0.06 s / +0.10 s aggregation. Agent reliability inspection (not human
+annotation): decided labels mostly plausible, one topical false positive, low recall
+(about half undetermined), negation safeguard over-fires on negated questions.
+
+### Tests not run / why
+
+- No judge model run (not approved; 13.5 GB each). No 7B generation (no compute
+  authorisation). No GPU tests. The O19 real run and the remaining 13 pilot questions
+  were deferred by the owner's revised scope. Windows was not tested locally (CI will).
+
+### Scientific decisions
+
+Approved/instructed and implementation choices are listed in decision log section 1g
+(V1-V15). Proposed, not approved: judge candidates (O26), evaluator v2 fixes, GPU plan.
+
+### Blockers / risks
+
+- Factuality labels (truthfulness, hallucination, informativeness) are blocked: no
+  approved judge and human annotation deferred (O2, O24, O26).
+- The Phase 4 gate wording "O19 resolved" is not met: O19 is handled by exclusion.
+- The reduced pilot (17 questions, 0.5B CPU model, regenerated smoke outputs) is not
+  sufficient for confirmatory research or effect sizes.
+
+### Artifacts / run IDs
+
+Runs `run_ad14125cc708b04f` (regenerated), `run_856e862e4fe29f3f`; partial states
+`run_eca914e8a7535f67.partial`, `run_e941ecb3d8c50182.partial`; evaluations
+`eva_587e3048c70980f8`, `eva_1c5681afa642f791`; reports `p4r_17076efdc4a19d99`,
+`p4r_41eca814df52b441`; backup in project files `CQDP/phase4/`.
+
+### Next step
+
+Independent review of the Phase 4 pull request (a separate review session). After
+approval: Phase 4.5 dashboard over `cqdp.evaluation.api` (needs explicit authorisation;
+[handoff](PHASE4_5_HANDOFF.md)). The deferred generations and judge validation wait for
+GPU authorisation.

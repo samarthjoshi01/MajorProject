@@ -3,7 +3,7 @@
 - Status: Implemented for independent review on branch `phase-4-evaluation-and-pilot`
   (2026-12-12). Not merged. Preliminary and exploratory; not confirmatory.
 - Date: 2026-12-12
-- Scope: Phase 4 as authorised by the project owner on 2026-12-12 (decisions V1 to V14
+- Scope: Phase 4 as authorised by the project owner on 2026-12-12 (decisions V1 to V15
   in the [decision log](README.md), section 1g). No Phase 4.5 GUI, no statistical
   interaction analysis, no surrogate, no controller, no human annotation.
 
@@ -37,7 +37,8 @@ after Phase 4.5.
 6. **O19**: flag, keep references as published, exclude from every reference-dependent
    construct and denominator, keep generation and cost; the training item gets its own
    small run (`phase4-o19-flagged-qwen05-v1`) through a new explicit training-item
-   selection; the calibration item is never touched. O19 stays open.
+   selection (configured, not executed: deferred by the revised scope); the calibration
+   item is never touched. O19 stays open.
 7. **O25**: new, separately versioned, reference-free aggregation
    `semantic_agreement_strict_majority_v1` applied to the stored A09/A10 samples as
    variants A09-SA1 and A10-SA1; clique-based (no transitive grouping), negation, number
@@ -46,12 +47,29 @@ after Phase 4.5.
    A09 and A10 are unchanged. O25 stays open (experimental).
 8. **Uncertainty**: leakage-group cluster bootstrap with shared resamples across actions;
    replicates stay inside their query's cluster; undefined rates are `null`.
-9. **Pilot**: 40 original training questions, one per leakage group, chosen by the
+9. **Pilot design**: original training questions, one per leakage group, chosen by the
    Phase 3 round-robin with the smoke seed purpose so that the 12 smoke questions are
    included and their 552 generations are reused from the cache; same model, prompt,
-   limits, seeds and actions as the smoke run.
+   limits, seeds and actions as the smoke run. A 40-question attempt was stopped early
+   for CPU time and the size set to 30.
 10. **Phase 4.5 interface**: `cqdp.evaluation.api`; evaluation records hold no text and
     are never a policy input.
+11. **Revised execution scope (owner, 2026-12-12)**: the 30-question pilot was stopped at
+    a generation boundary (789 of 1,380 generations; state preserved and resumable).
+    The 17 questions with every action complete are frozen as
+    `phase4-pilot-completed-qwen05-v1` (explicit selection; finalised from the cache with
+    no new inference) and are the only pilot data evaluated, so paired comparisons use
+    complete action sets. The remaining questions and the O19 run are deferred to GPU
+    time or the pre-validation stage. The reduced pilot is not sufficient for
+    confirmatory research.
+12. **Regenerated smoke outputs**: the original smoke artifacts were lost with an earlier
+    container; the smoke run was regenerated. Plan, experiment hash, token statistics and
+    statuses match the committed report, but the texts cannot be shown to be identical;
+    all Phase 4 results refer to the regenerated outputs
+    ([pilot results](../evaluation/pilot_results.md)).
+13. **Artifact backup**: a checksummed archive of the Phase 1-4 data root (without
+    re-fetchable model weights) is stored outside the execution container, never in Git,
+    with restoration instructions in `harness/PHASE4_5_HANDOFF.md`.
 
 ## Consequences
 
@@ -63,7 +81,7 @@ after Phase 4.5.
   human annotation exists.
 * The lexical/semantic agreement signal is weak on long free-form answers (many
   `undetermined`) and can misfire on topical similarity; see the reliability findings in
-  `harness/PROGRESS.md`.
+  [pilot_results.md](../evaluation/pilot_results.md).
 
 ## Alternatives considered
 

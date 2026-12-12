@@ -2,7 +2,8 @@
 
 Status: Phase 4 engineering for independent review (2026-12-12). Preliminary,
 exploratory, training-only; not confirmatory. See the [rubric](rubric.md), the
-[evaluator specifications](evaluators.md), [O19 and O25](o19_o25.md) and
+[evaluator specifications](evaluators.md), [O19 and O25](o19_o25.md),
+[pilot results and reliability findings](pilot_results.md) and
 [ADR 0007](../decisions/0007-phase4-evaluation.md).
 
 ## Data flow
@@ -60,7 +61,7 @@ Phase 3 run (immutable)          Phase 1 build + split (verified)
 ```bash
 uv sync --locked --extra nlp --extra embeddings --extra inference
 uv run cqdp resources fetch                      # MiniLM encoder (if not present)
-uv run cqdp inference run --experiment configs/experiments/phase4_pilot_qwen05_v1.yaml
+uv run cqdp inference run --experiment configs/experiments/phase4_pilot_completed_qwen05_v1.yaml  # cache only
 uv run cqdp evaluation run --run <run_id>        # never reruns inference
 uv run cqdp evaluation validate --evaluation <evaluation_id>
 uv run cqdp evaluation report --evaluation <evaluation_id> [--baseline A01]

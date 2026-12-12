@@ -22,6 +22,7 @@ from evaluation_support import CONFIG, default_records, query_for, store
 SMOKE = PROJECT_ROOT / "configs/experiments/phase3_smoke_qwen05_v1.yaml"
 PILOT = PROJECT_ROOT / "configs/experiments/phase4_pilot_qwen05_v1.yaml"
 O19 = PROJECT_ROOT / "configs/experiments/phase4_o19_flagged_qwen05_v1.yaml"
+COMPLETED = PROJECT_ROOT / "configs/experiments/phase4_pilot_completed_qwen05_v1.yaml"
 
 
 def test_phase3_experiment_identity_is_unchanged() -> None:
@@ -46,6 +47,18 @@ def test_pilot_reuses_the_smoke_seeds_and_scope() -> None:
     )
     assert pilot.execution == smoke.execution
     assert pilot.actions == smoke.actions
+
+
+def test_completed_pilot_set_differs_from_the_pilot_only_in_selection() -> None:
+    pilot, completed = load_experiment(PILOT), load_experiment(COMPLETED)
+    differing = {
+        name
+        for name in ExperimentConfig.model_fields
+        if getattr(pilot, name) != getattr(completed, name)
+    }
+    assert differing == {"experiment_id", "selection"}
+    assert completed.selection.method == "explicit-training-items-v1"
+    assert len(completed.selection.items) == 17
 
 
 def test_explicit_selection_takes_training_items_only() -> None:

@@ -18,7 +18,7 @@ results, each labelled with its status. It is not a product and not an evaluatio
 | Linguistic query analysis | The 38 Phase 2 features (syntactic complexity, lexical rarity, negation, entities, referential and temporal proxies) for the entered question | Phase 2 feature extractor (`nlp` extra, pinned spaCy model) |
 | Controlled intervention demo | Original and transformed query, operator, feature changes, automated status, human-validation status | Phase 2 operators and the governed loader `cqdp.phase2.usable` (quarantine and roles enforced); human status "pending" until the gate |
 | Decoding comparison | Side-by-side outputs, greedy versus sampled, core versus extended, cost | `InferenceEngine` per action, or a finalised Phase 3/4 run (`generations.jsonl`, `outcomes.jsonl`) |
-| Benchmark results | Correctness, hallucination, informativeness and abstention per action; run summaries | Phase 4 evaluation artifacts (not yet produced) |
+| Benchmark results | Correctness, hallucination, informativeness and abstention per action; run summaries | Phase 4 evaluation artifacts via `cqdp.evaluation.api` (available; correctness, hallucination and informativeness are *pending*; only provisional reference agreement, abstention and coverage exist) |
 | Research transparency | Model and resource revisions, configurations, dataset partitions, exploratory versus validated status, limitations | Run manifests, model specs, decision log |
 
 ## Rules

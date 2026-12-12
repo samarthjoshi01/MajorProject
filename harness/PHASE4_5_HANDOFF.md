@@ -49,13 +49,53 @@ references only; calibration and test items are unreachable.
 
 ## Artifacts available now
 
-Under `CQDP_DATA_ROOT` (not committed; regenerate with the commands in
-[docs/evaluation/README.md](../docs/evaluation/README.md)):
+| Artifact | ID | Notes |
+| --- | --- | --- |
+| Smoke run (12 questions) | `run_ad14125cc708b04f` | **regenerated** 2026-12-12; texts not provably identical to the lost originals |
+| Smoke evaluation | `eva_587e3048c70980f8` | 16/16 checks |
+| Completed pilot set (17 questions) | `run_856e862e4fe29f3f` (`phase4-pilot-completed-qwen05-v1`) | finalised from the cache, no new inference |
+| Completed-set evaluation | `eva_1c5681afa642f791` | 16/16 checks; use this as the dashboard's default benchmark view |
+| Partial pilot states | `run_eca914e8a7535f67.partial` (30 questions, 789/1,380), `run_e941ecb3d8c50182.partial` (40-question attempt) | resumable; never show as results |
+| Generation cache | `generations/cache` (789 entries) | lets the dashboard re-display without inference |
 
-* runs `run_ad14125cc708b04f` (smoke, 12 questions), `run_e941ecb3d8c50182` (pilot,
-  40 questions) and the O19 run (1 question); see PROGRESS.md for the IDs and the
-  evaluation IDs;
-* text-free report bundles copied to `data/manifests/phase4/`.
+Text-free report bundles are committed under `data/manifests/phase4/`; results and
+limitations are summarised in [docs/evaluation/pilot_results.md](../docs/evaluation/pilot_results.md).
+
+## Restoring the artifacts without repeating inference
+
+The data root is not in Git (it holds benchmark questions and generated answers). A
+checksummed backup is stored in the project's files, outside the execution container:
+
+```text
+CQDP/phase4/cqdp_phase1-4_data_20261212.tar.gz          data root without model weights
+CQDP/phase4/cqdp_phase1-4_data_20261212.tar.gz.sha256
+CQDP/phase4/RESTORE.md                                  the steps below, with checksums
+CQDP/phase4/majorproject-phase4.bundle                  Git bundle of the Phase 4 branch
+```
+
+Steps (Linux/macOS shell; the archive's top-level folder is `cqdp-data/`):
+
+```bash
+sha256sum -c cqdp_phase1-4_data_20261212.tar.gz.sha256
+mkdir -p ~/cqdp && tar -xzf cqdp_phase1-4_data_20261212.tar.gz -C ~/cqdp
+export CQDP_DATA_ROOT=~/cqdp/cqdp-data
+git clone <repository> && cd majorproject && git checkout phase-4-evaluation-and-pilot
+uv sync --locked --extra nlp --extra embeddings --extra inference
+uv run cqdp resources fetch            # re-downloads spaCy model and MiniLM, verified by checksum
+uv run cqdp models fetch               # re-downloads Qwen2.5-0.5B-Instruct (about 1 GB), verified
+uv run cqdp data validate
+uv run cqdp inference validate --experiment configs/experiments/phase3_smoke_qwen05_v1.yaml
+uv run cqdp inference validate --experiment configs/experiments/phase4_pilot_completed_qwen05_v1.yaml
+uv run cqdp evaluation validate --evaluation eva_587e3048c70980f8
+uv run cqdp evaluation validate --evaluation eva_1c5681afa642f791
+```
+
+Model weights are excluded because they are re-fetchable at pinned revisions and verified
+by the committed resource manifests (copies of the `resource_manifest.json` files are in
+the archive). Evaluation, reports and the dashboard need only the MiniLM encoder; the
+Qwen weights are needed only for live generation. Re-running
+`cqdp inference run --experiment <config>` on a restored root reports every draw as a
+cache hit and executes nothing.
 
 ## Not provided
 

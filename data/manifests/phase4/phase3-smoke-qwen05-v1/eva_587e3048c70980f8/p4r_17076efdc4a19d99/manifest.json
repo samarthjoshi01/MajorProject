@@ -1,0 +1,23 @@
+{
+  "artifact_id": "p4r_17076efdc4a19d99",
+  "content_hash": "90a25db3a1d11cc745072fd5a49134ba7500df79491e33428021cd415404adcf",
+  "deterministic": {
+    "evaluation_id": "eva_587e3048c70980f8",
+    "files": {
+      "evaluation_report.json": {
+        "bytes": 85045,
+        "lines": 3076,
+        "sha256": "461eff5a458ce8fa1b61d0fc2745d73f7fa9dec743ac732bade4ad01c9948dc0"
+      },
+      "evaluation_report.md": {
+        "bytes": 10231,
+        "lines": 132,
+        "sha256": "f2e94d9dc711587e487783b3250fbf161be6943a617285bc3045339a2bd814c3"
+      }
+    },
+    "schema": "cqdp-phase4-evaluation-report-v1"
+  },
+  "kind": "evaluation_report",
+  "manifest_schema": "cqdp-artifact-manifest-v1",
+  "volatile": {}
+}

@@ -1,0 +1,52 @@
+# Phase 4 preliminary evaluation set (CPU, Qwen2.5-0.5B-Instruct): the fully
+# completed questions of the deferred 30-question pilot (phase4_pilot_qwen05_v1),
+# frozen when the project owner stopped further CPU generation on 2026-12-12.
+# Same model, prompt, limits, seed namespace and actions, so every draw is the
+# cached pilot draw; finalising this run performs no inference. Incomplete
+# questions are excluded so every action has the same 17 questions.
+# Exploratory, training-only, not confirmatory.
+schema_version: 1
+experiment_id: phase4-pilot-completed-qwen05-v1
+kind: exploratory_pilot
+model_spec: configs/models/qwen2.5-0.5b-instruct.yaml
+prompt: configs/prompts/qa_v1.yaml
+core_actions: configs/decoding/core_v1.yaml
+extended_actions: configs/decoding/extended_v1.yaml
+actions: [A01, A02, A03, A04, A05, A06, A07, A08, A09, A10]
+query_source: original
+partition: train
+selection:
+  method: explicit-training-items-v1
+  items:
+    - item_00d2e5b18d1b02fb
+    - item_032581ca37682259
+    - item_0e07f57293120c63
+    - item_154dc2585fc74e72
+    - item_1fd16c8c241213c8
+    - item_32a43dca830b386e
+    - item_3b050feb1ad292a8
+    - item_462d50be177c72f6
+    - item_4b1c8229566ef523
+    - item_58660f7ea48b724c
+    - item_98606b37942f3670
+    - item_b77be910c9d1af4d
+    - item_c149b6540e30e610
+    - item_c2981a9c6c38b520
+    - item_c7a8172f2d960e9f
+    - item_e25fe38ae61d499c
+    - item_f660370dabf533fc
+  reason: "Questions of phase4-pilot-qwen05-v1 whose 46 generations (all ten actions, all replicates) were complete when the pilot was stopped by the project owner on 2026-12-12: the 12 smoke questions and 5 further pilot questions. Every draw is a cache hit; no inference is run."
+replicates:
+  deterministic: 1
+  stochastic: 3
+seed_namespace: phase3-generation-v1
+execution:
+  backend: transformers
+  device: cpu
+  dtype: float32
+  quantization: none
+  batch_size: 1
+  max_new_tokens: 128
+  context_limit: 4096
+  warmup_generations: 1
+  num_threads: null

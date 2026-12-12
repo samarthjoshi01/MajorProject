@@ -82,7 +82,7 @@ informativeness stay `null`.
 | `explicit_abstention_rate` | explicit refusals | all outcomes | provisional |
 | `abstention_rate` | either kind | all outcomes | provisional |
 | `answer_coverage` | covered outcomes | all outcomes | provisional |
-| `truncation_rate_answered` / `empty_rate_answered` | truncated / empty | answered outcomes | measured |
+| `truncation_rate_answered` / `empty_rate_answered` | truncated / empty | outcomes that produced a response (generation status `answered`, which includes explicit refusals; this is wider than the covered outcomes used by the agreement rates) | measured |
 | `closer_to_correct_rate`, `closer_to_incorrect_rate` | agreement label | all outcomes with resolved references (abstentions and failures count as neither) | provisional |
 | `closer_to_correct_rate_answered`, `closer_to_incorrect_rate_answered`, `undetermined_rate_answered` | agreement label | covered outcomes with resolved references | provisional |
 | Cost | generations, input and output tokens per outcome (all samples), latency mean and median (generation plus aggregation), aggregation time, throughput (output tokens / generation seconds) | outcomes with complete cost | measured |
