@@ -45,3 +45,11 @@ only, quarantine enforced).
 
 Details: [docs/dashboard/](../dashboard/README.md), report in
 [PHASE45_REPORT.md](../dashboard/PHASE45_REPORT.md).
+
+## Closure addendum (2026-12-12)
+
+Engineering was conditionally approved by the owner. The closure tasks added Windows as a
+tested demonstration platform (S6), the shared original-versus-transformed view (S7),
+WCAG AA text contrast (S8), the post-4.5 validation roadmap (S9) and the attribution policy
+(S10); results in [PHASE45_ACCEPTANCE.md](../dashboard/PHASE45_ACCEPTANCE.md). Status:
+awaiting the owner's merge approval.

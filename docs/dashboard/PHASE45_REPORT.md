@@ -1,5 +1,7 @@
 # Phase 4.5 implementation and acceptance report: CQDP Research Studio
 
+> Closure tasks after the owner's conditional approval, with the final test results, are in [PHASE45_ACCEPTANCE.md](PHASE45_ACCEPTANCE.md).
+
 - Date: 2026-12-12. Branch `phase-45-research-studio` from `main` `3b10c79`.
 - Status: **implemented, pending independent review**. Not merged.
 - Scope: Phase 4.5 only, as specified by the project owner on 2026-12-12 (React and
@@ -95,9 +97,9 @@ Curated screenshots without benchmark responses (custom questions only):
 | | |
 | --- | --- |
 | ![Overview](screenshots/overview-light.png) | ![Overview, dark](screenshots/overview-dark.png) |
-| ![Experiments](screenshots/experiments-light.png) | ![Methodology](screenshots/methodology-light.png) |
-| ![Playground](screenshots/playground-live-light.png) | ![Live comparison, dark](screenshots/comparison-live-dark.png) |
-| ![Query Analyzer](screenshots/analyzer-custom-light.png) | ![Mobile](screenshots/overview-mobile.png) ![Mobile navigation](screenshots/navigation-mobile.png) |
+| ![Experiments, 1366 px laptop](screenshots/experiments-laptop-light.png) | ![Methodology](screenshots/methodology-light.png) |
+| ![Playground](screenshots/playground-live-light.png) | ![Original versus transformed, dark](screenshots/original-vs-transformed-dark.png) |
+| ![Query Analyzer](screenshots/analyzer-custom-light.png) | ![Mobile](screenshots/overview-mobile.png) |
 
 ## 5. Acceptance journeys
 
