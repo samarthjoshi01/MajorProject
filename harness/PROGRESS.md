@@ -826,3 +826,128 @@ The project owner conditionally approved Phase 4 engineering on the basis of the
 ### Next step
 
 Phase 4.5 (Streamlit research demonstration dashboard) is not started and needs explicit authorisation; start from `main` and restore the data root from the backup in the project files.
+
+## 2026-12-12 · Phase 4.5 CQDP Research Studio (pending independent review)
+
+- **Date / phase:** 2026-12-12, Phase 4.5 only, as specified by the project owner on 2026-12-12 (React and FastAPI research demonstration; replaces the Streamlit plan of G3).
+- **Goal and scope:** a local, polished research demonstration over the real Phase 3 runs and Phase 4 evaluations, with live generation on the pinned 0.5B engineering model, query analysis and the governed interventions; startup scripts, tests, CI, documentation, updated backup. Not in scope and not done: Phase 5-7, 7B models, resuming the paused pilot, human annotation, public deployment, merging.
+- **Branch and commits:** `phase-45-research-studio` from `main` `3b10c79`: `bd885cd` (API), `500a404` (frontend, tests, CI), and the documentation commit that adds this entry.
+- **Workspace:** cloud container, Linux, 4 CPUs, no GPU; Python 3.11 via uv 0.11.32; Node 22.23.5; Chromium from Playwright 1.63.
+
+### Restore (first step, no regeneration)
+
+The Phase 4 archive `CQDP/phase4/cqdp_phase1-4_data_20261212.tar.gz` was checksum-verified and extracted to `~/cqdp/cqdp-data`. `uv sync --locked` with all extras; `cqdp resources fetch` and `cqdp models fetch` (Qwen2.5-0.5B-Instruct only, 999,597,690 bytes, verified). Validators: resources 5/5, data 19/19, inference 12/12 on both runs (789 cache entries), evaluation 16/16 on both, `models validate --load` 7/7; `cqdp inference status` on the pilot: 789/1,380, not finalised. Nothing was regenerated and the pilot was not resumed.
+
+### Files changed
+
+| Path | Change |
+| --- | --- |
+| `pyproject.toml`, `uv.lock`, `coverage-core.toml` | optional `studio` extra (FastAPI, Uvicorn), `httpx` in dev, `artifacts` pytest marker; `cqdp/api` omitted from core coverage |
+| `src/cqdp/cli.py`, `src/cqdp/api/` | new: Studio API (app, settings, errors, schemas, routes, services for recorded data, status, analysis, live inference, jobs, verification) and `cqdp studio verify|serve` |
+| `configs/studio/research_status_v1.yaml` | new: reviewed roadmap and status statements shown by the Studio |
+| `frontend/` | new: React application, pinned `package-lock.json`, Vitest and Playwright configuration and tests |
+| `scripts/studio.sh`, `scripts/studio.ps1` | new: startup scripts |
+| `tests/api/` | new: 36 API tests (synthetic MOCK runs, resources, real artifacts) |
+| `tests/test_hygiene.py` | accepts the optional `studio` extra; skips `cqdp.api` imports when FastAPI is absent |
+| `.github/workflows/ci.yml` | full job installs the `studio` extra and smoke-tests `cqdp studio --help`; new `frontend` job on Ubuntu and Windows |
+| `docs/dashboard/` | new: README, ARCHITECTURE, API, TESTING, DEMO_WALKTHROUGH, PHASE45_REPORT, 9 screenshots without benchmark responses |
+| `docs/decisions/0008-phase45-research-studio.md`, `docs/decisions/README.md` | ADR 0008 and section 1h; G3 status |
+| `docs/research/phase4_5_dashboard.md`, `PLANS.md`, `README.md` | Streamlit superseded; Phase 4.5 status; Studio section, layout, Team section (owner-confirmed wording) |
+| `AGENTS.md` | attribution policy (owner's instruction relayed 2026-12-12) |
+| `harness/PHASE4_5_HANDOFF.md`, `harness/HUMAN_VALIDATION_HANDOFF.md` | update note; new handoff for the validation gate |
+
+### Commands executed and actual outcomes
+
+| Command | Outcome |
+| --- | --- |
+| `uv run cqdp studio verify` | 77/77 checks (dataset 19, resources 5, runs 22, cache 1, evaluations 30); pilot 789/1,380, 17 complete, 1 partial, 12 untouched |
+| `uv run pytest` (all extras, data root restored) | 762 passed, coverage 92.83% |
+| core-only environment, `uv run pytest --cov-config=coverage-core.toml` | 658 passed, 53 skipped |
+| `ruff check .`, `ruff format --check .`, `mypy` | clean (222 files, 169 source files) |
+| `npm run typecheck`, `npm test`, `npm run build` | clean; 15/15 Vitest tests; build succeeded |
+| `npx playwright test` (real backend, real artifacts, real 0.5B model) | 12/12 journeys passed |
+| Visual review script (Chromium, 7 pages × light 1440, dark 1440, 1280, 1024, 768, 390) | 42 screenshots; no console errors, no horizontal overflow; two refinement passes |
+| `scripts/studio.sh --no-live` on port 8010 | installs, verifies, builds and serves; health 200 |
+
+New inference: six CPU generations with Qwen2.5-0.5B-Instruct on a custom engineering question (five during the backend live check, one in the first end-to-end run); all other live requests were Studio cache hits. Stored under `<data root>/studio/`, not in any experiment.
+
+### Tests not run / why
+
+- `scripts/studio.ps1`: no Windows machine in this session (closed by the closure tasks below).
+- Playwright in CI: needs the private data root; run locally (docs/dashboard/TESTING.md).
+- The original-versus-transformed comparison mode has no automated journey (checked manually).
+
+### Scientific decisions
+
+None new. The Studio applies existing decisions (G2, G3, V-series of Phase 4, R10a.1) and adds engineering decisions S1-S5 (decision log 1h). Nothing is claimed about answer quality, factuality or any research effect.
+
+### Blockers / risks
+
+- Independent review pending; not merged.
+- The job queue is in-process (jobs are forgotten on restart; outputs persist).
+- Earlier open items unchanged: Phase 2 scientific acceptance, O19, O24, O25, O26, paused pilot.
+- Attribution: the Rahul Mehta co-author trailer applies to commits he genuinely contributed to; the Phase 4.5 commits in this session were written by Claude and do not carry it.
+
+### Artifacts
+
+Updated backup (data root including `studio/` snapshot and demo cache; no weights or caches of downloaded resources) and the review screenshots: project files `CQDP/phase45/`.
+
+### Next step
+
+Independent review session of `phase-45-research-studio`, then the owner's merge decision; afterwards the human annotation and scientific validation gate ([handoff](HUMAN_VALIDATION_HANDOFF.md)).
+
+## Phase 4.5 closure (2026-12-12): owner's targeted closure tasks for PR #8
+
+Engineering was conditionally approved; the owner asked for nine closure tasks before merging. All were done in this session; the PR is **not merged** and waits for final review and explicit merge approval. Full report: [PHASE45_ACCEPTANCE.md](../docs/dashboard/PHASE45_ACCEPTANCE.md). Tested code commit: `9a99a10`.
+
+### Completed
+
+1. **Attribution policy** recorded in `AGENTS.md` (S10). Closure commits `1a3d589` onwards carry Rahul Mehta's co-author trailer (he directed and reviewed this work); `bd885cd`, `500a404`, `9d9153b`, `b927ae8` were not rewritten. `b927ae8` (Windows CI test-guard fix) was pushed before the policy.
+2. **Windows CI fix** (`b927ae8`): the test network guard blocked the loopback connect inside `socket.socketpair()` that asyncio's Windows event loop needs, so every API test failed on Windows. Only that connect is now allowed; all other connects stay blocked (new test).
+3. **Windows startup**: `scripts/studio.ps1` rewritten (Node version, port conflict and already-running checks, `-RestoreArchive` with SHA-256 check and no overwrite, paths with spaces, resource fetch, model fallback to recorded mode, `-FetchModel`, `-SkipInstall`, `-SkipVerify`, `-SmokeTest`, process-tree shutdown on Ctrl+C, PowerShell 5.1 compatible). New CI job `studio-windows` runs `scripts/ci/studio_startup_checks.ps1` (8 checks) under Windows PowerShell 5.1. `scripts/studio.sh` gained port, resource and model checks.
+4. **Original versus transformed**: shared `InterventionResult` view (difference, changed features, validation, unaudited and pending-audit warnings, quarantine); exploratory labels on the two live outputs; tests at API, real-artifact, component and browser level.
+5. **Visual review**: 48 screenshots (7 pages plus the comparison mode, 6 variants) in `CQDP/phase45/review/`. Fixed WCAG contrast failures on every page, unfocusable scroll regions, table clipping at 1366 px and sideways scrolling at 1280 px, the long check list, the pilot figure font, and the ambiguous truncation label.
+6. **Scientific integrity**: independent recount of all displayed counts and denominators from the raw evaluation files; claim scan of all pages; held-out items refused.
+7. **Restore fix** (`9a99a10`): a fresh restore without the model checkpoint lost the verified pilot count; it is now carried forward with its computation time and still re-checked against the restored plan hash and cache size.
+8. **Docs**: `docs/dashboard/WINDOWS_SETUP.md` (beginner guide and manual checklist), `PHASE45_ACCEPTANCE.md`, `TESTING.md`, README, decision register S6-S10, `HUMAN_VALIDATION_HANDOFF.md` (nine prerequisites before Phase 5), this entry.
+9. **Backup**: `CQDP/phase45/cqdp_phase45_data_20261212_closure.tar.gz`, 4,089,215 bytes, SHA-256 `c393b8926a44e3a62615ad25ef7ed95b0a47a80d4ad0f5f0864a25278baf36f9`; restored into a fresh folder with spaces: 77/77, smoke start and stop PASS.
+
+### Files changed
+
+`AGENTS.md`, `README.md`, `.github/workflows/ci.yml`, `scripts/studio.ps1`, `scripts/studio.sh`, `scripts/ci/studio_startup_checks.ps1` (new), `src/cqdp/api/services/{verify,status}.py`, `tests/conftest.py`, `tests/test_hygiene.py`, `tests/api/test_api_comparison.py` (new), `tests/api/test_api_artifacts.py`, `tests/api/test_api_recorded.py`, `frontend/src/features/interventions/` (new, with tests), `frontend/src/pages/{Comparison,QueryAnalyzer,Overview,Experiments,RunExplorer,Methodology}.tsx`, `frontend/src/features/answers/AnswerViews.tsx`, `frontend/src/styles/index.css`, `frontend/src/types/api.ts`, `frontend/e2e/journeys.spec.ts`, `docs/dashboard/{WINDOWS_SETUP,PHASE45_ACCEPTANCE,TESTING,README,PHASE45_REPORT}.md`, `docs/dashboard/screenshots/`, `docs/decisions/{README,0008-phase45-research-studio}.md`, `harness/{HUMAN_VALIDATION_HANDOFF,PHASE4_5_HANDOFF,PROGRESS}.md`.
+
+### Commands executed and actual outcomes (on `9a99a10` unless noted)
+
+| Command | Outcome |
+| --- | --- |
+| `uv run pytest` (all extras, restored data root) | 773 passed, coverage 92.18% |
+| `uv run pytest --cov-config=coverage-core.toml` (core venv) | 659 passed, 54 skipped, 95.61% |
+| `ruff check`, `ruff format --check`, `mypy` | clean (170 files) |
+| `npm run typecheck`, `npx vitest run`, `npm run build` | clean; 20 passed; built |
+| `npx playwright test` (Playwright-started real backend) | 24 passed |
+| `pwsh scripts/ci/studio_startup_checks.ps1 -Shell pwsh` (Linux, `bd531ef`) | 8/8 PASS |
+| CI `studio startup / windows-latest / PowerShell 5.1` (`4e261b6`, `9a99a10`) | success, 8/8 PASS in the log |
+| CI core, full, frontend on Ubuntu and Windows (`b927ae8`, `4e261b6`, `9a99a10`) | success (full/windows on `9a99a10` see the PR) |
+| Visual review script with axe-core (Chromium) | 48 screenshots, 0 console errors, 0 overflow, 0 axe violations after fixes |
+| `pwsh scripts/studio.ps1 -RestoreArchive <closure archive> -DataRoot "/tmp/restore test/cqdp-data" -NoLive -SmokeTest` | SHA-256 OK, 77/77, PASS smoke test |
+| Ctrl+C on an interactive `studio.ps1` (pwsh, Linux) | `Studio stopped.`, no process left, port free |
+
+New inference: 2 CPU generations with Qwen2.5-0.5B-Instruct (A01 on a custom question and its MP02 variant, first Journey G run); all later requests were cache hits. Total Studio live generations: 8.
+
+### Tests not run / why
+
+- Real-archive restore, browser opening, interactive Ctrl+C and live generation on Windows: CI cannot hold the private archive or a desktop; manual checklist in `WINDOWS_SETUP.md`.
+- Playwright in CI: needs the private data root.
+
+### Scientific decisions
+
+None. S6-S10 are engineering or owner's process decisions. Next milestone is scientific validation, not Phase 5 (S9).
+
+### Blockers / risks
+
+- Merge needs the owner's explicit approval; after merging, check that the trailers are on `main` and whether rahulmehta7104 appears under Contributors.
+- Open research items unchanged: Phase 2 scientific acceptance, O19, O24, O25, O26, paused pilot.
+
+### Next step
+
+Owner's final review of PR #8 and merge decision (regular merge commit). Then the scientific-validation milestone in [HUMAN_VALIDATION_HANDOFF.md](HUMAN_VALIDATION_HANDOFF.md); nothing in it is started.

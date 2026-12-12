@@ -11,6 +11,7 @@ import dataclasses
 import hashlib
 import random
 import socket
+import threading
 from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any, NoReturn
@@ -38,11 +39,39 @@ def _blocked(*args: object, **kwargs: object) -> NoReturn:
     raise NetworkAccessBlockedError("network access is disabled during the CQDP test suite")
 
 
+_REAL_SOCKET_CONNECT = socket.socket.connect
+_REAL_SOCKETPAIR = socket.socketpair
+_SOCKETPAIR_STATE = threading.local()
+
+
+def _guarded_connect(self: socket.socket, *args: object, **kwargs: object) -> object:
+    """Allow only the loopback connect that ``socket.socketpair`` itself performs.
+
+    On Windows, ``socket.socketpair`` is emulated with a listening loopback socket
+    and a ``connect`` to it; asyncio uses it for its event-loop self-pipe (and so
+    does ``fastapi.testclient``). That is local plumbing, not network access, so
+    it is allowed while the real ``socketpair`` runs on this thread. Every other
+    ``connect``, loopback included, stays blocked.
+    """
+    if getattr(_SOCKETPAIR_STATE, "active", False):
+        return _REAL_SOCKET_CONNECT(self, *args, **kwargs)  # type: ignore[arg-type]
+    _blocked()
+
+
+def _guarded_socketpair(*args: Any, **kwargs: Any) -> tuple[socket.socket, socket.socket]:
+    _SOCKETPAIR_STATE.active = True
+    try:
+        return _REAL_SOCKETPAIR(*args, **kwargs)
+    finally:
+        _SOCKETPAIR_STATE.active = False
+
+
 def pytest_configure(config: pytest.Config) -> None:
-    _NETWORK_PATCH.setattr(socket.socket, "connect", _blocked)
+    _NETWORK_PATCH.setattr(socket.socket, "connect", _guarded_connect)
     _NETWORK_PATCH.setattr(socket.socket, "connect_ex", _blocked)
     _NETWORK_PATCH.setattr(socket, "create_connection", _blocked)
     _NETWORK_PATCH.setattr(socket, "getaddrinfo", _blocked)
+    _NETWORK_PATCH.setattr(socket, "socketpair", _guarded_socketpair)
 
 
 def pytest_unconfigure(config: pytest.Config) -> None:

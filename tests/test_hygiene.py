@@ -64,7 +64,11 @@ def test_importing_cqdp_loads_no_heavy_libraries(project_root: Path) -> None:
         "import pyarrow, pyarrow.parquet\n"
         "baseline = set(sys.modules)\n"
         "import pkgutil, importlib, cqdp\n"
+        "import importlib.util\n"
+        "studio = importlib.util.find_spec('fastapi') is not None\n"
         "for m in pkgutil.walk_packages(cqdp.__path__, 'cqdp.'):\n"
+        "    if m.name.startswith('cqdp.api.') and not studio:\n"
+        "        continue  # Phase 4.5 web API: needs the optional studio extra\n"
         "    importlib.import_module(m.name)\n"
         "import cqdp.envinfo\n"
         "cqdp.envinfo.collect_environment()\n"
@@ -87,6 +91,41 @@ def test_network_is_blocked_during_tests() -> None:
         socket.create_connection(("127.0.0.1", 9), timeout=1)
     with pytest.raises(RuntimeError, match="network access is disabled"):
         socket.getaddrinfo("example.org", 443)
+    sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    try:
+        with pytest.raises(RuntimeError, match="network access is disabled"):
+            sock.connect(("127.0.0.1", 9))
+    finally:
+        sock.close()
+
+
+def test_socketpair_loopback_plumbing_is_allowed_but_connect_stays_blocked(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """asyncio's self-pipe needs ``socket.socketpair``; on Windows that is a loopback connect."""
+    import conftest
+
+    def _emulated_windows_socketpair(*args: object, **kwargs: object) -> tuple[socket.socket, ...]:
+        # The same steps CPython's Windows ``socketpair`` emulation performs.
+        listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        try:
+            listener.bind(("127.0.0.1", 0))
+            listener.listen()
+            client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            client.connect(listener.getsockname())
+            server, _ = listener.accept()
+            return server, client
+        finally:
+            listener.close()
+
+    monkeypatch.setattr(conftest, "_REAL_SOCKETPAIR", _emulated_windows_socketpair)
+    left, right = socket.socketpair()
+    try:
+        left.sendall(b"x")
+        assert right.recv(1) == b"x"
+    finally:
+        left.close()
+        right.close()
     sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     try:
         with pytest.raises(RuntimeError, match="network access is disabled"):
@@ -144,7 +183,11 @@ def test_core_dependencies_stay_lightweight(project_root: Path) -> None:
     core = sorted(re.split(r"[<>=!~ ]", d, maxsplit=1)[0].lower() for d in project["dependencies"])
     assert core == ["pyarrow", "pydantic", "pyyaml"]
     extras = project.get("optional-dependencies", {})
-    assert set(extras) <= {"nlp", "embeddings", "inference"}
+    assert set(extras) <= {"nlp", "embeddings", "inference", "studio"}
+    # Phase 4.5: the Research Studio web stack is optional and never part of the core install.
+    assert sorted(
+        re.split(r"[<>=!~ ]", d, maxsplit=1)[0].lower() for d in extras.get("studio", [])
+    ) == ["fastapi", "uvicorn"]
     # Phase 3: the generator stack is optional and never part of the core install.
     assert sorted(
         re.split(r"[<>=!~ ]", d, maxsplit=1)[0].lower() for d in extras.get("inference", [])

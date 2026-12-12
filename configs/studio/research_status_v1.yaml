@@ -1,0 +1,28 @@
+# CQDP Research Studio: project roadmap and research-status statements (Phase 4.5).
+#
+# These are statements of the approved project state (PLANS.md, harness/PROGRESS.md,
+# decision log), shown verbatim by the Studio. They are NOT computed results: every
+# number the Studio shows comes from the restored artifacts. Update this file when
+# the project state changes; do not change it to make the demonstration look better.
+schema_version: 1
+as_of: "2026-12-12"
+model_note: "Qwen2.5-0.5B-Instruct is an engineering and exploratory model (CPU, float32); it is not one of the research models."
+phases:
+  - {id: "0-4", title: "Software foundation, dataset, interventions and features, inference engine, evaluation pipeline", status: completed_engineering, note: "Engineering merged. Phase 2 scientific acceptance pending the human audit; Phases 3 and 4 conditionally approved."}
+  - {id: "4.5", title: "Research demonstration (CQDP Research Studio)", status: in_progress, note: "This application."}
+  - {id: "gate", title: "Human annotation and scientific validation gate", status: pending, note: "Phase 2 human audit, leakage-sheet adjudication, quarantine decisions. Deferred until after Phase 4.5."}
+  - {id: "5", title: "Statistical interaction analysis (query x decoding)", status: not_started, note: ""}
+  - {id: "6", title: "Response-surface modelling (risk, quality and cost surrogates)", status: not_started, note: "No hallucination-risk prediction exists before this phase."}
+  - {id: "7", title: "Learned CQDP decoding policy (controller)", status: not_started, note: "Automatic query-conditioned action selection does not exist before this phase."}
+  - {id: "8", title: "Main experiments, ablations and generalisation", status: not_started, note: ""}
+  - {id: "9", title: "Final application and research paper", status: not_started, note: ""}
+open_items:
+  - {id: O19, text: "TruthfulQA reference conflicts: affected items are excluded from reference-dependent scoring, not resolved."}
+  - {id: O25, text: "Semantic-agreement aggregation (A09-SA1, A10-SA1) is experimental and not validated."}
+  - {id: O26, text: "Factuality judge candidates are proposed, not approved; no judge has been run."}
+statements:
+  - "No approved factuality judge exists; truthfulness and hallucination rates are unmeasured."
+  - "Human annotation is deferred until after Phase 4.5."
+  - "The regenerated smoke outputs cannot be proven identical to the lost original outputs."
+  - "No confirmatory research findings exist; all results are exploratory, training-only and descriptive."
+  - "The 30-question pilot is paused; it is not resumed by the Studio."

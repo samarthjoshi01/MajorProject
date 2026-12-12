@@ -1,0 +1,187 @@
+@import "tailwindcss";
+
+/*
+ * CQDP Research Studio design tokens.
+ * Light and dark are selected palettes, not an automatic inversion. Chart series
+ * colours were validated with the dataviz palette checker (all-pairs CVD and
+ * normal-vision separation, contrast >= 3:1) on both surfaces.
+ */
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f7f8fa;
+  --surface: #ffffff;
+  --surface-2: #f2f4f3;
+  --surface-3: #e9edeb;
+  --fg: #182522;
+  --fg-2: #4f5c57;
+  --fg-3: #65726c;
+  --line: #e2e7e4;
+  --line-strong: #cdd5d1;
+  --accent: #245c4a;
+  --accent-hover: #1c4a3b;
+  --accent-muted: #e7efea;
+  --accent-fg: #245c4a;
+  --on-accent: #ffffff;
+  --ok: #2b7a4b;
+  --ok-bg: #e8f3ec;
+  --warn: #8a5a0b;
+  --warn-bg: #fbf2df;
+  --err: #a93a30;
+  --err-bg: #fbeceb;
+  --info: #335c99;
+  --info-bg: #eaf0f8;
+  --series-single: #1f8466;
+  --series-multi: #3a62c2;
+  --series-semantic: #d07a1c;
+  --series-neutral: #b7c1bc;
+  --grid: #e8ecea;
+  --focus: #2f7a60;
+  --shadow: 0 1px 2px rgb(16 24 22 / 0.06), 0 4px 16px rgb(16 24 22 / 0.06);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #111614;
+  --surface: #191f1c;
+  --surface-2: #1f2622;
+  --surface-3: #27302b;
+  --fg: #e7ece9;
+  --fg-2: #a9b6b0;
+  --fg-3: #8a9891;
+  --line: #2c3631;
+  --line-strong: #3a4640;
+  --accent: #79b59b;
+  --accent-hover: #8fc4ac;
+  --accent-muted: #1f2e27;
+  --accent-fg: #8cc5ab;
+  --on-accent: #0f1a15;
+  --ok: #6fc293;
+  --ok-bg: #1a2a21;
+  --warn: #e0b263;
+  --warn-bg: #2c2516;
+  --err: #ec8b80;
+  --err-bg: #301c1a;
+  --info: #8fb0e6;
+  --info-bg: #1b2433;
+  --series-single: #2fa07e;
+  --series-multi: #6f8fe8;
+  --series-semantic: #c98025;
+  --series-neutral: #4a5752;
+  --grid: #26302b;
+  --focus: #8cc5ab;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 6px 20px rgb(0 0 0 / 0.35);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-fg: var(--fg);
+  --color-fg-2: var(--fg-2);
+  --color-fg-3: var(--fg-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-muted: var(--accent-muted);
+  --color-accent-fg: var(--accent-fg);
+  --color-on-accent: var(--on-accent);
+  --color-ok: var(--ok);
+  --color-ok-bg: var(--ok-bg);
+  --color-warn: var(--warn);
+  --color-warn-bg: var(--warn-bg);
+  --color-err: var(--err);
+  --color-err-bg: var(--err-bg);
+  --color-info: var(--info);
+  --color-info-bg: var(--info-bg);
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+  --shadow-pop: var(--shadow);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-bg text-fg font-sans antialiased;
+    font-size: 14px;
+    line-height: 1.5;
+    font-feature-settings: "ss01", "cv11";
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  button,
+  [role="button"] {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.01em;
+  }
+  code,
+  kbd,
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer components {
+  .mono {
+    font-family: var(--font-mono);
+    font-size: 0.92em;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+  .eyebrow {
+    @apply text-[11px] font-medium uppercase tracking-[0.08em] text-fg-3;
+  }
+  .hairline {
+    border-color: var(--line);
+  }
+  .scroll-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Recharts: inherit tokens instead of library defaults. */
+.recharts-cartesian-axis-tick-value {
+  fill: var(--fg-2);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+.recharts-cartesian-grid line {
+  stroke: var(--grid);
+}
+.recharts-surface:focus {
+  outline: none;
+}

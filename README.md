@@ -2,13 +2,14 @@
 
 CQDP is a final-year research project on hallucination-resistant LLM generation. It studies whether controlled linguistic properties of a query change the hallucination, quality and compute trade-offs of decoding actions on a frozen LLM, and whether a lightweight constrained selector can exploit that on unseen queries.
 
-**Status: Phase 0 (foundation) and Phase 1 (dataset engineering) approved and completed, merged into `main` on 2026-12-10. Phase 2 (controlled query interventions and linguistic features): engineering approved and merged into `main` on 2026-12-10 ([ADR 0005](docs/decisions/0005-phase2-closure.md)); scientific acceptance is pending because the human audit has not started, so no operator is accepted. Phase 3 (frozen LLM inference and decoding engine): engineering conditionally approved and merged into `main` on 2026-12-12 ([ADR 0006](docs/decisions/0006-phase3-inference-engine.md)); Phase 4 (hallucination evaluation and preliminary pilot): engineering conditionally approved and merged into `main` on 2026-12-12 ([ADR 0007](docs/decisions/0007-phase4-evaluation.md)); human annotation is deferred until after Phase 4.5 ([PLANS.md](PLANS.md)).** The TruthfulQA pipeline builds a versioned, deduplicated dataset with a leakage-safe train, calibration and test split. Phase 2 adds rule-based query variants for the training partition, 38 interpretable query features, frozen MiniLM sentence embeddings, automated semantic, manipulation and answer-leakage checks, and blind human-audit packages (a preliminary 62-row audit and the full 312-row plan). Phase 3 adds a reproducible inference engine for frozen open-weight LLMs (Hugging Face Transformers on CPU PyTorch) with the approved decoding actions A01-A10, multi-sample consistency, content-addressed caching and resumable runs; its only real outputs so far are CPU generations from Qwen2.5-0.5B-Instruct on 17 training questions. Phase 4 adds an evaluation pipeline with provisional, reference-based automatic signals (abstention, coverage, agreement with TruthfulQA references) and an experimental semantic-agreement aggregation for A09/A10 (O25); truthfulness, informativeness and hallucination are not measured yet (no approved judge, human annotation deferred). No research result exists yet ([pilot results](docs/evaluation/pilot_results.md)). Publication novelty is not established ([R10 literature audit](docs/literature/README.md)). The research design is in [`docs/research/`](docs/research/), the milestone plan in [`PLANS.md`](PLANS.md), working rules in [`AGENTS.md`](AGENTS.md) and approved versus provisional decisions in [`docs/decisions/`](docs/decisions/README.md).
+**Status: Phase 0 (foundation) and Phase 1 (dataset engineering) approved and completed, merged into `main` on 2026-12-10. Phase 2 (controlled query interventions and linguistic features): engineering approved and merged into `main` on 2026-12-10 ([ADR 0005](docs/decisions/0005-phase2-closure.md)); scientific acceptance is pending because the human audit has not started, so no operator is accepted. Phase 3 (frozen LLM inference and decoding engine): engineering conditionally approved and merged into `main` on 2026-12-12 ([ADR 0006](docs/decisions/0006-phase3-inference-engine.md)); Phase 4 (hallucination evaluation and preliminary pilot): engineering conditionally approved and merged into `main` on 2026-12-12 ([ADR 0007](docs/decisions/0007-phase4-evaluation.md)); human annotation is deferred until after Phase 4.5 ([PLANS.md](PLANS.md)). Phase 4.5 (CQDP Research Studio, a local React and FastAPI research demonstration): implemented on `phase-45-research-studio` on 2026-12-12, engineering conditionally approved, closure tasks complete, awaiting final review and merge approval ([ADR 0008](docs/decisions/0008-phase45-research-studio.md)).** The TruthfulQA pipeline builds a versioned, deduplicated dataset with a leakage-safe train, calibration and test split. Phase 2 adds rule-based query variants for the training partition, 38 interpretable query features, frozen MiniLM sentence embeddings, automated semantic, manipulation and answer-leakage checks, and blind human-audit packages (a preliminary 62-row audit and the full 312-row plan). Phase 3 adds a reproducible inference engine for frozen open-weight LLMs (Hugging Face Transformers on CPU PyTorch) with the approved decoding actions A01-A10, multi-sample consistency, content-addressed caching and resumable runs; its only real outputs so far are CPU generations from Qwen2.5-0.5B-Instruct on 17 training questions. Phase 4 adds an evaluation pipeline with provisional, reference-based automatic signals (abstention, coverage, agreement with TruthfulQA references) and an experimental semantic-agreement aggregation for A09/A10 (O25); truthfulness, informativeness and hallucination are not measured yet (no approved judge, human annotation deferred). No research result exists yet ([pilot results](docs/evaluation/pilot_results.md)). Publication novelty is not established ([R10 literature audit](docs/literature/README.md)). The research design is in [`docs/research/`](docs/research/), the milestone plan in [`PLANS.md`](PLANS.md), working rules in [`AGENTS.md`](AGENTS.md) and approved versus provisional decisions in [`docs/decisions/`](docs/decisions/README.md).
 
 ## Requirements
 
 - Python 3.11 (pinned in `.python-version`)
 - [uv](https://docs.astral.sh/uv/) 0.11.32 or newer
 - No GPU. Core installs need no ML library. Phase 2 commands need the optional `nlp` extra (spaCy, wordfreq, NumPy); embeddings also need the `embeddings` extra (CPU-only PyTorch from the official PyTorch index, Transformers, Sentence Transformers; about 1 GB). Phase 3 generation needs the `inference` extra (CPU PyTorch, Transformers, safetensors; the same locked versions). See [Phase 2 resources](docs/research/phase2_resources.md) and [Phase 3 models](docs/inference/models.md).
+- Phase 4.5 Research Studio: the optional `studio` extra (FastAPI, Uvicorn) and Node.js 20.19 or newer (22 LTS recommended) for the frontend build. See [docs/dashboard/](docs/dashboard/README.md).
 - Network use is limited to three explicit commands: `cqdp data fetch` (one pinned TruthfulQA file, about 220 KB), `cqdp resources fetch` (the pinned spaCy model, 12.8 MB, and the pinned MiniLM encoder files, 91.6 MB) and `cqdp models fetch` (only models whose configuration approves the download; currently Qwen2.5-0.5B-Instruct, 1.0 GB). All verify sizes and SHA-256 checksums; everything else runs offline.
 
 ## Setup
@@ -124,6 +125,22 @@ uv run cqdp evaluation report --evaluation <evaluation_id>    # action-wise rate
 uv run cqdp evaluation compare --evaluation <evaluation_id> --baseline A01
 ```
 
+## Research Studio (Phase 4.5; awaiting merge approval)
+
+**Windows laptop, first time:** follow the [beginner Windows setup guide](docs/dashboard/WINDOWS_SETUP.md). After setup the simplest start is `powershell -ExecutionPolicy Bypass -File scripts\studio.ps1`; recorded mode needs no language model, GPU or paid service.
+
+A local demonstration over the recorded Phase 3 runs and Phase 4 evaluations, with live generation on the pinned 0.5B engineering model, query analysis and the governed interventions. It shows unavailable constructs as "Not evaluated", never as zero, and selects no decoding action automatically (Phase 7). See [docs/dashboard/](docs/dashboard/README.md) and the [demo walkthrough](docs/dashboard/DEMO_WALKTHROUGH.md).
+
+```bash
+scripts/studio.sh                       # Linux/macOS: verify artifacts, build, serve on http://127.0.0.1:8000
+scripts/studio.sh --no-live             # recorded mode only
+# Windows: powershell -ExecutionPolicy Bypass -File scripts\studio.ps1 [-RestoreArchive <archive>] [-NoLive] [-FetchModel]
+uv run cqdp studio verify               # 77 integrity checks over the restored data root; no inference
+uv run cqdp studio serve                # API (docs at /api/docs) and the built frontend
+```
+
+The data root is private and restored from the backup in the project files, never from Git. After Phase 4.5 the next milestone is scientific validation (human annotation, evaluator approval, power analysis and a confirmatory protocol), not Phase 5: see [the handoff](harness/HUMAN_VALIDATION_HANDOFF.md).
+
 ## Repository layout
 
 ```text
@@ -135,6 +152,9 @@ src/cqdp/resources/, nlp/, features/, interventions/, embeddings/, audit/, phase
 src/cqdp/evaluation/  Phase 4: rubric, evaluators, O25 aggregation, metrics, reports, Phase 4.5 API
 src/cqdp/inference/
                  Phase 3: model resources, prompting, decoding, backends, consistency, cache, runner
+src/cqdp/api/    Phase 4.5: Research Studio API (FastAPI; optional studio extra)
+frontend/        Phase 4.5: Research Studio frontend (React, Vite, TypeScript; pinned package-lock.json)
+scripts/         Research Studio startup scripts (Linux/macOS and Windows)
 tests/           unit tests (offline; synthetic fixtures only, labelled as such)
 configs/         validated YAML configurations (data/, resources/, interventions/, models/,
                  decoding/, prompts/, experiments/)
@@ -144,6 +164,7 @@ docs/features/, docs/interventions/
 docs/literature/ R10 literature audit and reference corrections
 docs/inference/  Phase 3 architecture, model and resource report, decoding specification
 docs/evaluation/ Phase 4 architecture, rubric, evaluators, O19/O25 status, pilot results
+docs/dashboard/  Phase 4.5 Research Studio: setup, architecture, API, testing, demo, report, screenshots
 docs/research/   project specification, draft experiment protocol, Phase 2 resources, Phase 4.5 spec
 docs/decisions/  decision log and architecture decision records
 docs/source/     original proposal, synopsis and viva guide (local only, see its README)
@@ -152,3 +173,11 @@ harness/         PROGRESS.md build log and phase handoffs
 ```
 
 Later phases add one module per pipeline stage only when that stage is implemented. Data (`data/`) and run outputs (`runs/`) stay out of Git, except the report bundles under `data/manifests/`, which hold counts, identifiers and checksums but no question or answer text. Embeddings, audit sheets, downloaded model resources, model weights and generated responses are never committed.
+
+## Team
+
+| Member | Role and responsibilities |
+| --- | --- |
+| Rahul Mehta ([GitHub](https://github.com/rahulmehta7104)) | **Research & Technical Lead.** Research conceptualization and methodology; system architecture and technical decision-making; LLM decoding and hallucination mitigation research; AI-assisted implementation and development across project phases; experimental design and evaluation methodology; implementation reviews, quality assurance and scientific validation; end-to-end project planning and coordination. |
+
+Other team members and their responsibilities will be added here once agreed by the team. Commit history records further contributions.

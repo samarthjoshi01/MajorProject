@@ -20,4 +20,6 @@ omit = [
     # Phase 3: the real backend needs PyTorch and Transformers (inference extra).
     # Every other inference module runs, and is measured, in the core install.
     "*/cqdp/inference/transformers_backend.py",
+    # Phase 4.5: the Studio API needs FastAPI (studio extra); measured in the full install.
+    "*/cqdp/api/*",
 ]

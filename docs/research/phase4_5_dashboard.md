@@ -1,8 +1,10 @@
 # Phase 4.5 milestone: Research Demonstration Dashboard (Streamlit)
 
-Status: approved milestone (roadmap of 2026-12-12); **not implemented**. It follows
-Phase 4 and precedes the human annotation and scientific validation gate. Streamlit is
-added only in Phase 4.5, as its own optional extra.
+Status: approved milestone (roadmap of 2026-12-12). **Superseded in its technology choice**:
+on 2026-12-12 the project owner specified a React frontend and FastAPI backend instead of
+Streamlit; that implementation is the [CQDP Research Studio](../dashboard/README.md)
+([ADR 0008](../decisions/0008-phase45-research-studio.md)). The purpose, views and rules
+below still apply.
 
 ## Purpose
 

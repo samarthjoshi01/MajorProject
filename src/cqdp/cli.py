@@ -14,6 +14,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from cqdp import __version__
+from cqdp.api.commands import STUDIO_GROUPS, add_studio_commands, run_studio_command
 from cqdp.config import ConfigError, config_hash, load_config
 from cqdp.data.commands import add_data_commands, run_data_command
 from cqdp.envinfo import collect_environment
@@ -59,6 +60,7 @@ def build_parser() -> argparse.ArgumentParser:
     add_phase2_commands(commands)
     add_phase3_commands(commands)
     add_phase4_commands(commands)
+    add_studio_commands(commands)
     return parser
 
 
@@ -96,4 +98,6 @@ def main(argv: Sequence[str] | None = None) -> int:
         return run_phase3_command(args)
     if args.command in PHASE4_GROUPS:
         return run_phase4_command(args)
+    if args.command in STUDIO_GROUPS:
+        return run_studio_command(args)
     return _run_config(args)

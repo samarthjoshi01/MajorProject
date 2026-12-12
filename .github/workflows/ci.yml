@@ -83,7 +83,7 @@ jobs:
           enable-cache: true
 
       - name: Install from lockfile (all extras)
-        run: uv sync --locked --extra nlp --extra embeddings --extra inference
+        run: uv sync --locked --extra nlp --extra embeddings --extra inference --extra studio
 
       - name: Data root outside the checkout
         run: echo "CQDP_DATA_ROOT=$RUNNER_TEMP/cqdp-data" >> "$GITHUB_ENV"
@@ -112,6 +112,7 @@ jobs:
           uv run cqdp decoding list
           uv run cqdp decoding validate
           uv run cqdp inference --help
+          uv run cqdp studio --help
 
       - name: Ruff lint
         run: uv run ruff check .
@@ -124,6 +125,86 @@ jobs:
 
       - name: pytest (whole-package coverage)
         run: uv run pytest
+
+  frontend:
+    # Phase 4.5 Research Studio frontend: pinned lockfile, type check, component
+    # tests and the production build. The Playwright journeys need the private
+    # restored artifacts and run locally (docs/dashboard/TESTING.md), not in CI.
+    name: frontend / ${{ matrix.os }} / Node 22
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install from lockfile
+        run: npm ci
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Component tests
+        run: npm test
+
+      - name: Production build
+        run: npm run build
+
+  studio-windows:
+    # Phase 4.5 Windows startup: runs scripts/studio.ps1 under Windows PowerShell 5.1
+    # (as on a Windows 10 laptop) from a checkout in a folder with spaces, and checks
+    # restore, dependency installation, error reporting, port conflicts, a recorded-mode
+    # start and a clean shutdown (scripts/ci/studio_startup_checks.ps1). The data root is
+    # a SYNTHETIC placeholder: the real research archive is private and never in CI.
+    name: studio startup / windows-latest / PowerShell 5.1
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+      PYTHONUTF8: "1"
+      POWERSHELL_TELEMETRY_OPTOUT: "1"
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: "0.11.32"
+          python-version: "3.11"
+          enable-cache: true
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      - name: Copy the checkout to a folder with spaces
+        run: |
+          $dest = Join-Path $env:RUNNER_TEMP "CQDP demo\Major Project"
+          New-Item -ItemType Directory -Force -Path $dest | Out-Null
+          robocopy $env:GITHUB_WORKSPACE $dest /E /NFL /NDL /NJH /NJS /NP | Out-Null
+          if ($LASTEXITCODE -ge 8) { exit 1 }
+          [IO.File]::AppendAllText($env:GITHUB_ENV, "STUDIO_REPO=$dest`n")
+          exit 0
+
+      - name: Startup script checks
+        run: |
+          $work = Join-Path $env:RUNNER_TEMP "studio checks"
+          & "$env:STUDIO_REPO\scripts\ci\studio_startup_checks.ps1" -RepoPath $env:STUDIO_REPO -WorkDir $work -Shell powershell
+          exit $LASTEXITCODE
 
   llm-smoke:
     # Manual only: fetches the approved 1 GB Qwen2.5-0.5B-Instruct checkpoint
