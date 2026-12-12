@@ -305,6 +305,31 @@ class QuerySelection(BaseModel):
     exclude_unresolved_references: bool
 
 
+class ExplicitItemSelection(BaseModel):
+    """A fixed list of original training items, named by item ID (Phase 4).
+
+    Used to generate for items that a sampled selection deliberately leaves
+    out, such as the training item with unresolved contradictory references
+    (O19), whose generation and cost are kept although it is excluded from
+    reference-dependent metrics. Every item must be in the training partition;
+    the reason for the list is recorded in the configuration.
+    """
+
+    model_config = _STRICT
+
+    method: Literal["explicit-training-items-v1"]
+    items: Annotated[
+        list[Annotated[str, Field(pattern=r"^item_[0-9a-f]{16}$")]], Field(min_length=1)
+    ]
+    reason: Annotated[str, Field(min_length=1)]
+
+    @model_validator(mode="after")
+    def _unique(self) -> ExplicitItemSelection:
+        if len(self.items) != len(set(self.items)):
+            raise ValueError("items must be unique")
+        return self
+
+
 class Replicates(BaseModel):
     model_config = _STRICT
 
@@ -341,7 +366,7 @@ class ExperimentConfig(BaseModel):
     actions: Annotated[list[str], Field(min_length=1)]
     query_source: Literal["original"]
     partition: Literal["train"]
-    selection: QuerySelection
+    selection: Annotated[QuerySelection | ExplicitItemSelection, Field(discriminator="method")]
     replicates: Replicates
     seed_namespace: Annotated[str, Field(pattern=_KEY)]
     execution: Execution

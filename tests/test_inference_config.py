@@ -18,6 +18,7 @@ from cqdp.inference.config import (
     ExtendedSpace,
     ModelSpec,
     PromptTemplate,
+    QuerySelection,
     SingleAction,
     load_action_space,
     load_experiment,
@@ -200,6 +201,7 @@ def test_experiment_is_training_only_and_original_only(tmp_path: Path) -> None:
     experiment = load_experiment(CONFIGS / "experiments" / "phase3_smoke_qwen05_v1.yaml")
     assert experiment.partition == "train"
     assert experiment.query_source == "original"
+    assert isinstance(experiment.selection, QuerySelection)
     assert experiment.selection.exclude_unresolved_references
     assert experiment.execution.max_new_tokens == 128
     assert experiment.execution.quantization == "none"

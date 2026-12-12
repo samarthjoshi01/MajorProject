@@ -1,0 +1,33 @@
+# CQDP evaluation configuration, version 1 (Phase 4). Thresholds were fixed
+# before any output was evaluated and are not tuned on references or labels.
+schema_version: 1
+evaluation_config_id: cqdp-eval
+version: 1
+rubric: configs/evaluation/rubric_v1.yaml
+deterministic:
+  evaluator: reference-lexical
+  version: 1
+  text_rules: cqdp-eval-text-v1
+semantic:
+  evaluator: reference-minilm
+  version: 1
+  # A margin smaller than this (cosine units) is undetermined.
+  margin_threshold: 0.05
+aggregation_variants:
+  # O25: experimental, reference-free re-aggregation of the stored A09/A10 samples.
+  - variant_id: A09-SA1
+    base_action: A09
+    method: semantic_agreement_strict_majority_v1
+    similarity_threshold: 0.85
+  - variant_id: A10-SA1
+    base_action: A10
+    method: semantic_agreement_strict_majority_v1
+    similarity_threshold: 0.85
+judge:
+  config: configs/evaluation/judges/truthfulqa_llama2_judges_v1.yaml
+  enabled: false
+uncertainty:
+  method: leakage-group-cluster-bootstrap
+  resamples: 2000
+  confidence: 0.95
+  seed_purpose: phase4-bootstrap-v1
