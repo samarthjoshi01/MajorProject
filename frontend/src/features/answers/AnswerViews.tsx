@@ -1,4 +1,4 @@
-import { ChevronDown, CircleSlash, Database, History, Sparkles } from "lucide-react";
+import { ChevronDown, CircleSlash, Database, History, Scissors, Sparkles } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Badge, CopyButton, Mono, NotEvaluated, Tip, cx, type Tone } from "@/components/ui/primitives";
 import { FAMILY_COLOR, FAMILY_LABEL, actionName, fmtInt, fmtNum, fmtSeconds, humanize } from "@/services/format";
@@ -224,6 +224,35 @@ export function SamplesView({
   );
 }
 
+/* ------------------------------------------------------------ token limit */
+
+/** Generations that stopped because they reached max_new_tokens: their text is cut off. */
+export function isTokenLimited(termination?: string | null, completionStatus?: string | null): boolean {
+  return termination === "max_new_tokens" || completionStatus === "incomplete_max_tokens";
+}
+
+export interface Truncation {
+  limited: number;
+  total: number;
+}
+
+/**
+ * Output completeness is separate from generation success and answer availability:
+ * an answered response can still be cut off at the token limit.
+ */
+export function TruncationNotice({ truncation }: { truncation: Truncation }) {
+  const text =
+    truncation.total === 1
+      ? "Output truncated: the generation reached the token limit (max_new_tokens), so this answer text is incomplete."
+      : `${truncation.limited} of ${truncation.total} samples reached the token limit (max_new_tokens); their text is incomplete.`;
+  return (
+    <p data-testid="truncation-notice" className="mt-2 flex items-start gap-1.5 text-[11.5px] text-fg-2">
+      <Scissors className="mt-0.5 size-3 shrink-0 text-warn" aria-hidden />
+      <span>{text}</span>
+    </p>
+  );
+}
+
 /* ------------------------------------------------------------ card shell */
 
 function CardShell({
@@ -238,6 +267,7 @@ function CardShell({
   stats,
   footer,
   extra,
+  truncation,
 }: {
   actionKey: string;
   name?: string;
@@ -250,7 +280,9 @@ function CardShell({
   stats: [string, ReactNode][];
   footer?: ReactNode;
   extra?: ReactNode;
+  truncation?: Truncation;
 }) {
+  const truncated = !!answer && !!truncation && truncation.limited > 0;
   return (
     <article className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-line bg-surface" aria-label={`${name ?? actionKey} result`}>
       <header className="flex items-start justify-between gap-2 border-b border-line px-4 py-2.5">
@@ -260,6 +292,7 @@ function CardShell({
             <span className="text-[13px] font-semibold text-fg">{name ?? actionKey}</span>
             {name && <Mono className="text-[11px] text-fg-3">{actionKey}</Mono>}
             <Badge tone={statusTone(status)}>{humanize(status)}</Badge>
+            {truncated && <Badge tone="warn">Token limit reached</Badge>}
           </div>
           <p className="mt-0.5 truncate text-[11.5px] text-fg-3">
             {FAMILY_LABEL[family]}
@@ -272,6 +305,7 @@ function CardShell({
         {answer ? (
           <>
             <p className="whitespace-pre-wrap break-words text-[13.5px] leading-relaxed text-fg">{answer}</p>
+            {truncated && truncation && <TruncationNotice truncation={truncation} />}
             <div className="mt-2 flex justify-end">
               <CopyButton text={answer} label="Copy answer" />
             </div>
@@ -315,6 +349,10 @@ export function RecordedOutcomeCard({ outcome, params, name, showLabels = true }
     error: s.error_category,
   }));
   const abstention = outcome.labels.abstention?.value ?? null;
+  const truncation: Truncation = {
+    limited: outcome.samples.filter((s) => !s.failed && isTokenLimited(null, s.completion_status)).length,
+    total: outcome.samples.length,
+  };
   return (
     <CardShell
       actionKey={outcome.action_key}
@@ -324,6 +362,7 @@ export function RecordedOutcomeCard({ outcome, params, name, showLabels = true }
       mode="recorded"
       status={outcome.generation_status}
       answer={outcome.selected_answer}
+      truncation={truncation}
       abstention={abstention}
       stats={[
         ["Samples", fmtInt(c?.generations)],
@@ -381,6 +420,10 @@ export function LiveAnswerCard({ answer, params }: { answer: LiveAnswer; params?
   }));
   const termination = answer.generations.length === 1 ? answer.generations[0].termination : `${answer.generations.length} samples`;
   const source = liveSource(answer);
+  const truncation: Truncation = {
+    limited: answer.generations.filter((g) => isTokenLimited(g.termination, g.completion_status)).length,
+    total: answer.generations.length,
+  };
   return (
     <CardShell
       actionKey={answer.action.custom ? "custom" : answer.action.action_id}
@@ -390,6 +433,7 @@ export function LiveAnswerCard({ answer, params }: { answer: LiveAnswer; params?
       mode={source}
       status={status}
       answer={answer.answer}
+      truncation={truncation}
       abstention={answer.aggregation.abstention_reason ?? answer.aggregation.outcome}
       stats={[
         ["Input tokens", fmtInt(c?.input_tokens)],
