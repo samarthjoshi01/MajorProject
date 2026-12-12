@@ -99,6 +99,41 @@ def test_network_is_blocked_during_tests() -> None:
         sock.close()
 
 
+def test_socketpair_loopback_plumbing_is_allowed_but_connect_stays_blocked(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """asyncio's self-pipe needs ``socket.socketpair``; on Windows that is a loopback connect."""
+    import conftest
+
+    def _emulated_windows_socketpair(*args: object, **kwargs: object) -> tuple[socket.socket, ...]:
+        # The same steps CPython's Windows ``socketpair`` emulation performs.
+        listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        try:
+            listener.bind(("127.0.0.1", 0))
+            listener.listen()
+            client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            client.connect(listener.getsockname())
+            server, _ = listener.accept()
+            return server, client
+        finally:
+            listener.close()
+
+    monkeypatch.setattr(conftest, "_REAL_SOCKETPAIR", _emulated_windows_socketpair)
+    left, right = socket.socketpair()
+    try:
+        left.sendall(b"x")
+        assert right.recv(1) == b"x"
+    finally:
+        left.close()
+        right.close()
+    sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    try:
+        with pytest.raises(RuntimeError, match="network access is disabled"):
+            sock.connect(("127.0.0.1", 9))
+    finally:
+        sock.close()
+
+
 def _scanned_files(root: Path) -> list[Path]:
     files = [root / name for name in _SCANNED_FILES if (root / name).is_file()]
     for directory in _SCANNED:
