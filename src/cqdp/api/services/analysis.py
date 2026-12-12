@@ -466,9 +466,9 @@ class QueryAnalysisService:
             "usable_in": [],
             "quarantined": False,
             "role": catalog["role"],
-            "notice": "Ad hoc demonstration on a user question: unaudited, not stored, never "
-            "usable in an experiment. The leakage audit needs benchmark references and is not "
-            "run.",
+            "notice": "Exploratory transformation of a custom question: not human validated, not "
+            "stored and never usable in an experiment. The leakage check needs benchmark "
+            "reference answers, so it is not run.",
         }
         if result.candidate is None:
             reasons = list(result.inapplicable.reasons) if result.inapplicable else ["unspecified"]
