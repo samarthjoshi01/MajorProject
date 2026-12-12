@@ -31,6 +31,9 @@ Every step uses the real application; recorded examples are labelled as recorded
    original and transformed questions, the difference, both responses, the changed
    features and the computational differences. "A difference between two single outputs
    is not evidence of an effect."
+   The transformed response here stops at the 128-token limit: its card says *answered*
+   and also *Token limit reached*, because answer availability and output completeness
+   are separate.
 4. **Experiments (2 min).** *Performance*: coverage and abstention with denominators and
    intervals, the experimental semantic-agreement panel (7/51 and 3/51 where exact match
    answered none) and the provisional reference-agreement signals. *Computational
@@ -53,3 +56,30 @@ Questions to expect: *Is the 0.5B model the research model?* No; it is a lightwe
 demonstration model. *Does the Studio choose the best decoding?* No; strategy selection
 is researcher-specified, and the learned selector is a later phase. *What is the
 hallucination rate?* Not measured; it needs the validation gate.
+
+## Before the session and troubleshooting
+
+Start from the stable checkpoint: `git checkout v0.4.5.1-demo` (merge commit
+`504adbc731b07f636842815f62d194fe4282b66c`), restore
+`cqdp_phase45_data_20261212_closure.tar.gz` and start with
+`powershell -ExecutionPolicy Bypass -File scripts\studio.ps1` (full steps in
+[WINDOWS_SETUP.md](WINDOWS_SETUP.md)). No pilot run, GPU or larger model is needed.
+
+**Recorded mode (always available, no model):**
+
+| Symptom | What to do |
+| --- | --- |
+| Header shows "Artifacts unavailable" or verification is not 77/77 | Wrong or incomplete data root: restore the archive, or pass `-DataRoot` to the folder that contains `cqdp-data`. |
+| Experiments or Run Explorer are empty | The server started with `-SkipVerify` on an incomplete data root; restart without it after restoring. |
+| Port 8000 in use | Add `-Port 8010` and open <http://127.0.0.1:8010>. |
+| You want to avoid any live step | Start with `-NoLive`; Overview, Query Analyzer, Experiments, Run Explorer, Methodology and the recorded comparison still work. |
+
+**Live mode (optional, CPU only):**
+
+| Symptom | What to do |
+| --- | --- |
+| "live inference is off" | Run once with `-FetchModel` (about 1 GB download of Qwen2.5-0.5B-Instruct, verified by size and SHA-256), on a network that reaches huggingface.co. |
+| First answer is slow | The first live request loads the model; later answers take a few seconds on a laptop CPU. |
+| The card says *Cached demonstration* | The answer was reused from the demonstration cache. Its measured latency is the original one; *Retrieved in* is the cache lookup. Use *Generate fresh* to run the model again. |
+| *Token limit reached* on an answer | Expected: the response hit `max_new_tokens` (128) and is cut off. Nothing failed. |
+| No network at the venue | Use the recorded mode and the cached demonstration answers; the 0.5B checkpoint must already be fetched for fresh generation. |
