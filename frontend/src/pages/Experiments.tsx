@@ -286,7 +286,7 @@ export default function Experiments() {
       />
 
       <Panel>
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)_auto]">
+        <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)_auto]">
           <Field label="Evaluation" htmlFor="exp-eval">
             <Select
               id="exp-eval"
@@ -405,7 +405,7 @@ export default function Experiments() {
             </p>
           </Section>
 
-          <div className="grid gap-5 xl:grid-cols-2">
+          <div className="grid gap-5 2xl:grid-cols-2">
             <Section title="Other rates" description="Same unit and intervals as above.">
               <div className="scroll-thin overflow-x-auto rounded-lg border border-line bg-surface">
                 <table className="w-full min-w-[560px] whitespace-nowrap text-[12.5px]">

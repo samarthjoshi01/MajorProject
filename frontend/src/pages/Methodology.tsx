@@ -41,7 +41,7 @@ export function ArchitectureDiagram() {
   return (
     <figure className="min-w-0">
       <div className="scroll-thin overflow-x-auto">
-        <svg viewBox="0 0 960 300" className="h-auto w-full min-w-[720px]" role="img" aria-labelledby="arch-title arch-desc">
+        <svg viewBox="0 0 960 300" className="h-auto w-full min-w-[640px]" role="img" aria-labelledby="arch-title arch-desc">
           <title id="arch-title">CQDP system architecture</title>
           <desc id="arch-desc">
             A query passes through linguistic feature extraction and optional controlled interventions. A decoding action is selected, today by the researcher and in Phase 7 by a

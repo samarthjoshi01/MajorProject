@@ -150,6 +150,13 @@ const MEANING_LABEL: Record<Operator["meaning"], string> = {
   meaning_altering: "Meaning-altering (separate analysis)",
 };
 
+function fmtValue(v: unknown): string {
+  if (v === null || v === undefined) return "—";
+  if (typeof v === "number") return Number.isInteger(v) ? String(v) : fmtNum(v, 3);
+  if (typeof v === "boolean") return v ? "yes" : "no";
+  return String(v);
+}
+
 function Diff({ diff }: { diff: NonNullable<Intervention["diff"]> }) {
   return (
     <p className="rounded-md bg-surface-2 px-3 py-2 text-[13.5px] leading-relaxed">
@@ -263,8 +270,8 @@ function InterventionResult({ r }: { r: Intervention }) {
                 {r.changed_features.map((c) => (
                   <tr key={c.feature_id} className="border-t border-line">
                     <td className="py-1 text-fg">{c.label}</td>
-                    <td className="mono py-1 text-right">{String(c.before ?? "—")}</td>
-                    <td className="mono py-1 text-right">{String(c.after ?? "—")}</td>
+                    <td className="mono py-1 text-right">{fmtValue(c.before)}</td>
+                    <td className="mono py-1 text-right">{fmtValue(c.after)}</td>
                     <td className="mono py-1 text-right">{c.delta == null ? "—" : fmtNum(c.delta, 3)}</td>
                   </tr>
                 ))}

@@ -351,8 +351,8 @@ export default function Playground() {
                 </Button>
               }
             >
-              <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">
-                <LiveAnswerCard answer={answer} params={answer.effective_decoding ? Object.entries(answer.effective_decoding).map(([k, v]) => `${k}=${String(v)}`).join(" ") : undefined} />
+              <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">
+                <LiveAnswerCard answer={answer} params={answer.action.custom ? undefined : actionParams(answer.action)} />
                 <Panel>
                   <p className="mb-2 text-[12.5px] font-medium text-fg">Effective configuration</p>
                   <Meta

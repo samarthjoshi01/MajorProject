@@ -826,3 +826,72 @@ The project owner conditionally approved Phase 4 engineering on the basis of the
 ### Next step
 
 Phase 4.5 (Streamlit research demonstration dashboard) is not started and needs explicit authorisation; start from `main` and restore the data root from the backup in the project files.
+
+## 2026-12-12 · Phase 4.5 CQDP Research Studio (pending independent review)
+
+- **Date / phase:** 2026-12-12, Phase 4.5 only, as specified by the project owner on 2026-12-12 (React and FastAPI research demonstration; replaces the Streamlit plan of G3).
+- **Goal and scope:** a local, polished research demonstration over the real Phase 3 runs and Phase 4 evaluations, with live generation on the pinned 0.5B engineering model, query analysis and the governed interventions; startup scripts, tests, CI, documentation, updated backup. Not in scope and not done: Phase 5-7, 7B models, resuming the paused pilot, human annotation, public deployment, merging.
+- **Branch and commits:** `phase-45-research-studio` from `main` `3b10c79`: `bd885cd` (API), `500a404` (frontend, tests, CI), and the documentation commit that adds this entry.
+- **Workspace:** cloud container, Linux, 4 CPUs, no GPU; Python 3.11 via uv 0.11.32; Node 22.23.5; Chromium from Playwright 1.63.
+
+### Restore (first step, no regeneration)
+
+The Phase 4 archive `CQDP/phase4/cqdp_phase1-4_data_20261212.tar.gz` was checksum-verified and extracted to `~/cqdp/cqdp-data`. `uv sync --locked` with all extras; `cqdp resources fetch` and `cqdp models fetch` (Qwen2.5-0.5B-Instruct only, 999,597,690 bytes, verified). Validators: resources 5/5, data 19/19, inference 12/12 on both runs (789 cache entries), evaluation 16/16 on both, `models validate --load` 7/7; `cqdp inference status` on the pilot: 789/1,380, not finalised. Nothing was regenerated and the pilot was not resumed.
+
+### Files changed
+
+| Path | Change |
+| --- | --- |
+| `pyproject.toml`, `uv.lock`, `coverage-core.toml` | optional `studio` extra (FastAPI, Uvicorn), `httpx` in dev, `artifacts` pytest marker; `cqdp/api` omitted from core coverage |
+| `src/cqdp/cli.py`, `src/cqdp/api/` | new: Studio API (app, settings, errors, schemas, routes, services for recorded data, status, analysis, live inference, jobs, verification) and `cqdp studio verify|serve` |
+| `configs/studio/research_status_v1.yaml` | new: reviewed roadmap and status statements shown by the Studio |
+| `frontend/` | new: React application, pinned `package-lock.json`, Vitest and Playwright configuration and tests |
+| `scripts/studio.sh`, `scripts/studio.ps1` | new: startup scripts |
+| `tests/api/` | new: 36 API tests (synthetic MOCK runs, resources, real artifacts) |
+| `tests/test_hygiene.py` | accepts the optional `studio` extra; skips `cqdp.api` imports when FastAPI is absent |
+| `.github/workflows/ci.yml` | full job installs the `studio` extra and smoke-tests `cqdp studio --help`; new `frontend` job on Ubuntu and Windows |
+| `docs/dashboard/` | new: README, ARCHITECTURE, API, TESTING, DEMO_WALKTHROUGH, PHASE45_REPORT, 9 screenshots without benchmark responses |
+| `docs/decisions/0008-phase45-research-studio.md`, `docs/decisions/README.md` | ADR 0008 and section 1h; G3 status |
+| `docs/research/phase4_5_dashboard.md`, `PLANS.md`, `README.md` | Streamlit superseded; Phase 4.5 status; Studio section, layout, Team section (owner-confirmed wording) |
+| `AGENTS.md` | attribution policy (owner's instruction relayed 2026-12-12) |
+| `harness/PHASE4_5_HANDOFF.md`, `harness/HUMAN_VALIDATION_HANDOFF.md` | update note; new handoff for the validation gate |
+
+### Commands executed and actual outcomes
+
+| Command | Outcome |
+| --- | --- |
+| `uv run cqdp studio verify` | 77/77 checks (dataset 19, resources 5, runs 22, cache 1, evaluations 30); pilot 789/1,380, 17 complete, 1 partial, 12 untouched |
+| `uv run pytest` (all extras, data root restored) | 762 passed, coverage 92.83% |
+| core-only environment, `uv run pytest --cov-config=coverage-core.toml` | 658 passed, 53 skipped |
+| `ruff check .`, `ruff format --check .`, `mypy` | clean (222 files, 169 source files) |
+| `npm run typecheck`, `npm test`, `npm run build` | clean; 15/15 Vitest tests; build succeeded |
+| `npx playwright test` (real backend, real artifacts, real 0.5B model) | 12/12 journeys passed |
+| Visual review script (Chromium, 7 pages × light 1440, dark 1440, 1280, 1024, 768, 390) | 42 screenshots; no console errors, no horizontal overflow; two refinement passes |
+| `scripts/studio.sh --no-live` on port 8010 | installs, verifies, builds and serves; health 200 |
+
+New inference: six CPU generations with Qwen2.5-0.5B-Instruct on a custom engineering question (five during the backend live check, one in the first end-to-end run); all other live requests were Studio cache hits. Stored under `<data root>/studio/`, not in any experiment.
+
+### Tests not run / why
+
+- `scripts/studio.ps1`: no Windows machine in this session.
+- Playwright in CI: needs the private data root; run locally (docs/dashboard/TESTING.md).
+- The original-versus-transformed comparison mode has no automated journey (checked manually).
+
+### Scientific decisions
+
+None new. The Studio applies existing decisions (G2, G3, V-series of Phase 4, R10a.1) and adds engineering decisions S1-S5 (decision log 1h). Nothing is claimed about answer quality, factuality or any research effect.
+
+### Blockers / risks
+
+- Independent review pending; not merged.
+- The job queue is in-process (jobs are forgotten on restart; outputs persist).
+- Earlier open items unchanged: Phase 2 scientific acceptance, O19, O24, O25, O26, paused pilot.
+- Attribution: the Rahul Mehta co-author trailer applies to commits he genuinely contributed to; the Phase 4.5 commits in this session were written by Claude and do not carry it.
+
+### Artifacts
+
+Updated backup (data root including `studio/` snapshot and demo cache; no weights or caches of downloaded resources) and the review screenshots: project files `CQDP/phase45/`.
+
+### Next step
+
+Independent review session of `phase-45-research-studio`, then the owner's merge decision; afterwards the human annotation and scientific validation gate ([handoff](HUMAN_VALIDATION_HANDOFF.md)).

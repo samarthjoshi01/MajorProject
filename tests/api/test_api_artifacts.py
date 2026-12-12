@@ -62,3 +62,22 @@ def test_pilot_progress_when_verified(client) -> None:  # type: ignore[no-untype
         pytest.skip("run `cqdp studio verify` first to record the pilot snapshot")
     assert (pilot["completed"], pilot["planned"]) == (789, 1380)
     assert pilot["queries_complete"] == 17
+
+
+def test_quarantined_variant_is_withheld_and_unaudited_variants_are_labelled(client) -> None:  # type: ignore[no-untyped-def]
+    pytest.importorskip("spacy")
+    # var_6778c3becb4c70cd (MP02 on this item) is the one quarantined Phase 2 variant.
+    body = client.post(
+        "/api/query/intervene", json={"operator_id": "MP02", "item_id": "item_c2d17437fa45609a"}
+    ).json()
+    assert body["mode"] == "recorded"
+    assert body["quarantined"] is True
+    assert body["withheld"] is True
+    assert body["transformed_question"] is None
+    assert body["usable_in"] == []
+    other = client.post(
+        "/api/query/intervene", json={"operator_id": "MP03", "item_id": "item_c2d17437fa45609a"}
+    ).json()
+    assert other["quarantined"] is False
+    # No human audit has happened yet, so no recorded variant can claim validation.
+    assert other["human_validation"] != "human_validated"
