@@ -2,7 +2,7 @@
 
 > **Update, 2026-12-12:** Phase 4.5 is implemented as the React and FastAPI
 > [CQDP Research Studio](../docs/dashboard/README.md) on `phase-45-research-studio`
-> (closure tasks complete, awaiting merge approval; see
+> (engineering approved and merged into `main` on 2026-12-12, merge `5cda3dd`; see
 > [PHASE45_ACCEPTANCE.md](../docs/dashboard/PHASE45_ACCEPTANCE.md)). Streamlit was replaced by the owner's specification. The interfaces and
 > display rules below are what the Studio follows. The next milestone is described in the
 > [human-validation handoff](HUMAN_VALIDATION_HANDOFF.md).

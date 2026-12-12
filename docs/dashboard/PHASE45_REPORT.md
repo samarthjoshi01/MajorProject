@@ -3,7 +3,7 @@
 > Closure tasks after the owner's conditional approval, with the final test results, are in [PHASE45_ACCEPTANCE.md](PHASE45_ACCEPTANCE.md).
 
 - Date: 2026-12-12. Branch `phase-45-research-studio` from `main` `3b10c79`.
-- Status: **implemented, pending independent review**. Not merged.
+- Status: **engineering approved and merged** into `main` on 2026-12-12 (merge `5cda3dd`).
 - Scope: Phase 4.5 only, as specified by the project owner on 2026-12-12 (React and
   FastAPI instead of the earlier Streamlit plan). No Phase 5, 6 or 7 work; no 7B model;
   the paused pilot was not resumed; no paid service.
