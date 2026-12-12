@@ -25,7 +25,9 @@ Read `docs/research/PROJECT_SPEC.md` and the relevant section of `PLANS.md` for 
 Use CPU-friendly mocked/unit tests and a small real-generation smoke test when resources allow. A phase is complete only when its acceptance criteria are satisfied or unresolved blockers are explicitly recorded. Never claim GPU or live model tests ran if only mocks ran.
 
 ## Attribution
-- Commits record their real authors. Keep existing author and co-author credits; never rewrite history, force-push or change the global Git identity to alter attribution.
-- From Phase 4.5 onwards, add `Co-authored-by: Rahul Mehta <206420210+rahulmehta7104@users.noreply.github.com>` to commits that Rahul Mehta genuinely contributed to, alongside any other co-author trailers. Do not add it to commits he did not contribute to.
-- Merge pull requests with regular merge commits so that trailers survive.
+- Commits record their real authors. Keep existing author and co-author credits; never rewrite history, amend published commits, force-push or change the Git identity to alter attribution. Keep using the existing connected GitHub account.
+- From Phase 4.5 onwards, add `Co-authored-by: Rahul Mehta <206420210+rahulmehta7104@users.noreply.github.com>` to commits that Rahul Mehta genuinely contributed to, alongside any other co-author trailers. Rahul directs the research methodology, architecture, technical decisions, implementation requirements, AI-assisted development and phase reviews; substantive design, implementation direction, problem-solving and technical review are genuine contributions, and typing the code is not required.
+- Do not add the trailer to unrelated autonomous maintenance or dependency updates he did not contribute to, and never create artificial contributions.
+- The trailer needs the angle brackets around the e-mail address for GitHub to link the account. Commits pushed before this policy (`bd885cd`, `500a404`, `9d9153b`, `b927ae8` on `phase-45-research-studio`) stay as they are.
+- Merge pull requests with regular merge commits (not squash or rebase) so that trailers survive on `main`.
 - Team roles in the README are added only with the team's agreement and in the member's own wording.
