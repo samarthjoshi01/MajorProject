@@ -40,7 +40,7 @@ function Arrow({ d, dashed = false }: { d: string; dashed?: boolean }) {
 export function ArchitectureDiagram() {
   return (
     <figure className="min-w-0">
-      <div className="scroll-thin overflow-x-auto">
+      <div tabIndex={0} role="region" aria-label="Pipeline diagram (scrolls horizontally)" className="scroll-thin overflow-x-auto">
         <svg viewBox="0 0 960 300" className="h-auto w-full min-w-[640px]" role="img" aria-labelledby="arch-title arch-desc">
           <title id="arch-title">CQDP system architecture</title>
           <desc id="arch-desc">
@@ -201,7 +201,7 @@ export default function Methodology() {
           <Panel>
             <TextList items={METHODS} />
             {actions.data && (
-              <div className="scroll-thin mt-4 overflow-x-auto border-t border-line pt-3">
+              <div tabIndex={0} role="region" aria-label="Decoding actions table (scrolls horizontally)" className="scroll-thin mt-4 overflow-x-auto border-t border-line pt-3">
                 <table className="w-full text-[12px]">
                   <caption className="sr-only">Registered decoding actions</caption>
                   <thead className="text-left text-fg-3">

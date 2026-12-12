@@ -1,9 +1,10 @@
 import { Database, GitBranch, Play, Sparkles } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useSearchParams } from "react-router";
-import { Badge, Button, EmptyState, ErrorState, Field, LoadingBlock, Mono, Notice, PageHeader, Panel, Section, Segmented, Select, cx, inputClass } from "@/components/ui/primitives";
+import { Button, EmptyState, ErrorState, Field, LoadingBlock, Mono, Notice, PageHeader, Panel, Section, Segmented, Select, cx, inputClass } from "@/components/ui/primitives";
 import { LiveAnswerCard, RecordedOutcomeCard } from "@/features/answers/AnswerViews";
 import { JobPanel } from "@/features/jobs/JobPanel";
+import { InterventionResult } from "@/features/interventions/InterventionResult";
 import { EMPTY_QUESTION, QuestionInput, type QuestionValue } from "@/features/questions/QuestionInput";
 import { ApiError } from "@/services/api";
 import { actionParams, humanize } from "@/services/format";
@@ -325,33 +326,20 @@ function InterventionMode({ disabledReason }: { disabledReason: string | null })
         </div>
       </Panel>
       {intervene.isError && <ErrorState error={intervene.error} />}
-      {variant && !variant.applicable && (
-        <Notice tone="neutral" title={`${variant.operator.operator_id} does not apply to this question`}>
-          {(variant.inapplicability_reasons ?? []).join("; ") || "Eligibility conditions are not met."} No variant is invented.
-        </Notice>
+      {variant && (
+        <Panel>
+          <InterventionResult r={variant} />
+        </Panel>
       )}
-      {variant?.withheld && <Notice tone="warn" title="Variant quarantined">This variant is excluded from every analysis and is not shown or run.</Notice>}
       {runnable && (
         <Panel>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap gap-2">
-              <Badge tone={variant.mode === "recorded" ? "outline" : "info"}>{variant.mode === "recorded" ? "Recorded Phase 2 variant" : "Ad hoc, unaudited"}</Badge>
-              <Badge tone="outline">human validation: {humanize(variant.human_validation)}</Badge>
-              <Badge tone="outline">role: {humanize(variant.role)}</Badge>
-            </div>
+            <p className="max-w-prose text-[12.5px] leading-relaxed text-fg-2">
+              Runs {action} once on the original and once on the transformed question with the same root seed. The two outputs are exploratory live demonstrations: they are not stored with the research runs and are not evaluated.
+            </p>
             <Button variant="primary" icon={<Play className="size-3.5" />} disabled={!!disabledReason} loading={submitA.isPending || submitB.isPending} onClick={run}>
               Run {action} on both (2 generations)
             </Button>
-          </div>
-          <div className="mt-3 grid gap-3 md:grid-cols-2">
-            <div>
-              <p className="eyebrow mb-1">Original</p>
-              <p className="text-[13.5px] leading-relaxed text-fg">{variant.original_question}</p>
-            </div>
-            <div>
-              <p className="eyebrow mb-1">Transformed ({variant.operator.operator_id})</p>
-              <p className="text-[13.5px] leading-relaxed text-fg">{variant.transformed_question}</p>
-            </div>
           </div>
         </Panel>
       )}
@@ -359,11 +347,11 @@ function InterventionMode({ disabledReason }: { disabledReason: string | null })
       {(jobA.data || jobB.data) && (
         <div className="grid items-start gap-4 md:grid-cols-2">
           <div className="min-w-0 space-y-3">
-            <p className="eyebrow">Original</p>
+            <p className="eyebrow">Original · exploratory live output</p>
             <LiveResults job={jobA.data} map={map} onRetry={run} />
           </div>
           <div className="min-w-0 space-y-3">
-            <p className="eyebrow">Transformed</p>
+            <p className="eyebrow">Transformed · exploratory live output</p>
             <LiveResults job={jobB.data} map={map} onRetry={run} />
           </div>
         </div>

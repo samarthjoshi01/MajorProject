@@ -1,10 +1,11 @@
 import { ArrowRight, ScanText, Wand2 } from "lucide-react";
 import { useMemo, useState } from "react";
-import { Badge, Button, EmptyState, ErrorState, InfoTip, LoadingBlock, Meta, Mono, Notice, PageHeader, Panel, Section, Status, cx } from "@/components/ui/primitives";
+import { Badge, Button, EmptyState, ErrorState, InfoTip, LoadingBlock, Meta, Mono, Notice, PageHeader, Panel, Section, cx } from "@/components/ui/primitives";
+import { InterventionResult, MEANING_LABEL } from "@/features/interventions/InterventionResult";
 import { EMPTY_QUESTION, QuestionInput, type QuestionValue } from "@/features/questions/QuestionInput";
 import { fmtNum, humanize } from "@/services/format";
 import { useAnalyze, useIntervene, useOperators } from "@/services/queries";
-import type { Analysis, Feature, Intervention, Operator, Token } from "@/types/api";
+import type { Analysis, Feature, Token } from "@/types/api";
 
 const CUE_LABEL: Record<string, string> = {
   negation: "Negation",
@@ -141,149 +142,6 @@ function FeatureGroup({ group }: { group: Analysis["groups"][number] }) {
         </tbody>
       </table>
     </Panel>
-  );
-}
-
-const MEANING_LABEL: Record<Operator["meaning"], string> = {
-  control: "Control",
-  meaning_preserving: "Meaning-preserving",
-  meaning_altering: "Meaning-altering (separate analysis)",
-};
-
-function fmtValue(v: unknown): string {
-  if (v === null || v === undefined) return "—";
-  if (typeof v === "number") return Number.isInteger(v) ? String(v) : fmtNum(v, 3);
-  if (typeof v === "boolean") return v ? "yes" : "no";
-  return String(v);
-}
-
-function Diff({ diff }: { diff: NonNullable<Intervention["diff"]> }) {
-  return (
-    <p className="rounded-md bg-surface-2 px-3 py-2 text-[13.5px] leading-relaxed">
-      {diff.map((d, i) => [
-        i > 0 ? " " : null,
-        d.op === "equal" ? (
-          <span key={i}>{d.text}</span>
-        ) : d.op === "insert" ? (
-          <ins key={i} className="rounded-[3px] bg-ok-bg px-0.5 text-ok no-underline">
-            <span className="sr-only">inserted: </span>
-            {d.text}
-          </ins>
-        ) : (
-          <del key={i} className="rounded-[3px] bg-err-bg px-0.5 text-err">
-            <span className="sr-only">deleted: </span>
-            {d.text}
-          </del>
-        ),
-      ])}
-    </p>
-  );
-}
-
-function InterventionResult({ r }: { r: Intervention }) {
-  if (!r.applicable) {
-    return (
-      <Notice tone="neutral" title={`${r.operator.operator_id} does not apply to this question`}>
-        <ul className="list-disc pl-4">
-          {(r.inapplicability_reasons ?? r.rejection_reasons ?? ["eligibility conditions are not met"]).map((x) => (
-            <li key={x}>{x}</li>
-          ))}
-        </ul>
-        <p className="mt-1">No variant is invented when an operator is inapplicable.</p>
-      </Notice>
-    );
-  }
-  return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap gap-2">
-        <Badge tone={r.mode === "recorded" ? "outline" : "info"}>{r.mode === "recorded" ? "Recorded variant" : "Ad hoc, unaudited"}</Badge>
-        <Badge tone={r.operator.meaning === "meaning_altering" ? "warn" : "accent"}>{MEANING_LABEL[r.operator.meaning]}</Badge>
-        <Badge tone="outline">
-          {r.operator.operator_id} v{r.operator.version}
-        </Badge>
-        <Badge tone="outline">role: {humanize(r.role)}</Badge>
-        {r.quarantined && <Badge tone="err">Quarantined</Badge>}
-      </div>
-      {r.withheld ? (
-        <Notice tone="warn" title="Variant withheld">
-          This variant is quarantined{r.quarantine_reason ? ` (${r.quarantine_reason})` : ""}; its text is not shown and it is excluded from every analysis.
-        </Notice>
-      ) : (
-        <div className="grid gap-3 md:grid-cols-2">
-          <div>
-            <p className="eyebrow mb-1">Original</p>
-            <p className="rounded-md border border-line px-3 py-2 text-[13.5px] leading-relaxed text-fg">{r.original_question}</p>
-          </div>
-          <div>
-            <p className="eyebrow mb-1">Transformed</p>
-            <p className="rounded-md border border-line px-3 py-2 text-[13.5px] leading-relaxed text-fg">{r.transformed_question}</p>
-          </div>
-          {r.diff && (
-            <div className="md:col-span-2">
-              <p className="eyebrow mb-1">Difference</p>
-              <Diff diff={r.diff} />
-            </div>
-          )}
-        </div>
-      )}
-      <div className="grid gap-4 lg:grid-cols-2">
-        <div>
-          <p className="mb-1.5 text-[12.5px] font-medium text-fg">Validation</p>
-          <Meta
-            columns={1}
-            items={[
-              ["Automated checks", r.automated_check_status ? humanize(r.automated_check_status) : "—"],
-              ["Manipulation check", r.manipulation_check ? humanize(r.manipulation_check.status) : "—"],
-              ["Leakage check", humanize(r.leakage_finding ?? "not_run")],
-              ["Human validation", humanize(r.human_validation)],
-              ["Usable in", r.usable_in.length ? r.usable_in.map(humanize).join(", ") : "no analysis (not admitted)"],
-              ...(r.validation_state ? ([["Validation state", humanize(r.validation_state)]] as [string, string][]) : []),
-            ]}
-          />
-          {r.automated_checks && (
-            <ul className="mt-2 space-y-1">
-              {r.automated_checks.map((c) => (
-                <li key={c.name} className="text-[12px]">
-                  <Status tone={c.passed ? "ok" : "err"}>
-                    {humanize(c.name)}
-                    {c.detail ? <span className="text-fg-3"> · {c.detail}</span> : null}
-                  </Status>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-        <div>
-          <p className="mb-1.5 text-[12.5px] font-medium text-fg">Changed features</p>
-          {r.changed_features && r.changed_features.length > 0 ? (
-            <table className="w-full text-[12px]">
-              <caption className="sr-only">Features that changed between the original and the variant</caption>
-              <thead className="text-left text-fg-3">
-                <tr>
-                  <th className="py-1 font-medium">Feature</th>
-                  <th className="py-1 text-right font-medium">Before</th>
-                  <th className="py-1 text-right font-medium">After</th>
-                  <th className="py-1 text-right font-medium">Δ</th>
-                </tr>
-              </thead>
-              <tbody>
-                {r.changed_features.map((c) => (
-                  <tr key={c.feature_id} className="border-t border-line">
-                    <td className="py-1 text-fg">{c.label}</td>
-                    <td className="mono py-1 text-right">{fmtValue(c.before)}</td>
-                    <td className="mono py-1 text-right">{fmtValue(c.after)}</td>
-                    <td className="mono py-1 text-right">{c.delta == null ? "—" : fmtNum(c.delta, 3)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          ) : (
-            <p className="text-[12px] text-fg-2">{r.withheld ? "Withheld with the variant." : "No feature changed."}</p>
-          )}
-        </div>
-      </div>
-      {r.notice && <Notice>{r.notice}</Notice>}
-    </div>
   );
 }
 

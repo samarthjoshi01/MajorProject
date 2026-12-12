@@ -65,7 +65,7 @@ export function PilotBlock({ pilot }: { pilot: Pilot }) {
 
 function CostTable({ actions }: { actions: ActionSummary[] }) {
   return (
-    <div className="scroll-thin overflow-x-auto rounded-lg border border-line bg-surface">
+    <div tabIndex={0} role="region" aria-label="Computational cost table (scrolls horizontally)" className="scroll-thin overflow-x-auto rounded-lg border border-line bg-surface">
       <table className="w-full min-w-[640px] text-[12.5px] [&_td]:whitespace-nowrap">
         <caption className="sr-only">Computational cost per action outcome</caption>
         <thead className="text-left text-fg-3">
@@ -167,7 +167,7 @@ export default function Overview() {
           <Stat label="Generation records" value={fmtInt(units?.generation_records)} sub={units ? `${fmtInt(units.action_executions)} action executions` : undefined} tip="One record per generated sample; multi-sample actions contribute several records per execution." />
           <Stat label="Decoding actions" value={coreCount ?? "—"} sub={`+ ${variants} experimental variants`} tip="A01–A08 single-sample, A09–A10 multi-sample consistency. A09-SA1 and A10-SA1 re-aggregate the same samples (experimental, O25)." />
           <Stat label="Active model" value={<span className="text-[17px]">Qwen2.5-0.5B</span>} sub={`${model.device_type ?? "cpu"} · ${model.dtype ?? "float32"} · @${shortHash(model.revision, 7)}`} tip={statements.model_note} />
-          <Stat label="Pilot progress" value={pilot.available ? <Mono>{`${fmtInt(pilot.completed)}/${fmtInt(pilot.planned)}`}</Mono> : "—"} sub={pilot.available ? "paused · not resumed" : "not verified"} />
+          <Stat label="Pilot progress" value={pilot.available ? <span className="tabular-nums">{fmtInt(pilot.completed)}<span className="text-fg-3"> / {fmtInt(pilot.planned)}</span></span> : "—"} sub={pilot.available ? "paused · not resumed" : "not verified"} />
           <Stat
             label="Factuality"
             value={

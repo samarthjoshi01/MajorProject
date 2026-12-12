@@ -85,7 +85,7 @@ interface SampleView {
 
 function Matrix({ values, agree, threshold }: { values: (number | null)[][]; agree?: (boolean | null)[][]; threshold?: number }) {
   return (
-    <div className="scroll-thin overflow-x-auto">
+    <div tabIndex={0} role="region" aria-label="Constituent samples (scrolls horizontally)" className="scroll-thin overflow-x-auto">
       <table className="text-[11.5px]">
         <caption className="sr-only">Pairwise cosine similarity between samples{threshold ? `, agreement threshold ${threshold}` : ""}</caption>
         <thead>

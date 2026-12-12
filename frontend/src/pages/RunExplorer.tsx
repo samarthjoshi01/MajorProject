@@ -278,7 +278,7 @@ export default function RunExplorer() {
       </Panel>
 
       {records.isError && <ErrorState error={records.error} onRetry={() => records.refetch()} />}
-      <div className={cx("scroll-thin overflow-x-auto rounded-lg border border-line bg-surface transition-opacity", records.isPlaceholderData && "opacity-60")}>
+      <div tabIndex={0} role="region" aria-label="Generation records table (scrolls horizontally)" className={cx("scroll-thin overflow-x-auto rounded-lg border border-line bg-surface transition-opacity", records.isPlaceholderData && "opacity-60")}>
         <table className="w-full min-w-[980px] whitespace-nowrap text-[12.5px]">
           <caption className="sr-only">Generation records of {runId}</caption>
           <thead className="text-left text-fg-3">

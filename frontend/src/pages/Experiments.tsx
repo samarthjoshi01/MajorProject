@@ -16,7 +16,7 @@ const RATE_METRICS: { key: string; label: string; help: string }[] = [
   { key: "abstention_rate", label: "Abstention (any)", help: "Explicit abstention text or an action-level abstention (no majority)." },
   { key: "action_abstention_rate", label: "Action abstention", help: "Multi-sample actions without a strict majority." },
   { key: "explicit_abstention_rate", label: "Explicit abstention", help: "Answers whose text declines to answer (rule-based, provisional)." },
-  { key: "truncation_rate_answered", label: "Truncated (answered)", help: "Answered executions that hit the max-new-token limit." },
+  { key: "truncation_rate_answered", label: "Truncated (text produced)", help: "Executions that produced text (no generation failure; abstentions included) and stopped at the max-new-token limit. The denominator is not the answer-coverage count." },
   { key: "generation_failure_rate", label: "Generation failure", help: "Executions where generation raised an error." },
 ];
 
@@ -63,7 +63,7 @@ function PairedTable({ m, visible }: { m: MetricsResponse; visible: Set<string> 
   const rows = Object.entries(m.comparison.comparisons).filter(([k]) => visible.has(k));
   const denom = (key: string, metric: string) => m.actions.find((a) => a.action_key === key)?.metrics[metric]?.denominator;
   return (
-    <div className="scroll-thin overflow-x-auto rounded-lg border border-line bg-surface">
+    <div tabIndex={0} role="region" aria-label="Paired comparisons table (scrolls horizontally)" className="scroll-thin overflow-x-auto rounded-lg border border-line bg-surface">
       <table className="w-full min-w-[720px] whitespace-nowrap text-[12.5px]">
         <caption className="sr-only">Paired differences against {m.comparison.baseline}</caption>
         <thead className="text-left text-fg-3">
@@ -71,7 +71,7 @@ function PairedTable({ m, visible }: { m: MetricsResponse; visible: Set<string> 
             <th className="px-4 py-2 font-medium">Action vs {m.comparison.baseline}</th>
             {metrics.map((k) => (
               <th key={k} className="px-3 py-2 text-right font-medium">
-                {humanize(k)} Δ [95% interval]
+                {(RATE_METRICS.find((r) => r.key === k)?.label ?? humanize(k)).toLowerCase()} Δ [95% interval]
               </th>
             ))}
           </tr>
@@ -215,7 +215,7 @@ function CompletionTable({ runId, visible }: { runId?: string; visible: Set<stri
         </p>
         <Select label="Completion status" className="w-[180px]" value={status} onChange={setStatus} options={[{ value: "all", label: "All statuses" }, ...statuses.map((s) => ({ value: s, label: humanize(s) }))]} />
       </div>
-      <div className="scroll-thin overflow-x-auto rounded-lg border border-line bg-surface">
+      <div tabIndex={0} role="region" aria-label="Generation completion table (scrolls horizontally)" className="scroll-thin overflow-x-auto rounded-lg border border-line bg-surface">
         <table className="w-full text-[12.5px]">
           <caption className="sr-only">Generation completion status by action</caption>
           <thead className="text-left text-fg-3">
@@ -407,7 +407,7 @@ export default function Experiments() {
 
           <div className="grid gap-5 2xl:grid-cols-2">
             <Section title="Other rates" description="Same unit and intervals as above.">
-              <div className="scroll-thin overflow-x-auto rounded-lg border border-line bg-surface">
+              <div tabIndex={0} role="region" aria-label="Other rates table (scrolls horizontally)" className="scroll-thin overflow-x-auto rounded-lg border border-line bg-surface">
                 <table className="w-full min-w-[560px] whitespace-nowrap text-[12.5px]">
                   <caption className="sr-only">Further rates per action with denominators</caption>
                   <thead className="text-left text-fg-3">

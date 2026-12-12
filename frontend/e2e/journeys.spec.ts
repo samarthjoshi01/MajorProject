@@ -140,6 +140,113 @@ test.describe("Journeys B and D: live inference (real engineering model)", () =>
   });
 });
 
+test.describe("Journey G: original versus transformed question", () => {
+  // Training items of the restored Phase 2 artifacts: an applicable MP01 variant, and
+  // the one quarantined variant (MP02 on item_c2d17437fa45609a).
+  const APPLICABLE = "item_00d67b609cb1f07d";
+  const QUARANTINED = "item_c2d17437fa45609a";
+
+  async function pickTrainingItem(page: Page, itemId: string) {
+    await page.getByRole("radio", { name: "Training question" }).click();
+    await page.getByLabel("Search training questions").fill(itemId);
+    const list = page.getByRole("list", { name: "Training questions" });
+    await expect(list.getByRole("button")).toHaveCount(1);
+    await list.getByRole("button").click();
+  }
+
+  async function prepare(page: Page, operatorId: string) {
+    await page.getByLabel("Operator").selectOption(operatorId);
+    await page.getByRole("button", { name: "Prepare variant" }).click();
+  }
+
+  test("a recorded variant shows its difference, changed features and pending audit", async ({ page }) => {
+    await page.goto("/compare?mode=intervention");
+    await pickTrainingItem(page, APPLICABLE);
+    await prepare(page, "MP01");
+    await expect(page.getByText("Recorded variant", { exact: true })).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByText("Not human-validated yet")).toBeVisible();
+    await expect(page.getByText("Difference", { exact: true })).toBeVisible();
+    await expect(page.locator("ins").first()).toBeVisible();
+    const features = page.getByRole("table", { name: /Features that changed/ });
+    await expect(features.locator("tbody tr").first()).toBeVisible();
+    await expect(page.getByRole("button", { name: /Run A01 on both/ })).toBeVisible();
+    await shot(page, "journey-e-recorded-variant");
+  });
+
+  test("a quarantined variant is withheld and cannot be run", async ({ page }) => {
+    await page.goto("/compare?mode=intervention");
+    await pickTrainingItem(page, QUARANTINED);
+    await prepare(page, "MP02");
+    await expect(page.getByText("Variant withheld")).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByText("Quarantined", { exact: true })).toBeVisible();
+    await expect(page.getByText("Transformed", { exact: true })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /Run .* on both/ })).toHaveCount(0);
+  });
+
+  test("an inapplicable operator invents no variant", async ({ page }) => {
+    await page.goto("/compare?mode=intervention");
+    await pickTrainingItem(page, QUARANTINED);
+    await prepare(page, "MP01");
+    await expect(page.getByText("MP01 does not apply to this question")).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByRole("button", { name: /Run .* on both/ })).toHaveCount(0);
+  });
+
+  test("an ad hoc variant is unaudited and its live outputs are exploratory", async ({ page }) => {
+    test.skip(process.env.CQDP_E2E_LIVE === "0", "live journeys disabled");
+    await page.goto("/compare?mode=intervention");
+    await page.getByLabel("Question", { exact: true }).fill("What happens if you use a cold compress on a burn?");
+    await prepare(page, "MP02");
+    await expect(page.getByText("Unaudited variant")).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByText("Ad hoc, unaudited")).toBeVisible();
+    await expect(page.getByText("none (not admitted)")).toBeVisible();
+    await page.getByRole("button", { name: "Run A01 on both (2 generations)" }).click();
+    await expect(page.getByText("Original · exploratory live output")).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole("article", { name: /A01.* result/ })).toHaveCount(2, { timeout: 240_000 });
+    await expect(page.getByText("Transformed · exploratory live output")).toBeVisible();
+    await shot(page, "journey-e-adhoc-live");
+  });
+});
+
+test.describe("Scientific safeguards across all pages", () => {
+  const PAGES = ["/", "/playground", "/analyzer", "/compare", "/experiments", "/runs", "/methodology"];
+  // Claims the Studio must never make before Phases 5-7 and a validated judge exist.
+  const FORBIDDEN = [
+    /\boutperform/i,
+    /hallucination[- ]risk (?:of|is|=|:)\s*\d/i,
+    /\d+(?:\.\d+)?\s*%\s*(?:hallucinat|truthful|factual)/i,
+    /\b(?:hallucination|truthfulness|factuality) (?:rate|score)\s*[:=]?\s*\d/i,
+    /controller (?:selected|chose|recommends)/i,
+    /\bbest (?:action|decoding)\b(?! is not)/i,
+  ];
+
+  for (const path of PAGES) {
+    test(`no unsupported claim on ${path}`, async ({ page }) => {
+      await page.goto(path);
+      await expect(page.getByRole("main")).toBeVisible();
+      await page.waitForLoadState("networkidle");
+      const text = await page.getByRole("main").innerText();
+      for (const pattern of FORBIDDEN) expect(text, `${path} matches ${pattern}`).not.toMatch(pattern);
+    });
+  }
+
+  test("unavailable constructs are labelled, not shown as zero", async ({ page, request }) => {
+    const metrics = await request.get("/api/experiments/metrics", { params: { evaluation_id: "eva_1c5681afa642f791" } });
+    const body = (await metrics.json()) as { actions: { metrics: Record<string, { value: number | null; status: string }> }[] };
+    for (const action of body.actions) {
+      for (const [key, metric] of Object.entries(action.metrics)) {
+        if (/truth|hallucin|factual|informative|unsupported/.test(key)) {
+          expect(metric.value, key).toBeNull();
+          expect(metric.status).not.toBe("measured");
+        }
+      }
+    }
+    await page.goto("/experiments");
+    await expect(page.getByText(/not evaluated \(no approved judge/i).first()).toBeVisible();
+    await page.goto("/methodology");
+    await expect(page.getByText(/nothing in this application chooses an action automatically/)).toBeVisible();
+  });
+});
+
 test.describe("Journey F: shell, theme and navigation", () => {
   test("theme persists and navigation works on mobile", async ({ page }) => {
     await page.goto("/");
